@@ -42,6 +42,16 @@ infra/
 
 The maintainer runs `pulumi up` from a laptop with a short-lived Cloudflare token, loaded into the shell and never saved to a file. Agents may run `pulumi preview` only. CI runs the checks, which need no login, and holds no Pulumi credentials.
 
+## Deploy credentials in GitHub
+
+The staging and production workflows need two secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The token has only Workers Scripts: Edit and D1: Edit, on the one account.
+
+Cloudflare cannot limit either permission to one Worker or database (checked 29 Dec 2026), so **the staging token can also change production**. This is accepted because all data is demo data. Only the migration and deploy steps receive the token, and pull requests never do.
+
+The jobs use the GitHub environments `staging` and `production`. Each holds its own token and accepts only the `main` branch, and `production` also needs the maintainer's approval. The account ID is a repository secret.
+
+GitHub Actions may run only GitHub's own actions, `pnpm/action-setup` and `astral-sh/setup-uv`, each pinned to a commit SHA. Add any other action to that list in the repository settings first.
+
 ## First setup of an environment
 
 Cloudflare refuses a custom domain on a Worker that has never been deployed, so the order matters. The commands for steps 1 to 6 are in [infra/README.md](../../infra/README.md); `--target` limits each apply.
@@ -58,7 +68,3 @@ Cloudflare refuses a custom domain on a Worker that has never been deployed, so 
 ## Shared zone
 
 `cellow.space` is shared with other projects. A zone has one redirect ruleset, and the `cellow-space` project owns it. The HTTP to HTTPS rule for both `pos` addresses must be added there, not here. Do not add a `Ruleset` in this project.
-
-## To confirm
-
-- Which Cloudflare permissions CI needs to apply D1 migrations. If D1 access cannot be limited to one database, the staging token could also change production data. Cloudflare's permissions page lists D1 access for the whole account only (checked 29 Dec 2026). Settle this before building the workflows.

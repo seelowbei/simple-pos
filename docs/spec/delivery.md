@@ -42,7 +42,7 @@ Build a small Worker and run it locally. Build `infra/`, set up staging in the o
 4. **Discounts:** cart discount and promo codes
 5. **Finish:** refunds, PDF, email, reports, demo seed data and nightly reset
 
-The staging and production workflows ship in step 2, before the first production deploy. The full schema also ships in step 2, so later steps do not need to change it.
+The staging and production workflows shipped during step 1. Production is first deployed after step 2. The full schema also ships in step 2, so later steps do not need to change it.
 
 ## Testing
 
