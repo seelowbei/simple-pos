@@ -16,7 +16,7 @@ On 29 Dec 2026, `cellow.space` already used Cloudflare nameservers and its SPF r
 
 Build a small Worker and run it locally. Build `infra/`, set up staging in the order in [infrastructure.md](infrastructure.md), and deploy there on the Free plan. Production waits until the core sale works. Prove each of these before building features:
 
-- [ ] FastAPI with Pydantic starts, and `httpx` 0.28.1 reaches Google, Stripe and Mailjet. If it fails, use the Workers `fetch` function inside `clients/http`.
+- [ ] FastAPI with Pydantic starts, and `httpx2` reaches Google, Stripe and Mailjet. If it fails, use the Workers `fetch` function inside `clients/http`.
 - [ ] Code in the `app` package imports correctly from `worker.py`, both locally and deployed.
 - [ ] Python Workers are stable enough to use. Check whether Cloudflare still calls them beta.
 - [ ] Google login completes.
