@@ -1,0 +1,46 @@
+# Security
+
+## Login and sessions
+
+- FastAPI exchanges Google's code itself, using `state`, `nonce` and PKCE held in a short-lived cookie. It checks the ID token's issuer, audience, expiry and nonce, and identifies owners by `sub`.
+- The session ID has 256 random bits and sits in a `__Host-session` cookie: `Secure`, `HttpOnly`, `SameSite=Lax`. D1 stores only its SHA-256 hash.
+- Sessions last 14 days, or 24 hours for the demo shop.
+- Every session request that changes data must have an `Origin` of `https://pos.cellow.space`. `SameSite` alone does not protect against other `cellow.space` subdomains.
+
+## Shop separation
+
+- The owner ID comes only from the session. Repository functions require it as an argument.
+- Tables without `owner_id` are reached by joining through the order or refund.
+- Another shop's ID returns 404.
+- The webhook finds its owner through the attempt and checks the Stripe account. The public invoice finds its owner through the token.
+
+## Public invoices
+
+- The token has 160 random bits and follows `#` in the link. It is stored as is, because the POS must show the link again.
+- The page is `noindex` with `Referrer-Policy: no-referrer`.
+- The response contains only what the invoice shows, with no internal IDs.
+
+## Limits
+
+| Action | Limit |
+| --- | --- |
+| Email, per invoice | 3 in total |
+| Email, demo shop | Not available |
+| Demo sign-in, per IP address | 50 a day |
+| New orders in the demo shop | 500 a day |
+
+- The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes.
+- The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.
+- IP addresses are stored only as a keyed hash and deleted by the nightly job.
+- An email is counted before sending, and a failed send still counts.
+- The demo shop never calls Mailjet. Its invoice page hides the email option, and the API returns `DEMO_LOCKED`.
+
+## Email
+
+The sender is `invoices@cellow.space`, named "`<shop name>` via Simple POS". Remove line breaks from shop names and escape all shop text in the HTML. The subject and links are set by the app, not by the owner.
+
+## Other rules
+
+- Secrets are Worker secrets and are never logged. Do not log tokens, email addresses, cookies or full webhook bodies.
+- Set a content security policy, with an exception for the scripts used by `/api/docs`.
+- All SQL uses bound parameters.

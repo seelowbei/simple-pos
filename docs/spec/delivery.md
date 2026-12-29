@@ -1,0 +1,65 @@
+# Delivery
+
+## What Celine needs to provide
+
+- A Google OAuth client with the redirect `https://pos.cellow.space/api/auth/google/callback`
+- Stripe test keys, with Connect and PayNow turned on, and a test connected account for the demo shop
+- Mailjet keys, with `cellow.space` confirmed as a sending domain
+- The PayNow number for the demo shop
+
+On 29 Dec 2026, `cellow.space` already used Cloudflare nameservers and its SPF record included Mailjet. Mailjet's own domain status and DKIM have not been checked.
+
+## Step 1: hosting test
+
+Deploy a small Worker on the Free plan and prove each of these before building features:
+
+- [ ] FastAPI with Pydantic starts, and `httpx` reaches Google, Stripe and Mailjet. If `httpx` fails, use the Workers `fetch` API inside `clients/http`.
+- [ ] Google login completes.
+- [ ] A D1 batch rolls back when a `CHECK` fails.
+- [ ] The server creates and confirms a PayNow payment on a connected account and gets the QR data.
+- [ ] The webhook receives the raw body and verifies the signature.
+- [ ] One entrypoint handles both HTTP requests and cron.
+- [ ] Mailjet delivers one email.
+- [ ] CPU time is recorded for each route above, both cold and warm.
+
+**Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run. If any route or job goes over it or fails with a CPU error, move to Workers Paid. Check again after steps 2 and 5, because real pages do more work than the test. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
+
+## Build order
+
+2. **Core sale:** login, demo sign-in, catalog, cart, GST settings, cash, invoice page
+3. **PayNow:** payment settings, Stripe QR, webhook, "Check payment", system QR, scheduled cancellation
+4. **Discounts:** cart discount and promo codes
+5. **Finish:** refunds, PDF, email, reports, demo seed data and nightly reset
+
+The full schema ships in step 2, so later steps do not need to change it.
+
+## Testing
+
+- **Unit:** everything in `domain/`, including random carts and refund orders that must always add up to the total and GST
+- **API:** each endpoint against local D1, with Google, Stripe and Mailjet faked
+- **Manual, on the deployed site:** Stripe test payments, a bank app reading the system QR without paying, and the invoice page on a phone
+
+## Acceptance checks
+
+**Product spec**
+- [ ] One owner cannot read or change another owner's data.
+- [ ] Two simultaneous orders cannot both take a promo code's last use.
+- [ ] A repeated Stripe webhook creates only one invoice.
+- [ ] Switching from Stripe PayNow to cash cancels the Stripe payment first.
+- [ ] `confirm-paynow` rejects orders with a live Stripe payment.
+- [ ] Changing an item's price or the GST rate leaves old invoices unchanged.
+- [ ] A bank app reads the system QR with the right name, amount and reference.
+- [ ] A $40.00 sale at 9% shows $3.30 of GST; an unregistered shop shows none.
+- [ ] Partial refunds on a discounted order add up to exactly the amount paid, and never more.
+- [ ] A full refund of the $40.00 sale keeps the original total and adds $40.00 refunded, including $3.30 GST.
+
+**Added by this spec**
+- [ ] With webhooks turned off, "Check payment" and the scheduled job each mark a paid Stripe order as paid, once.
+- [ ] A double tap on Pay or Refund creates one order or refund.
+- [ ] A promo code that has run out creates no order.
+- [ ] Two simultaneous refunds of the same item record only one.
+- [ ] Changing settings while an order is pending does not change its invoice.
+- [ ] A total of $500.00 is accepted and $500.01 is rejected.
+- [ ] The demo shop cannot change its settings or send email, and it returns to its seed data overnight.
+- [ ] A fourth email for the same invoice is refused, even when requests arrive together.
+- [ ] Every system QR shows "Demo: do not pay", and every invoice is marked "Demo".
