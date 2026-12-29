@@ -39,6 +39,7 @@ uv run pytest                           # tests
 uv run ruff check .                     # lint; --fix to autofix
 uv run ruff format .                    # format; --check to only check
 uv run python scripts/export_openapi.py # regenerate openapi.json after changing a route or schema
+uv run pywrangler sync                  # update pylock.toml after changing a dependency; commit it
 
 cd infra
 pnpm install                            # Pulumi SDK
