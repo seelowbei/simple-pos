@@ -36,24 +36,40 @@ wrangler.jsonc
 ```jsonc
 {
   "name": "simple-pos",
+  "workers_dev": false,
   "main": "api/src/main.py",
   "compatibility_date": "2026-12-28",
   "compatibility_flags": ["python_workers"],
-  "routes": [{ "pattern": "pos.cellow.space", "custom_domain": true }],
   "assets": {
     "directory": "./web/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "d1_databases": [{ "binding": "DB", "database_name": "simple-pos", "database_id": "<id>" }],
-  "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
+  "vars": { "ENVIRONMENT": "local", "APP_ORIGIN": "http://localhost:5173" },
+  "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-local", "database_id": "local" }],
+  "env": {
+    "staging": {
+      "routes": [{ "pattern": "pos-staging.cellow.space", "custom_domain": true }],
+      "vars": { "ENVIRONMENT": "staging", "APP_ORIGIN": "https://pos-staging.cellow.space" },
+      "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-staging", "database_id": "<id>" }],
+      "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
+    },
+    "production": {
+      "routes": [{ "pattern": "pos.cellow.space", "custom_domain": true }],
+      "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" },
+      "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-production", "database_id": "<id>" }],
+      "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
+    }
+  }
 }
 ```
 
+The top level is for local development only. See [environments.md](environments.md).
+
 FastAPI is exposed with `asgi.entrypoint(app)` and reads bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test must confirm that one entrypoint can serve both.
 
-**Secrets:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE`, `DEMO_STRIPE_ACCOUNT_ID`.
+**Secrets**, set separately in each environment: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE`, `DEMO_STRIPE_ACCOUNT_ID`.
 
 The app refuses to use a Stripe key that is not a test key.
 

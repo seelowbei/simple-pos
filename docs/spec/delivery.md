@@ -2,16 +2,19 @@
 
 ## What Celine needs to provide
 
-- A Google OAuth client with the redirect `https://pos.cellow.space/api/auth/google/callback`
-- Stripe test keys, with Connect and PayNow turned on, and a test connected account for the demo shop
-- Mailjet keys, with `cellow.space` confirmed as a sending domain
-- The PayNow number for the demo shop
+Separately for local, staging and production, unless noted:
+
+- A Google OAuth client with the redirect `<address>/api/auth/google/callback`, using the addresses in [environments.md](environments.md)
+- Stripe sandbox keys, with Connect and PayNow turned on, and a test connected account for the demo shop
+- Mailjet keys for staging and production, with `cellow.space` confirmed as a sending domain
+- The PayNow number for the demo shop, the same everywhere
+- A staging and a production D1 database
 
 On 29 Dec 2026, `cellow.space` already used Cloudflare nameservers and its SPF record included Mailjet. Mailjet's own domain status and DKIM have not been checked.
 
 ## Step 1: hosting test
 
-Deploy a small Worker on the Free plan and prove each of these before building features:
+Build a small Worker, run it locally, then deploy it to staging on the Free plan. Production waits until the core sale works. Prove each of these before building features:
 
 - [ ] FastAPI with Pydantic starts, and `httpx` reaches Google, Stripe and Mailjet. If `httpx` fails, use the Workers `fetch` API inside `clients/http`.
 - [ ] Google login completes.
@@ -20,6 +23,8 @@ Deploy a small Worker on the Free plan and prove each of these before building f
 - [ ] The webhook receives the raw body and verifies the signature.
 - [ ] One entrypoint handles both HTTP requests and cron.
 - [ ] Mailjet delivers one email.
+- [ ] Stripe Connect works in a sandbox separate from the other environments. If it does not, share one: webhooks already ignore orders they do not know.
+- [ ] Local and staging use different databases and secrets.
 - [ ] CPU time is recorded for each route above, both cold and warm.
 
 **Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run. If any route or job goes over it or fails with a CPU error, move to Workers Paid. Check again after steps 2 and 5, because real pages do more work than the test. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
@@ -31,13 +36,13 @@ Deploy a small Worker on the Free plan and prove each of these before building f
 4. **Discounts:** cart discount and promo codes
 5. **Finish:** refunds, PDF, email, reports, demo seed data and nightly reset
 
-The full schema ships in step 2, so later steps do not need to change it.
+The staging and production workflows ship in step 2, before the first production deploy. The full schema also ships in step 2, so later steps do not need to change it.
 
 ## Testing
 
 - **Unit:** everything in `domain/`, including random carts and refund orders that must always add up to the total and GST
 - **API:** each endpoint against local D1, with Google, Stripe and Mailjet faked
-- **Manual, on the deployed site:** Stripe test payments, a bank app reading the system QR without paying, and the invoice page on a phone
+- **Manual, on staging:** Stripe test payments, a bank app reading the system QR without paying, and the invoice page on a phone
 
 ## Acceptance checks
 
@@ -62,4 +67,7 @@ The full schema ships in step 2, so later steps do not need to change it.
 - [ ] A total of $500.00 is accepted and $500.01 is rejected.
 - [ ] The demo shop cannot change its settings or send email, and it returns to its seed data overnight.
 - [ ] A fourth email for the same invoice is refused, even when requests arrive together.
+- [ ] Staging emails only allowed addresses, and local sends none.
+- [ ] A sale, session or secret in one environment does not work in another.
+- [ ] Production refuses a commit that has not passed staging.
 - [ ] Every system QR shows "Demo: do not pay", and every invoice is marked "Demo".

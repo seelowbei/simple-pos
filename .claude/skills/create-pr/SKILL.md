@@ -43,7 +43,7 @@ Use exactly this structure. Required sections are always present and in this ord
 
 - <New or changed tests, briefly.>
 - <Each check run, with counts: `uv run pytest` (120), `pnpm test` (45). Name existing warnings that predate the PR.>
-- <What wasn't tried: "Not tried in a browser." / "Not tried on the deployed site.">
+- <What wasn't tried: "Not tried in a browser." / "Not tried on staging.">
 
 ## Behaviour changes
 
