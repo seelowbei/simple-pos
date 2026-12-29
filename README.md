@@ -1,0 +1,57 @@
+# Simple POS
+
+A web point-of-sale app for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, with a React frontend. It will run at `pos.cellow.space`.
+
+> **Status:** the technical spec is written; there is no app code yet. Next is the [hosting test](docs/spec/delivery.md#step-1-hosting-test).
+
+## What it will do
+
+- Sell from a catalog, with cart discounts and promo codes
+- Take cash or PayNow, through Stripe or a QR code made by the app
+- Give customers an invoice by QR code, with PDF and email copies
+- Handle GST, cash refunds and sales reports
+- Let visitors try a shared demo shop without signing in
+
+This is a demo. Stripe runs in test mode and invoices are not valid tax documents. **Do not pay the app's own PayNow QR codes: they move real money.**
+
+## Planned stack
+
+- **API:** Python, FastAPI, on Cloudflare Workers
+- **Frontend:** React, TypeScript, Vite, served by the same Worker
+- **Database:** Cloudflare D1
+- **Services:** Google login, Stripe Connect, Mailjet
+
+## Architecture
+
+```text
+Cashier browser ──┐
+                  ├──► Cloudflare Worker (pos.cellow.space)
+Customer phone ───┘      ├── React static files
+                         └── FastAPI, /api/*
+                               ├──► D1
+                               ├──► Google (login)
+                               ├──► Stripe Connect (PayNow) ──► webhook back to /api
+                               └──► Mailjet (invoice emails)
+```
+
+## Docs
+
+| Doc | Covers |
+| --- | --- |
+| [Spec overview](docs/spec/README.md) | Decisions and known limits |
+| [Architecture](docs/spec/architecture.md) | Worker, config, code layout, scheduled jobs, demo shop |
+| [Data model](docs/spec/data-model.md) | D1 schema and atomic writes |
+| [Business rules](docs/spec/business-rules.md) | Discounts, GST, invoices, refunds, reports |
+| [Payments](docs/spec/payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
+| [API](docs/spec/api.md) | Endpoints, errors, pages |
+| [Security](docs/spec/security.md) | Login, shop separation, limits |
+| [Delivery](docs/spec/delivery.md) | Hosting test, build order, acceptance checks |
+| [AGENTS.md](AGENTS.md) | Commands and conventions for coding agents |
+
+## Coding agents
+
+Claude Code and Codex share the instructions in [`AGENTS.md`](AGENTS.md), the PR skill, and two safety hooks that block pushes to `main` and access to secrets. The hooks need Node.
+
+```bash
+node --test ".claude/hooks/*.test.mjs"
+```
