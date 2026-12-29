@@ -20,6 +20,7 @@ This is a demo. Stripe runs in test mode and invoices are not valid tax document
 - **Frontend:** React, TypeScript, Vite, served by the same Worker
 - **Database:** Cloudflare D1
 - **Services:** Google login, Stripe Connect, Mailjet
+- **Infrastructure:** Cloudflare resources managed with Pulumi
 
 ## Architecture
 
@@ -41,6 +42,7 @@ Customer phone ───┘      ├── React static files
 | [Spec overview](docs/spec/README.md) | Decisions and known limits |
 | [Architecture](docs/spec/architecture.md) | Worker, config, code layout, scheduled jobs, demo shop |
 | [Environments](docs/spec/environments.md) | Local, staging and production, release flow |
+| [Infrastructure](docs/spec/infrastructure.md) | Pulumi stacks, what is set up by hand, first setup |
 | [Data model](docs/spec/data-model.md) | D1 schema and atomic writes |
 | [Business rules](docs/spec/business-rules.md) | Discounts, GST, invoices, refunds, reports |
 | [Payments](docs/spec/payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |

@@ -5,43 +5,119 @@ One Worker serves the React files and the API, so there is no CORS setup.
 | Part | Choice |
 | --- | --- |
 | API | Python 3.13+, FastAPI, Pydantic |
-| Outbound HTTP | `httpx`, behind one module |
-| Database | D1, accessed only through repository modules |
-| Frontend | React, TypeScript, Vite, React Router |
+| Outbound HTTP | `httpx` 0.28.1, behind one module |
+| Database | D1, accessed only through `db/` |
+| Frontend | React, TypeScript, Vite, React Router, TanStack Query, Tailwind, shadcn/ui |
 | QR and PDF | A browser QR library; `pdfmake`, loaded on tap |
-| Tooling | `uv`, `pywrangler`, pytest, Vitest |
+| Tooling | `uv`, `pywrangler`, pytest, Ruff, pnpm, Vitest, Pulumi |
 
 Google, Stripe and Mailjet are called over HTTPS, without their Python libraries.
 
 ## Code layout
 
 ```text
-api/src/
-  main.py          FastAPI app, Worker entrypoint, scheduled handler
-  routes/          HTTP only: parse, call a service, return
-  services/        orders, payments, refunds, invoices, reports, demo
-  domain/          pure functions: pricing, gst, refunds, paynow_qr
-  db/              D1 queries and batches
-  clients/         http, google, stripe, mailjet
-api/migrations/    D1 SQL migrations
-api/tests/
-web/src/           pages, components, API client
-wrangler.jsonc
+api/                 backend and Worker config
+web/                 frontend
+infra/               Pulumi program for Cloudflare, see infrastructure.md
 ```
 
-`domain/` does not import Cloudflare or FastAPI. Only `db/`, `clients/http` and `main.py` know about Workers, which keeps a move to a container host small.
+### Backend: layers
+
+```text
+api/
+  wrangler.jsonc
+  pyproject.toml
+  uv.lock
+  package.json         pins Wrangler for pywrangler
+  migrations/          D1 SQL
+  openapi.json         generated from FastAPI and committed
+  src/
+    worker.py          Worker entrypoint: HTTP and cron
+    app/
+      __init__.py      every folder below has one too
+      main.py          creates the FastAPI app and adds the routers
+      config.py        typed settings, built from the Worker's variables and secrets
+      dependencies.py  shared dependencies: settings, database, clients, current owner
+      errors.py        app errors and their handlers
+      routers/         one file per area in api.md
+      schemas/         Pydantic request and response shapes
+      services/        use cases: create order, mark paid, cancel, refund, reports, demo
+      domain/          pure functions: pricing, gst, refunds, paynow_qr
+      db/              queries, and the statements for each batch
+      clients/         http, google, stripe, mailjet
+  tests/
+```
+
+| Layer | May use | Must not |
+| --- | --- | --- |
+| `routers/` | `schemas/`, `services/`, `dependencies.py` | Contain business rules or SQL |
+| `services/` | `domain/`, `db/`, `clients/` | Know about HTTP requests |
+| `domain/` | Standard library | Import FastAPI, Cloudflare, `db/` or `clients/` |
+| `db/` | D1 | Contain business rules |
+
+- Functions in `db/` that change data return SQL statements. The service sends them in one `batch()`, which keeps writes such as "mark paid" all-or-nothing.
+- Cron jobs call the same services as the routes.
+- Only `worker.py`, `config.py`, `dependencies.py`, `db/` and `clients/http` know about Workers, which keeps a move to a container host small.
+
+### FastAPI rules
+
+- **Always `async def`** for routes, dependencies and exception handlers, because D1 and HTTP calls must be awaited. Plain `def` ones do run: Cloudflare's SDK calls them directly instead of in a thread. They cannot await anything, though, so one style is simpler. A test enforces this. Helper functions that do no I/O, such as those in `domain/`, stay plain `def`.
+- **Keep `httpx` at 0.28.1.** In a local test on 29 Dec 2026, 0.29.0 failed every HTTPS request on Workers with "SSL is not supported in Pyodide". Test an upgrade on Workers before accepting it. The Workers `fetch` function also works and is the fallback.
+- **No threads.** Python Workers cannot start them, so avoid libraries that do.
+- **Dependencies** supply the settings, database, clients and signed-in owner. Declare them once as `Annotated` types, such as `CurrentOwner` and `Db`, and replace them with `app.dependency_overrides` in tests.
+- **Return types:** every route that returns JSON declares a schema as its return type, so FastAPI checks and filters what is sent. Never return a database row directly.
+- **Settings** come from the Worker environment on each request, not from process environment variables, so `pydantic-settings` is not used. Services receive settings as arguments.
+- **Errors:** services raise app errors with a code from [api.md](api.md). `errors.py` turns them, and FastAPI's own validation and HTTP errors, into the standard error shape.
+- **Operation IDs** use the function name through `generate_unique_id_function`, so generated frontend types have clear names. Route function names must be unique; a test checks this.
+
+```python
+@router.post("/orders/{order_id}/pay/cash")
+async def pay_cash(order_id: str, body: CashPayment, owner: CurrentOwner, db: Db) -> OrderOut:
+    return await payments.pay_cash(db, owner.id, order_id, body.received_cents)
+```
+
+### Creating the backend
+
+No scaffold tool fits. `fastapi-new` makes a normal server app, and `pywrangler init` calls a retired tool. Run these in `api/`, then add `worker.py`, `app/` and `wrangler.jsonc` by hand:
+
+```bash
+uv init --bare --name simple-pos-api --python 3.13
+uv add fastapi "httpx==0.28.1"
+uv add --dev workers-py workers-runtime-sdk pytest ruff
+pnpm add --save-dev wrangler
+uv run pywrangler dev
+```
+
+### Frontend: features
+
+```text
+web/
+  src/
+    main.tsx
+    router.tsx
+    features/        auth, items, pos, payment, orders, promos, reports, settings, invoice
+    components/      shared UI and page layout
+    lib/             API client, generated types, money formatting, QR
+```
+
+- Each feature folder holds its pages, components and API hooks. Features do not import from each other; shared code moves to `components/` or `lib/`.
+- API types are generated from `api/openapi.json`, never written by hand.
+- The invoice feature loads separately, so customers do not download the cashier app.
+- The cart is kept in `sessionStorage`, so a refresh does not lose the sale. The server still sets every price.
 
 ## Worker config
+
+`api/wrangler.jsonc`:
 
 ```jsonc
 {
   "name": "simple-pos",
   "workers_dev": false,
-  "main": "api/src/main.py",
+  "main": "src/worker.py",
   "compatibility_date": "2026-12-28",
   "compatibility_flags": ["python_workers"],
   "assets": {
-    "directory": "./web/dist",
+    "directory": "../web/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
@@ -50,13 +126,11 @@ wrangler.jsonc
   "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-local", "database_id": "local" }],
   "env": {
     "staging": {
-      "routes": [{ "pattern": "pos-staging.cellow.space", "custom_domain": true }],
       "vars": { "ENVIRONMENT": "staging", "APP_ORIGIN": "https://pos-staging.cellow.space" },
       "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-staging", "database_id": "<id>" }],
       "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
     },
     "production": {
-      "routes": [{ "pattern": "pos.cellow.space", "custom_domain": true }],
       "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" },
       "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-production", "database_id": "<id>" }],
       "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
@@ -65,9 +139,9 @@ wrangler.jsonc
 }
 ```
 
-The top level is for local development only. See [environments.md](environments.md).
+The top level is for local development only, and custom domains are managed by Pulumi. See [environments.md](environments.md) and [infrastructure.md](infrastructure.md).
 
-FastAPI is exposed with `asgi.entrypoint(app)` and reads bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test must confirm that one entrypoint can serve both.
+In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test must confirm that one entrypoint can serve both.
 
 **Secrets**, set separately in each environment: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE`, `DEMO_STRIPE_ACCOUNT_ID`.
 

@@ -6,8 +6,9 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 
 | File | Covers |
 | --- | --- |
-| [architecture.md](architecture.md) | Worker, config, code layout, scheduled jobs, demo shop |
+| [architecture.md](architecture.md) | Worker, config, backend and frontend structure, scheduled jobs, demo shop |
 | [environments.md](environments.md) | Local, staging and production, release flow |
+| [infrastructure.md](infrastructure.md) | Pulumi stacks, what is set up by hand, first setup |
 | [data-model.md](data-model.md) | D1 schema and the atomic writes |
 | [business-rules.md](business-rules.md) | Discounts, GST, invoices, refunds, reports |
 | [payments.md](payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
@@ -28,6 +29,8 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 7 | Hosting plan | Start on Workers Free. Move to Workers Paid if Free does not work. |
 | 8 | Address | `pos.cellow.space` |
 | 9 | Environments | Local, staging and production, each with its own data and secrets |
+| 10 | Code structure | Layered backend, feature-based frontend |
+| 11 | Infrastructure | Pulumi manages Cloudflare only. Google, Stripe, Mailjet and Worker secrets are set up by hand. |
 
 ## Smaller choices to review
 
