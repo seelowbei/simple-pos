@@ -10,7 +10,7 @@ CREATE TABLE owners (
   google_sub TEXT UNIQUE,
   email TEXT,
   is_demo INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1)),
-  shop_name TEXT,
+  shop_name TEXT NOT NULL,
   shop_address TEXT,
   gst_registered INTEGER NOT NULL DEFAULT 0 CHECK (gst_registered IN (0, 1)),
   gst_reg_no TEXT,
