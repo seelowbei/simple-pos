@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task list, with what each task needs, is `docs/tasks.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold runs locally and on staging. Every endpoint is defined, with its schemas and `openapi.json`, but all except health return 501. Production has an empty Worker and database, with no code or domain. The frontend scaffold in `web/` shows a "Hello world" page, and the staging workflow builds and deploys it with the API; both themes and the shared components are built, but no page uses them yet. There is no database schema yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold runs locally and on staging. Every endpoint is defined, with its schemas and `openapi.json`, but all except health return 501. Production has an empty Worker and database, with no code or domain. The frontend scaffold in `web/` shows a "Hello world" page, and the staging workflow builds and deploys it with the API; both themes and the shared components are built, but no page uses them yet. The full D1 schema is one migration, with a query and `batch()` layer in `api/src/app/db/`, but no feature uses it yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
@@ -23,7 +23,7 @@ docs/tasks.md        tasks for every feature, in order
 docs/setup.md        steps for the accounts and services (Google, Stripe, Mailjet)
 docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, design, delivery
 docs/brand/          app logo: SVG master and the PNG for the Google sign-in screen
-api/                 FastAPI app, Worker config, tests
+api/                 FastAPI app, D1 migrations, Worker config, tests
 web/                 React app: Vite config, source, tests
 .github/             CI, staging and production workflows, smoke test
 infra/               Pulumi program for Cloudflare, tests, setup commands; applied from the user's laptop only
@@ -44,6 +44,7 @@ cd api
 uv sync                                 # Python dependencies
 pnpm install                            # Wrangler
 uv run pywrangler dev                   # API on localhost:8787; docs at /api/docs; needs web/dist, so run pnpm build in web/ once
+pnpm exec wrangler d1 migrations apply DB --local  # create or update the local database
 uv run pytest                           # tests
 uv run ruff check .                     # lint; --fix to autofix
 uv run ruff format .                    # format; --check to only check
