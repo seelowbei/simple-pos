@@ -3,9 +3,9 @@
 ## Login and sessions
 
 - FastAPI exchanges Google's code itself, using `state`, `nonce` and PKCE held in a short-lived cookie. It checks the ID token's issuer, audience, expiry and nonce, and identifies owners by `sub`.
-- The session ID has 256 random bits and sits in a `__Host-session` cookie: `Secure`, `HttpOnly`, `SameSite=Lax`. D1 stores only its SHA-256 hash.
+- The session ID has 256 random bits and sits in a `__Host-session` cookie: `Secure`, `HttpOnly`, `SameSite=Lax`. D1 stores only its SHA-256 hash. Local development uses a plain `session` cookie, because it runs over HTTP.
 - Sessions last 14 days, or 24 hours for the demo shop.
-- Every session request that changes data must have an `Origin` of `https://pos.cellow.space`. `SameSite` alone does not protect against other `cellow.space` subdomains.
+- Every session request that changes data must have an `Origin` equal to `APP_ORIGIN`. `SameSite` alone does not protect against other `cellow.space` subdomains.
 
 ## Shop separation
 

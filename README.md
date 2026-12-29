@@ -1,6 +1,6 @@
 # Simple POS
 
-A web point-of-sale app for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, with a React frontend. It will run at `pos.cellow.space`.
+A web point-of-sale app for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, with a React frontend. It will run at `pos.cellow.space`, with separate local and staging environments.
 
 > **Status:** the technical spec is written; there is no app code yet. Next is the [hosting test](docs/spec/delivery.md#step-1-hosting-test).
 
@@ -40,6 +40,7 @@ Customer phone ───┘      ├── React static files
 | --- | --- |
 | [Spec overview](docs/spec/README.md) | Decisions and known limits |
 | [Architecture](docs/spec/architecture.md) | Worker, config, code layout, scheduled jobs, demo shop |
+| [Environments](docs/spec/environments.md) | Local, staging and production, release flow |
 | [Data model](docs/spec/data-model.md) | D1 schema and atomic writes |
 | [Business rules](docs/spec/business-rules.md) | Discounts, GST, invoices, refunds, reports |
 | [Payments](docs/spec/payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |

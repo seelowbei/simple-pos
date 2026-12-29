@@ -2,11 +2,12 @@
 
 29 Dec 2026. Based on the original product spec (not in this repo) and the decisions below. Where they differ, this spec wins.
 
-A web POS for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, a React frontend, and D1. It runs at `https://pos.cellow.space` with Stripe in test mode.
+A web POS for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, a React frontend, and D1. It runs in local, staging and production environments, with Stripe in test mode in all three.
 
 | File | Covers |
 | --- | --- |
 | [architecture.md](architecture.md) | Worker, config, code layout, scheduled jobs, demo shop |
+| [environments.md](environments.md) | Local, staging and production, release flow |
 | [data-model.md](data-model.md) | D1 schema and the atomic writes |
 | [business-rules.md](business-rules.md) | Discounts, GST, invoices, refunds, reports |
 | [payments.md](payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
@@ -26,6 +27,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 6 | Tax invoice | Simplified tax invoices only, with no customer name or address. Orders above $500 are rejected. |
 | 7 | Hosting plan | Start on Workers Free. Move to Workers Paid if Free does not work. |
 | 8 | Address | `pos.cellow.space` |
+| 9 | Environments | Local, staging and production, each with its own data and secrets |
 
 ## Smaller choices to review
 
@@ -37,6 +39,8 @@ These fill gaps in the product spec. Change any of them before the related build
 - A promo code's type and value cannot change after creation.
 - Promo start and end dates are whole Singapore days, both inclusive.
 - A shop name is required before the first sale.
+- Staging runs at `pos-staging.cellow.space` and emails only allowed addresses.
+- Merging to `main` deploys staging. Production is a manual step for a commit that passed staging.
 - "Disconnect" unlinks Stripe in this app only. Reconnecting reuses the same Stripe account.
 
 ## Known limits
