@@ -18,7 +18,14 @@
       ]
     },
     "production": {
-      "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" }
+      "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "simple-pos-production",
+          "database_id": "f8a3b817-721d-4af5-a196-09efd4a6f328"
+        }
+      ]
     }
   }
 }
