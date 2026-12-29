@@ -35,7 +35,7 @@ Outfit, in weights 400 to 700, served from our own files so visitors' browsers d
 ## Layout
 
 - **Top menu:** shop name, then Sell, Orders, Items, Promos, Reports, Settings and "Sign out". The demo banner sits above it.
-- **Main area and side panel:** the panel holds the current sale, order details or an edit form. On narrow screens it moves below the main area, except on the sale and payment pages.
+- **Main area and side panel:** the panel holds the current sale, order details or an edit form. On narrow screens it becomes a screen of its own.
 - **Item tile:** image on the left, then name, price and SKU. The quantity in the cart shows on the corner of the image.
 - **Corners:** 18 px for tiles, 14 px for main buttons, 10 px for fields.
 - **Touch:** every control is at least 44 px high.
@@ -70,6 +70,21 @@ At the same width, the payment page drops the order summary and shows the number
 - "Cancel order" in the header replaces "Cancel and edit cart" and returns to the current sale. There is no back arrow, because leaving this page cancels the order.
 - The cash field uses the keypad on the page and does not open the phone's keyboard, which would cover the change and the main button.
 
+### Other pages on narrow screens
+
+At the same width, tables become lists, and whatever the side panel holds opens as its own screen with a back arrow. The header shows the page name in place of the shop name.
+
+| Page | List or main screen | Opens as its own screen |
+| --- | --- | --- |
+| Orders | Search, dates and payment warnings, then order number, status, time, method and total | Order details, then "Refund items" |
+| Items | Search and "Add item", then image, name, SKU, price and a "Hidden" label | Add or edit an item |
+| Promos | "New promo code", then code, status, use, dates and value | Add or edit a code |
+| Reports | One column. Net sales first, then a bar for each day, top items and the breakdowns | |
+| Settings | Shop and Payments as tabs, with one column of fields | |
+
+- The main button of a form stays fixed at the bottom. Payment settings is the exception, because its buttons act on separate sections.
+- The refund total stays above the refund button, which names the amount: "Refund $5.45 in cash".
+
 ## Accessibility
 
 - Text has a contrast of at least 4.5:1 in both themes.
@@ -78,7 +93,7 @@ At the same width, the payment page drops the order summary and shows the number
 
 ## Mockups
 
-These images are in `docs/spec/mockups/`. Replace them when the design changes. The full set, with every page in both themes, is on a canvas visible only to the maintainer: [desktop pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-mockups) and [phone pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-phone).
+These images are in `docs/spec/mockups/`. Replace them when the design changes. The full set, with every page in both themes, is on a canvas visible only to the maintainer: [desktop pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-mockups), [phone sale and payment](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-phone) and [phone management](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-manage).
 
 ### Sale page
 
@@ -98,6 +113,12 @@ These images are in `docs/spec/mockups/`. Replace them when the design changes. 
 
 ![PayNow, shop's own QR, cash and payment done screens on a phone in the dark theme](mockups/phone-pay-dark.png)
 
+### Other pages on narrow screens
+
+![Orders, order details, refund, items and edit item screens on a phone](mockups/phone-manage-1.png)
+
+![Promo codes, new promo code, sales report, shop settings and payment settings screens on a phone](mockups/phone-manage-2.png)
+
 ### Other pages
 
 ![PayNow payment page with a sample QR code and the order summary](mockups/pay-paynow-light.png)
@@ -112,5 +133,4 @@ These images are in `docs/spec/mockups/`. Replace them when the design changes. 
 
 ## Not designed yet
 
-- Phone layouts for the management pages. Until then, their side panel goes below the main area.
 - Loading, empty and error states.
