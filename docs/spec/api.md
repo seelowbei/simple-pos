@@ -6,6 +6,7 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 
 | Method and path | Access | Purpose |
 | --- | --- | --- |
+| `GET /health` | P | Status and environment, for smoke tests |
 | `GET /auth/google/login` | P | Send the user to Google |
 | `GET /auth/google/callback` | P | Create or find the owner, start a session |
 | `POST /auth/demo` | P | Start a demo shop session |
@@ -61,9 +62,11 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 | 401 | `NOT_SIGNED_IN` |
 | 403 | `DEMO_LOCKED`, `BAD_ORIGIN` |
 | 404 | `NOT_FOUND`, also used for another shop's data |
+| 405 | `METHOD_NOT_ALLOWED` |
 | 409 | `ORDER_NOT_PENDING`, `PAYMENT_LIVE`, `PAYMENTS_PENDING`, `REFUND_CHANGED`, `IDEMPOTENCY_CONFLICT` |
 | 422 | `VALIDATION`, `SHOP_SETUP_REQUIRED`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP`, `CASH_TOO_LOW`, `PAYNOW_UNAVAILABLE`, `NOTHING_TO_REFUND` |
 | 429 | `LIMIT_REACHED` |
+| 500 | `INTERNAL_ERROR` |
 | 502, 503 | `STRIPE_ERROR`, `PAYMENT_UNCERTAIN`, `EMAIL_FAILED` |
 
 ## Pages

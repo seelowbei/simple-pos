@@ -1,0 +1,8 @@
+{
+  "name": "simple-pos-api",
+  "private": true,
+  "packageManager": "pnpm@12.4.2",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

@@ -14,13 +14,13 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** the spec is written and no app code exists. The next step is build step 1, the hosting test, in `docs/spec/delivery.md`. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold runs on the local Workers runtime, with a health route only. There is no database, frontend, infrastructure or deployment yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
 ```text
 docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, delivery
-api/                 (planned) FastAPI app, Worker config, D1 migrations, tests
+api/                 FastAPI app, Worker config, tests
 web/                 (planned) React app
 infra/               (planned) Pulumi program for Cloudflare; applied from the user's laptop only
 .claude/hooks/       agent safety hooks, shared by Claude Code and Codex
@@ -31,10 +31,21 @@ infra/               (planned) Pulumi program for Cloudflare; applied from the u
 ## Commands
 
 ```bash
+cd api
+uv sync                                 # Python dependencies
+pnpm install                            # Wrangler
+uv run pywrangler dev                   # API on localhost:8787; docs at /api/docs
+uv run pytest                           # tests
+uv run ruff check .                     # lint; --fix to autofix
+uv run ruff format .                    # format; --check to only check
+uv run python scripts/export_openapi.py # regenerate openapi.json after changing a route or schema
+
 node --test ".claude/hooks/*.test.mjs"  # hook tests (from the repo root)
 ```
 
-Add the install, run, test and lint commands here when the build step that creates them lands. The planned tools are `uv`, `pywrangler`, pytest and Ruff for `api/`, and pnpm, ESLint, Prettier and Vitest for `web/`; `infra/` uses pnpm and Pulumi.
+Before calling an API change done, run the tests, lint and format check, and try it with `pywrangler dev`: pytest does not run on the Workers runtime.
+
+Add the install, run, test and lint commands here when the build step that creates them lands. The planned tools are pnpm, ESLint, Prettier and Vitest for `web/`; `infra/` uses pnpm and Pulumi.
 
 ## Hard constraints (from the spec; do not violate)
 

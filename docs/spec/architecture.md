@@ -4,8 +4,8 @@ One Worker serves the React files and the API, so there is no CORS setup.
 
 | Part | Choice |
 | --- | --- |
-| API | Python 3.13+, FastAPI, Pydantic |
-| Outbound HTTP | `httpx` 0.28.1, behind one module |
+| API | Python 3.14, FastAPI, Pydantic |
+| Outbound HTTP | `httpx2`, behind one module |
 | Database | D1, accessed only through `db/` |
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query, Tailwind, shadcn/ui |
 | QR and PDF | A browser QR library; `pdfmake`, loaded on tap |
@@ -31,6 +31,7 @@ api/
   package.json         pins Wrangler for pywrangler
   migrations/          D1 SQL
   openapi.json         generated from FastAPI and committed
+  scripts/             export_openapi.py
   src/
     worker.py          Worker entrypoint: HTTP and cron
     app/
@@ -62,7 +63,8 @@ api/
 ### FastAPI rules
 
 - **Always `async def`** for routes, dependencies and exception handlers, because D1 and HTTP calls must be awaited. Plain `def` ones do run: Cloudflare's SDK calls them directly instead of in a thread. They cannot await anything, though, so one style is simpler. A test enforces this. Helper functions that do no I/O, such as those in `domain/`, stay plain `def`.
-- **Keep `httpx` at 0.28.1.** In a local test on 29 Dec 2026, 0.29.0 failed every HTTPS request on Workers with "SSL is not supported in Pyodide". Test an upgrade on Workers before accepting it. The Workers `fetch` function also works and is the fallback.
+- **Use `httpx2`, not `httpx`.** In local Workers tests on 29 Dec 2026, `httpx2` 2.18.4 made HTTPS requests, while `httpx` 0.29.0 failed with "SSL is not supported in Pyodide". Test upgrades on Workers, because pytest would not catch this. The Workers `fetch` function also works and is the fallback.
+- **Python version:** Cloudflare picks it from `compatibility_date`; `2026-12-28` runs Python 3.14. Keep `.python-version` the same, so tests match the live app.
 - **No threads.** Python Workers cannot start them, so avoid libraries that do.
 - **Dependencies** supply the settings, database, clients and signed-in owner. Declare them once as `Annotated` types, such as `CurrentOwner` and `Db`, and replace them with `app.dependency_overrides` in tests.
 - **Return types:** every route that returns JSON declares a schema as its return type, so FastAPI checks and filters what is sent. Never return a database row directly.
@@ -81,8 +83,8 @@ async def pay_cash(order_id: str, body: CashPayment, owner: CurrentOwner, db: Db
 No scaffold tool fits. `fastapi-new` makes a normal server app, and `pywrangler init` calls a retired tool. Run these in `api/`, then add `worker.py`, `app/` and `wrangler.jsonc` by hand:
 
 ```bash
-uv init --bare --name simple-pos-api --python 3.13
-uv add fastapi "httpx==0.28.1"
+uv init --bare --name simple-pos-api --python 3.14
+uv add fastapi httpx2
 uv add --dev workers-py workers-runtime-sdk pytest ruff
 pnpm add --save-dev wrangler
 uv run pywrangler dev
