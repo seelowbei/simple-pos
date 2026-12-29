@@ -1,0 +1,8 @@
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
+
+afterEach(cleanup);
+
+vi.stubGlobal("matchMedia", (query: string) =>
+  Object.assign(new EventTarget(), { matches: false, media: query }),
+);
