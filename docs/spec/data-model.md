@@ -42,6 +42,7 @@ CREATE TABLE items (
   name TEXT NOT NULL,
   sku TEXT,
   price_cents INTEGER NOT NULL CHECK (price_cents BETWEEN 1 AND 100000),
+  image_id TEXT,
   active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
 );
 CREATE INDEX items_owner ON items(owner_id, active);
@@ -174,6 +175,27 @@ CREATE TABLE usage_counters (
 
 Order rows hold the shop and GST details used at the time of sale. Invoices read them from the order, so they are not copied twice. Display numbers are formatted as `ORD-000123` and `INV-000123`.
 
+## Item images
+
+Image files are in Workers KV, not D1. `items.image_id` is empty when the item has no image.
+
+| Shop | `image_id` | File |
+| --- | --- | --- |
+| Demo | A seeded file name, such as `kopi-o` | Static file `/demo-items/kopi-o.svg` |
+| Every other shop | A new random UUID for each upload | KV key `<owner_id>/<image_id>` |
+
+**Replace an image**
+1. Check that the item belongs to the owner.
+2. Write the new file to KV under a new ID.
+3. Update `items.image_id`, scoped to the owner.
+4. Delete the old file.
+
+KV and D1 cannot share a transaction, so this order matters: a failure can leave an unused file, but never an item pointing to a missing one. Unused files are logged, not cleaned up.
+
+IDs are never reused. KV can take 60 seconds or more to show a change everywhere, so overwriting a file could show the old image.
+
+**Remove an image:** clear `items.image_id`, then delete the file. Making an item inactive keeps its image. Orders and invoices do not store images.
+
 ## Atomic writes
 
 D1 has no interactive transactions. `batch()` runs its statements in one transaction and rolls back if any statement fails. An update that matches no rows is **not** a failure, so each write below relies on a constraint or repeats its condition in every statement.
@@ -202,4 +224,4 @@ For Stripe, the guard ignores the attempt being paid by its ID, so step 3 does n
 2. Insert refund lines and increase each line's `refunded_qty`.
 3. Increase `refunded_cents` and `refunded_gst_cents` on the order.
 
-**Usage counters** are upserted in a batch. They hold the daily limits for demo sign-ins and demo orders. The `CHECK` rejects the write when a limit is reached.
+**Usage counters** are upserted in a batch. They hold the daily limits for demo sign-ins, demo orders and image uploads. The `CHECK` rejects the write when a limit is reached.

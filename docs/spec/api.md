@@ -1,6 +1,6 @@
 # API and pages
 
-All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and responses are JSON.
+All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and responses are JSON, except for item images.
 
 **Access:** S = session, P = public.
 
@@ -14,6 +14,8 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 | `GET /me` | S | Current shop, including `is_demo` |
 | `GET, POST /items` | S | List and add items |
 | `PATCH, DELETE /items/{id}` | S | Edit an item; remove it by making it inactive |
+| `PUT, DELETE /items/{id}/image` | S | Add or replace the item's image; remove it. Not available in the demo shop |
+| `GET /images/{image_id}` | S | Image file for the signed-in shop |
 | `GET, POST /promos` | S | List and create codes; the server generates a code if none is given |
 | `PATCH, DELETE /promos/{id}` | S | Edit limit, dates and minimum spend; deactivate |
 | `POST /cart/quote` | S | Preview totals and check a promo code |
@@ -39,6 +41,7 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 
 - **Invoice token:** sent in the `X-Invoice-Token` header, never in the API path, so it stays out of request logs.
 - **Idempotency:** `POST /orders` and `POST /orders/{id}/refunds` require an `Idempotency-Key` header. The same key and body return the original result; the same key with a different body returns `IDEMPOTENCY_CONFLICT`.
+- **Item images:** items return `image_url`, or `null` without an image. `PUT` takes the raw JPEG as `image/jpeg` and returns the item. Save a new item first, then upload its image.
 - **Promo limit:** `max_uses` cannot be set below the current `used_count`.
 
 ## Create an order
@@ -64,17 +67,17 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 | 404 | `NOT_FOUND`, also used for another shop's data |
 | 405 | `METHOD_NOT_ALLOWED` |
 | 409 | `ORDER_NOT_PENDING`, `PAYMENT_LIVE`, `PAYMENTS_PENDING`, `REFUND_CHANGED`, `IDEMPOTENCY_CONFLICT` |
-| 422 | `VALIDATION`, `SHOP_SETUP_REQUIRED`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP`, `CASH_TOO_LOW`, `PAYNOW_UNAVAILABLE`, `NOTHING_TO_REFUND` |
+| 422 | `VALIDATION`, `SHOP_SETUP_REQUIRED`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP`, `CASH_TOO_LOW`, `PAYNOW_UNAVAILABLE`, `NOTHING_TO_REFUND`, `IMAGE_INVALID` |
 | 429 | `LIMIT_REACHED` |
 | 500 | `INTERNAL_ERROR` |
-| 502, 503 | `STRIPE_ERROR`, `PAYMENT_UNCERTAIN`, `EMAIL_FAILED` |
+| 502, 503 | `STRIPE_ERROR`, `PAYMENT_UNCERTAIN`, `EMAIL_FAILED`, `IMAGE_FAILED` |
 
 ## Pages
 
 | Page | Notes beyond the product spec |
 | --- | --- |
 | `/login` | Google sign-in and "Try the demo" |
-| `/items` | |
+| `/items` | Image upload, hidden in the demo shop |
 | `/pos` | The cart stays in the browser until Pay |
 | `/pay/:orderId` | Cash or PayNow, "Check payment", QR expiry and new QR. No customer fields. |
 | `/done/:orderId` | Invoice QR and "New sale" |

@@ -23,6 +23,7 @@ Build a small Worker and run it locally. Build `infra/`, set up staging in the o
 - [ ] A D1 batch rolls back when a `CHECK` fails.
 - [ ] The server creates and confirms a PayNow payment on a connected account and gets the QR data.
 - [ ] The webhook receives the raw body and verifies the signature.
+- [ ] The Worker stores a 100 KB JPEG in KV and returns the same bytes, within the CPU limit. Cloudflare's Python examples do not cover this.
 - [ ] One entrypoint handles both HTTP requests and cron.
 - [ ] Mailjet delivers one email.
 - [ ] Stripe Connect works in a sandbox separate from the other environments. If it does not, share one: webhooks already ignore orders they do not know.
@@ -37,7 +38,7 @@ Build a small Worker and run it locally. Build `infra/`, set up staging in the o
 
 ## Build order
 
-2. **Core sale:** login, demo sign-in, catalog, both themes, cart, GST settings, cash, invoice page
+2. **Core sale:** login, demo sign-in, catalog with item images, both themes, cart, GST settings, cash, invoice page
 3. **PayNow:** payment settings, Stripe QR, webhook, "Check payment", system QR, scheduled cancellation
 4. **Discounts:** cart discount and promo codes
 5. **Finish:** refunds, PDF, email, reports, demo seed data and nightly reset
@@ -47,7 +48,7 @@ The staging and production workflows ship in step 2, before the first production
 ## Testing
 
 - **Unit:** everything in `domain/`, including random carts and refund orders that must always add up to the total and GST
-- **API:** each endpoint against SQLite, with Google, Stripe and Mailjet faked, plus a small set against local D1 for the batch writes. Checks also cover the FastAPI rules: no plain `def` routes or dependencies, unique operation IDs, and the committed `openapi.json` matches the app
+- **API:** each endpoint against SQLite, with Google, Stripe, Mailjet and KV faked, plus a small set against local D1 for the batch writes. Checks also cover the FastAPI rules: no plain `def` routes or dependencies, unique operation IDs, and the committed `openapi.json` matches the app
 - **Frontend:** Vitest for the cart, money formatting and payment page
 - **Infrastructure:** names and addresses match between Pulumi and Wrangler
 - **Manual, on staging:** Stripe test payments, a bank app reading the system QR without paying, and the invoice page on a phone
@@ -78,5 +79,8 @@ The staging and production workflows ship in step 2, before the first production
 - [ ] Staging emails only allowed addresses, and local sends none.
 - [ ] A sale, session or secret in one environment does not work in another.
 - [ ] Production refuses a commit that has not passed staging.
+- [ ] A shop cannot open another shop's item image, and the demo shop cannot upload one.
+- [ ] A file that is not a JPEG, or is over 100 KB, is refused and the item keeps its old image.
+- [ ] Items without an image can still be sold.
 - [ ] Every page is readable in light and dark mode, and QR codes scan in both.
 - [ ] Every system QR shows "Demo: do not pay", and every invoice is marked "Demo".
