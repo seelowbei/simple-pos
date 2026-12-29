@@ -1,0 +1,6 @@
+config:
+  simple-pos:accountId: 10640769d8415d865c5f386b850d0ef5
+  simple-pos:databaseName: simple-pos-production
+  simple-pos:hostname: pos.cellow.space
+  simple-pos:workerName: simple-pos-production
+  simple-pos:zoneName: cellow.space

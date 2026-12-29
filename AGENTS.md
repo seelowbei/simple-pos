@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold runs on the local Workers runtime, with a health route only. There is no database, frontend, infrastructure or deployment yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold runs on the local Workers runtime, with a health route only. `infra/` defines the Cloudflare resources but has not been applied. There is no database, frontend or deployment yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
@@ -22,7 +22,7 @@ The design lives in `docs/spec/`; start with `docs/spec/README.md`. Read the rel
 docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, delivery
 api/                 FastAPI app, Worker config, tests
 web/                 (planned) React app
-infra/               (planned) Pulumi program for Cloudflare; applied from the user's laptop only
+infra/               Pulumi program for Cloudflare, tests, setup commands; applied from the user's laptop only
 .claude/hooks/       agent safety hooks, shared by Claude Code and Codex
 .claude/skills/      agent skills (create-pr); .agents/skills links to them for Codex
 .codex/              Codex config and hook bindings
@@ -40,12 +40,18 @@ uv run ruff check .                     # lint; --fix to autofix
 uv run ruff format .                    # format; --check to only check
 uv run python scripts/export_openapi.py # regenerate openapi.json after changing a route or schema
 
+cd infra
+pnpm install                            # Pulumi SDK
+pnpm typecheck
+pnpm test                               # runs the program against mocks; no login needed
+pnpm format                             # Prettier; format:check to only check
+
 node --test ".claude/hooks/*.test.mjs"  # hook tests (from the repo root)
 ```
 
 Before calling an API change done, run the tests, lint and format check, and try it with `pywrangler dev`: pytest does not run on the Workers runtime.
 
-Add the install, run, test and lint commands here when the build step that creates them lands. The planned tools are pnpm, ESLint, Prettier and Vitest for `web/`; `infra/` uses pnpm and Pulumi.
+Add the install, run, test and lint commands here when the build step that creates them lands. The planned tools are pnpm, ESLint, Prettier and Vitest for `web/`.
 
 ## Hard constraints (from the spec; do not violate)
 
