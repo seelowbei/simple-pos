@@ -1,0 +1,20 @@
+# Copy to .dev.vars and fill in the local values. Never commit that file.
+# docs/setup.md says where each value comes from.
+# Local sends no email, so it needs no Mailjet keys and no EMAIL_ALLOWLIST.
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Must be a test key
+STRIPE_SECRET_KEY=
+# Printed by "stripe listen"
+STRIPE_WEBHOOK_SECRET=
+DEMO_STRIPE_ACCOUNT_ID=
+
+# Random, and different in each environment
+IP_HASH_KEY=
+
+# mobile or uen
+DEMO_PAYNOW_TYPE=
+# A mobile number is written as +65XXXXXXXX
+DEMO_PAYNOW_VALUE=
