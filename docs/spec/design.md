@@ -35,10 +35,25 @@ Outfit, in weights 400 to 700, served from our own files so visitors' browsers d
 ## Layout
 
 - **Top menu:** shop name, then Sell, Orders, Items, Promos, Reports, Settings and "Sign out". The demo banner sits above it.
-- **Main area and side panel:** the panel holds the current sale, order details or an edit form. It moves below the main area on narrow screens.
+- **Main area and side panel:** the panel holds the current sale, order details or an edit form. On narrow screens it moves below the main area, except on the sale page.
 - **Item tile:** image on the left, then name, price and SKU. The quantity in the cart shows on the corner of the image.
 - **Corners:** 18 px for tiles, 14 px for main buttons, 10 px for fields.
 - **Touch:** every control is at least 44 px high.
+
+### Sale page on narrow screens
+
+Below 900 px wide, the tiles and side panel do not fit next to each other. The sale page then uses separate screens, so the total stays visible however many items the shop has:
+
+| Screen | Contents |
+| --- | --- |
+| Items | Search, then a list with a small image, name, price and SKU on each row. Tapping an item adds it. Items in the sale show − and + with the quantity between them, in place of the badge. |
+| Current sale | Quantities, discount, promo code and subtotal, with the total and Pay fixed at the bottom. "Back" returns to the items. |
+| Menu | The top menu as a full-screen list, opened from a button beside the shop name |
+
+- A bar fixed to the bottom of the items screen shows the number of items and the total, and opens the current sale. It is hidden while the sale is empty.
+- Both screens use the same cart, so moving between them loses nothing.
+- The menu screen is used on every page at this width, not only the sale page.
+- The demo banner is shortened to "Shared demo shop. Resets at 4:00 am."
 
 ## Accessibility
 
@@ -48,5 +63,5 @@ Outfit, in weights 400 to 700, served from our own files so visitors' browsers d
 
 ## Not designed yet
 
-- Phone layout for the sale page. The desktop version puts the cart below every item, which is too far to scroll.
+- Phone layouts for the payment and management pages. Until then, their side panel goes below the main area.
 - Loading, empty and error states.
