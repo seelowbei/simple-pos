@@ -53,6 +53,7 @@ S1 to S5 and S7 can run in any order. S6 collects the values from S3 to S5. S8 n
 - [ ] **F3 Web base:** `web/` scaffold, both themes, shared components, top and phone menus, API client and mocks. Runs locally. Needs F1.
   - The scaffold, both themes, the shared components and the menus are done; routing, API client, types and mocks remain.
 - [ ] **F4 Frontend CI and deploy:** the Worker serves the built frontend, and the existing workflows check, build and deploy it with the API. Needs F3.
+  - Serving, headers, web checks, the build on deploy and the smoke test are done. The two checks below for generated API types and mocks remain, because they need the rest of F3.
 
 F4 in more detail:
 
