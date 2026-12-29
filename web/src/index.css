@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "@fontsource-variable/outfit";
+
+/* .always-light keeps invoices and QR codes light, whatever the device setting. */
+:root,
+.always-light {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #111111;
+  --muted: #f2f2f2;
+  --muted-foreground: #5c5c5c;
+  --input: #5c5c5c;
+  --border: #d6d6d6;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --nav: #111111;
+  --nav-foreground: #ffffff;
+  --nav-muted: #d6d6d6;
+  --nav-border: #111111;
+  --nav-current: #ffffff;
+  --nav-current-foreground: #111111;
+  --good: #dff2e6;
+  --good-foreground: #0f5f36;
+  --warning: #fdeccb;
+  --warning-foreground: #734500;
+  --problem: #fbe1de;
+  --problem-foreground: #a3201a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #1b1c1d;
+    --foreground: #f4f5f2;
+    --muted: #2a2c2d;
+    --muted-foreground: #b4b7b1;
+    --input: #b4b7b1;
+    --border: #45484a;
+    --primary: #d3e27a;
+    --primary-foreground: #23270f;
+    --nav: #1b1c1d;
+    --nav-foreground: #f4f5f2;
+    --nav-muted: #b4b7b1;
+    --nav-border: #45484a;
+    --nav-current: #3b3e40;
+    --nav-current-foreground: #f4f5f2;
+    --good: #1f3b2b;
+    --good-foreground: #9fe0b8;
+    --warning: #443413;
+    --warning-foreground: #f5cf85;
+    --problem: #4a2321;
+    --problem-foreground: #ffb3ab;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-nav: var(--nav);
+  --color-nav-foreground: var(--nav-foreground);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-border: var(--nav-border);
+  --color-nav-current: var(--nav-current);
+  --color-nav-current-foreground: var(--nav-current-foreground);
+  --color-good: var(--good);
+  --color-good-foreground: var(--good-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-problem: var(--problem);
+  --color-problem-foreground: var(--problem-foreground);
+}
+
+@theme {
+  --font-sans: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-tile: 18px;
+  --radius-button: 14px;
+  --radius-field: 10px;
+  --breakpoint-wide: 900px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body,
+  .always-light {
+    @apply bg-background text-foreground;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}

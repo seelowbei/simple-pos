@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task list, with what each task needs, is `docs/tasks.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold, with a health route only, runs locally and on staging. Production has an empty Worker and database, with no code or domain. The frontend scaffold in `web/` shows a "Hello world" page and runs locally only. There is no database schema yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold, with a health route only, runs locally and on staging. Production has an empty Worker and database, with no code or domain. The frontend scaffold in `web/` shows a "Hello world" page and runs locally only; both themes and the shared components are built, but no page uses them yet. There is no database schema yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
@@ -53,7 +53,7 @@ pnpm format                             # Prettier; format:check to only check
 
 cd web
 pnpm install                            # dependencies
-pnpm dev                                # app on localhost:5173; /api goes to localhost:8787
+pnpm dev                                # app on localhost:5173; /api goes to localhost:8787; shared components at /components.html
 pnpm test                               # Vitest
 pnpm lint
 pnpm typecheck
