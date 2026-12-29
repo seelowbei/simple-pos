@@ -1,0 +1,47 @@
+# Started by hand on main, with the commit to release. An older commit rolls the code back, but
+# not the database.
+name: Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full SHA of a commit that passed staging
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Check the commit passed staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Enter the full 40-character commit SHA."
+            exit 1
+          fi
+          passed=$(gh api "repos/$REPO/actions/workflows/staging.yml/runs?head_sha=$SHA&branch=main&status=success" --jq .total_count)
+          if [[ "$passed" -eq 0 ]]; then
+            echo "::error::$SHA has no successful Staging run on main."
+            exit 1
+          fi
+
+  deploy:
+    needs: validate
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      origin: https://pos.cellow.space
+      sha: ${{ inputs.sha }}
+    secrets: inherit

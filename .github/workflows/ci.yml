@@ -1,0 +1,69 @@
+# Checks on every PR. No secrets or deploys. staging.yml runs it again before it deploys.
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: api/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Hook tests
+        run: node --test ".claude/hooks/*.test.mjs"
+
+      - name: Install API
+        working-directory: api
+        run: |
+          uv sync --locked
+          pnpm install --frozen-lockfile
+
+      - name: Check API
+        working-directory: api
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
+
+      - name: Check infra
+        working-directory: infra
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test
+          pnpm format:check
+
+      - name: Build the Worker (dry run)
+        working-directory: api
+        run: |
+          uv run pywrangler sync
+          git diff --exit-code pylock.toml
+          uv run pywrangler deploy --dry-run --env staging
+          uv run pywrangler deploy --dry-run --env production

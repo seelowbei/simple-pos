@@ -44,12 +44,14 @@ stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,ac
 
 ## Release flow
 
-1. A pull request runs the checks.
-2. Merging to `main` applies D1 migrations to staging, deploys staging and runs a smoke test.
-3. The maintainer checks staging, then starts the production workflow by hand for that commit. It refuses a commit that has not passed staging.
+The workflows are in `.github/workflows/`: `ci.yml`, `staging.yml` and `production.yml`. The last two share `deploy.yml`.
+
+1. A pull request runs the checks and a dry-run build of both environments.
+2. Merging to `main` runs the checks again, applies D1 migrations to staging, deploys staging and runs a smoke test.
+3. The maintainer checks staging, then starts the production workflow by hand on `main` with that commit's full SHA. It refuses a commit without a successful staging run on `main`.
 4. The workflow applies D1 migrations to production, deploys the same commit and runs the smoke test.
 
-Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. Until the workflows exist, the maintainer deploys from a laptop. Agents never deploy.
+Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. To roll back the code, run the production workflow with an older commit that passed staging. The first deploy of an environment is made from a laptop, in the [setup order](infrastructure.md#first-setup-of-an-environment). Agents never deploy.
 
 ## Free plan limits
 
