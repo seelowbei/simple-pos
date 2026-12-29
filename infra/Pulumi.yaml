@@ -1,5 +1,5 @@
 name: simple-pos
-description: Cloudflare Worker, custom domain and D1 database for Simple POS (see infra/README.md)
+description: Cloudflare Worker, custom domain, D1 database and KV namespace for Simple POS (see infra/README.md)
 runtime:
   name: nodejs
   options:

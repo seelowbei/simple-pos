@@ -21,6 +21,12 @@ const database = new cloudflare.D1Database(
   { protect: true },
 );
 
+const images = new cloudflare.WorkersKvNamespace(
+  "images",
+  { accountId, title: config.require("imagesNamespaceName") },
+  { protect: true },
+);
+
 const domain = new cloudflare.WorkersCustomDomain(
   "domain",
   {
@@ -35,3 +41,4 @@ const domain = new cloudflare.WorkersCustomDomain(
 export const workerName = worker.name;
 export const url = pulumi.interpolate`https://${domain.hostname}`;
 export const databaseId = database.uuid;
+export const imagesNamespaceId = images.id;
