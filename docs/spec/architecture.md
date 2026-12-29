@@ -44,7 +44,7 @@ api/
       routers/         one file per area in api.md
       schemas/         Pydantic request and response shapes
       services/        use cases: create order, mark paid, cancel, refund, reports, demo
-      domain/          pure functions: pricing, gst, refunds, paynow_qr
+      domain/          pure functions: pricing, gst, refunds, paynow_qr, money; rule errors
       db/              queries, the statements for each batch, and image files in KV
       clients/         http, google, stripe, mailjet
   tests/

@@ -70,7 +70,7 @@ F4 in more detail:
 - [ ] **B2 Demo sign-in:** demo shop, 24-hour sessions, daily limits. Needs B1.
 - [ ] **B3 Shop settings:** name, address, GST, maximum discount. Needs B1.
 - [ ] **B4 Items and images:** item list and edits, image upload and serving. Needs B1 and S1.
-- [ ] **B5 Pricing rules:** pure functions for discounts, promo codes, GST, line shares and refunds
+- [x] **B5 Pricing rules:** pure functions for discounts, promo codes, GST, line shares and refunds
 - [ ] **B6 Orders and cash:** quote, create, list, view and cancel; cash and $0 payment; the shared "mark paid" write. Needs B3, B4 and B5.
 - [ ] **B7 Public invoice:** invoice data by token. Needs B6.
 - [ ] **B8 Stripe PayNow:** Connect, QR, closing attempts, webhook, "Check payment". Needs B6.
