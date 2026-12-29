@@ -21,22 +21,22 @@ Agents write the code and exact steps. They never see secrets or apply changes.
 - [x] **S1 Item image storage**
   - Agent: add the KV namespace to `infra/`, then its IDs to `wrangler.jsonc`.
   - Maintainer: apply both Pulumi stacks.
-- [ ] **S2 Deploy access**
+- [x] **S2 Deploy access**
   - Agent: list what the workflows need.
   - Maintainer: confirm the GitHub environments, Cloudflare token and approval rule, with one staging run.
-- [ ] **S3 Google**
+- [x] **S3 Google**
   - Agent: list the redirect addresses.
   - Maintainer: create the login clients for local and staging.
-- [ ] **S4 Stripe**
+- [x] **S4 Stripe**
   - Agent: list the settings and webhook events.
-  - Maintainer: create the local and staging sandboxes, turn on Connect and PayNow, add a test connected account for the demo shop to each, and register the staging webhook.
-- [ ] **S5 Mailjet**
+  - Maintainer: create one sandbox shared by local and staging, with a secret key for each; turn on Connect and PayNow, add a test connected account for the demo shop, and register the staging webhook.
+- [x] **S5 Mailjet**
   - Agent: list the DNS records to check.
   - Maintainer: confirm `cellow.space` and DKIM, and create the staging key.
 - [ ] **S6 Secrets**
   - Agent: add `api/.dev.vars.example` and typed settings.
   - Maintainer: fill in the local file and set the staging Worker secrets, including the IP hash key, demo PayNow number and email allowlist.
-- [ ] **S7 HTTPS redirect**
+- [x] **S7 HTTPS redirect**
   - Maintainer: add the rule for both addresses in the `cellow-space` project, which owns it.
 - [ ] **S8 Hosting test**
   - Agent: add small test routes for Google, Stripe PayNow, the webhook, Mailjet, KV, D1 rollback and cron. Record CPU time, then remove the routes.
