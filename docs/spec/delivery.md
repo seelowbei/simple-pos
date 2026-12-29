@@ -1,6 +1,6 @@
 # Delivery
 
-## What Celine needs to provide
+## What the maintainer needs to provide
 
 Separately for local, staging and production, unless noted:
 

@@ -46,10 +46,10 @@ stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,ac
 
 1. A pull request runs the checks.
 2. Merging to `main` applies D1 migrations to staging, deploys staging and runs a smoke test.
-3. Celine checks staging, then starts the production workflow by hand for that commit. It refuses a commit that has not passed staging.
+3. The maintainer checks staging, then starts the production workflow by hand for that commit. It refuses a commit that has not passed staging.
 4. The workflow applies D1 migrations to production, deploys the same commit and runs the smoke test.
 
-Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. Until the workflows exist, Celine deploys from a laptop. Agents never deploy.
+Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. Until the workflows exist, the maintainer deploys from a laptop. Agents never deploy.
 
 ## Free plan limits
 

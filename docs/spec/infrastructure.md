@@ -8,7 +8,7 @@
 | --- | --- |
 | Pulumi | Worker, custom domain, D1 database |
 | Wrangler | Worker code and static files, D1 binding, variables, cron, D1 migrations |
-| Celine, by hand | Worker secrets, Google login clients, Stripe sandboxes and webhooks, Mailjet keys |
+| The maintainer, by hand | Worker secrets, Google login clients, Stripe sandboxes and webhooks, Mailjet keys |
 
 - Pulumi holds no Worker code. Do not add a `WorkersScript`: applying it would overwrite the deployed app.
 - `wrangler.jsonc` has no `routes`. Wrangler would replace the Worker's custom domains with that list.
@@ -40,7 +40,7 @@ infra/
 
 ## Applying changes
 
-Celine runs `pulumi up` from a laptop with a short-lived Cloudflare token, loaded into the shell and never saved to a file. Agents may run `pulumi preview` only. CI type-checks the folder and holds no Pulumi credentials.
+The maintainer runs `pulumi up` from a laptop with a short-lived Cloudflare token, loaded into the shell and never saved to a file. Agents may run `pulumi preview` only. CI type-checks the folder and holds no Pulumi credentials.
 
 ## First setup of an environment
 

@@ -23,7 +23,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 1 | Visitor access | A shared, seeded demo shop opens from "Try the demo". Its settings are locked and its data resets nightly. Google sign-in creates a separate shop. |
 | 2 | Refund documents | No credit notes. Refunds appear on the original invoice, and every invoice is marked "Demo". |
 | 3 | Email | At most 3 emails per invoice, with no other caps. The demo shop has no email option. The sender name includes "via Simple POS". |
-| 4 | System PayNow QR | The demo shop uses Celine's number. Other owners use their own mobile number or UEN. Every system QR is labelled "Demo: do not pay". |
+| 4 | System PayNow QR | The demo shop uses the maintainer's number. Other owners use their own mobile number or UEN. Every system QR is labelled "Demo: do not pay". |
 | 5 | Missing webhook | The server may also check Stripe, including from a cashier "Check payment" button. The browser can never mark an order paid. |
 | 6 | Tax invoice | Simplified tax invoices only, with no customer name or address. Orders above $500 are rejected. |
 | 7 | Hosting plan | Start on Workers Free. Move to Workers Paid if Free does not work. |
