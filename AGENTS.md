@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task list, with what each task needs, is `docs/tasks.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold, with a health route only, runs locally and on staging. Production has an empty Worker and database, with no code or domain. The frontend scaffold in `web/` shows a "Hello world" page and runs locally only; both themes and the shared components are built, but no page uses them yet. There is no database schema yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold, with a health route only, runs locally and on staging. Production has an empty Worker and database, with no code or domain. The frontend scaffold in `web/` shows a "Hello world" page, and the staging workflow builds and deploys it with the API; both themes and the shared components are built, but no page uses them yet. There is no database schema yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
@@ -38,7 +38,7 @@ infra/               Pulumi program for Cloudflare, tests, setup commands; appli
 cd api
 uv sync                                 # Python dependencies
 pnpm install                            # Wrangler
-uv run pywrangler dev                   # API on localhost:8787; docs at /api/docs
+uv run pywrangler dev                   # API on localhost:8787; docs at /api/docs; needs web/dist, so run pnpm build in web/ once
 uv run pytest                           # tests
 uv run ruff check .                     # lint; --fix to autofix
 uv run ruff format .                    # format; --check to only check
@@ -63,7 +63,7 @@ pnpm build                              # type check and build to web/dist
 node --test ".claude/hooks/*.test.mjs"  # hook tests (from the repo root)
 ```
 
-CI runs these checks on every PR, except the `web/` ones, which task F4 adds; run those yourself. Check workflow changes with `actionlint`.
+CI runs these checks on every PR. Check workflow changes with `actionlint`.
 
 Before calling an API change done, run the tests, lint and format check, and try it with `pywrangler dev`: pytest does not run on the Workers runtime.
 

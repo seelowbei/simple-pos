@@ -5,6 +5,12 @@
   "main": "src/worker.py",
   "compatibility_date": "2026-12-28",
   "compatibility_flags": ["python_workers"],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
   "vars": { "ENVIRONMENT": "local", "APP_ORIGIN": "http://localhost:5173" },
   "kv_namespaces": [{ "binding": "IMAGES", "id": "local" }],
   "env": {

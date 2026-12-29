@@ -158,6 +158,8 @@ Items without an image, and images that fail to load, show the first letter of t
 }
 ```
 
+`pywrangler dev` does not start if `web/dist` is missing, so build `web/` once first. Local pages still come from Vite.
+
 The top level is for local development only, and custom domains are managed by Pulumi. See [environments.md](environments.md) and [infrastructure.md](infrastructure.md).
 
 In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test must confirm that one entrypoint can serve both.

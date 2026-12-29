@@ -40,8 +40,14 @@ Customer phone ───┘      ├── React static files
 Needs [uv](https://docs.astral.sh/uv/) and Node with pnpm.
 
 ```bash
+cd web && pnpm install && pnpm build
+```
+
+```bash
 cd api && uv sync && pnpm install && uv run pywrangler dev
 ```
+
+The first command builds the web app, because the Worker does not start without it.
 
 The API runs on `http://localhost:8787`, with interactive docs at `/api/docs`. Other commands are in [AGENTS.md](AGENTS.md#commands).
 
