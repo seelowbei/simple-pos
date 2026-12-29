@@ -1,0 +1,74 @@
+# AGENTS.md
+
+Instructions for coding agents (Codex, Claude Code, others). This file is the source of truth; `CLAUDE.md` imports it.
+
+## Project
+
+A web POS for small Singapore shops, built as a portfolio project to showcase a Python API. It will run at `https://pos.cellow.space`, with Stripe in test mode.
+
+- **API:** FastAPI on a Cloudflare Python Worker (`api/`)
+- **Frontend:** React, TypeScript and Vite (`web/`), served by the same Worker
+- **Database:** Cloudflare D1
+- **Services:** Google login, Stripe Connect (PayNow), Mailjet
+
+The design lives in `docs/spec/`; start with `docs/spec/README.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
+
+**Status:** the spec is written and no app code exists. The next step is build step 1, the hosting test, in `docs/spec/delivery.md`. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+
+## Layout
+
+```text
+docs/spec/           decisions, architecture, data model, rules, payments, API, security, delivery
+api/                 (planned) FastAPI app, D1 migrations, tests
+web/                 (planned) React app
+wrangler.jsonc       (planned) Worker config
+.claude/hooks/       agent safety hooks, shared by Claude Code and Codex
+.claude/skills/      agent skills (create-pr); .agents/skills links to them for Codex
+.codex/              Codex config and hook bindings
+```
+
+## Commands
+
+```bash
+node --test ".claude/hooks/*.test.mjs"  # hook tests (from the repo root)
+```
+
+Add the install, run, test and lint commands here when the build step that creates them lands. The planned tools are `uv`, `pywrangler`, pytest and Ruff for `api/`, and pnpm, ESLint, Prettier and Vitest for `web/`.
+
+## Hard constraints (from the spec; do not violate)
+
+- **Free first.** Start on Workers Free. Don't add a paid service or plan without asking; moving to Workers Paid is the user's step.
+- **Stripe test mode only.** The app refuses keys that are not test keys and ignores live-mode events.
+- **The server sets every price.** The browser sends item IDs, quantities, a discount percentage and a promo code, never prices.
+- **The browser never marks a Stripe order paid.** Only the webhook, or the server checking Stripe, can. Every payment method uses the one shared "mark paid" write.
+- **No other payment method, and no cancellation, while a Stripe attempt is live.** Close the attempt first.
+- **Money is whole cents, with integer arithmetic.** Never use floats. Use the rounding and split rules in `docs/spec/business-rules.md`.
+- **Multi-step writes are one D1 `batch()`.** An update that matches no rows does not roll back, so use the guards in `docs/spec/data-model.md`.
+- **Every query is scoped to the owner ID from the session.** Another shop's data is a 404.
+- **Demo labels stay.** Every system PayNow QR shows "Demo: do not pay", and every invoice is marked "Demo". A system QR moves real money.
+- **Email:** at most 3 per invoice, and never from the demo shop.
+- **Secrets never live in the repo.** They are Worker secrets in production and `.dev.vars` locally.
+
+## Conventions
+
+- **Branches and PRs:** branch off `main`, open a PR, squash-merge.
+- **Atomic commits:** each commit is one logical change (a dependency, a config change, a feature plus its tests, a doc update), builds and passes tests on its own, and has a Conventional Commits message. Stage by file or hunk, never `git add -A` or `git commit -a` across unrelated changes.
+- **PR titles follow Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`, `refactor:`, `perf:`), with an optional scope such as `feat(api):`.
+- **Opening a PR:** follow `.claude/skills/create-pr/SKILL.md`.
+- **Backend** (details in `docs/spec/architecture.md`):
+  - Routes only parse, call a service and return.
+  - `domain/` is pure functions, with no Cloudflare or FastAPI imports.
+  - Only `db/`, `clients/http` and `main.py` know about Workers.
+  - Call Google, Stripe and Mailjet over HTTPS, without their Python libraries.
+- **Errors:** use the shape `{ "error": { "code", "message" } }` with the codes in `docs/spec/api.md`.
+- **Tests:** cover every endpoint and all of `domain/`. Fake Google, Stripe and Mailjet; tests never call them.
+- **Comments:** write none by default. Keep one only when removing it would lead a reader to break something, in one line.
+- **Frontend:** TypeScript strict.
+
+## Do not
+
+- **Push to `main` or merge into it.** `.claude/hooks/protect-main.mjs` blocks the push. Push a feature branch and open a PR. Check `git status -sb` before committing, since the user may have merged and switched branches between turns.
+- **Deploy or change anything remote:** no `wrangler` or `pywrangler` `deploy`, `rollback`, `delete` or `secret`, and no `d1` command with `--remote`. Local development is fine. Ask the user to run the rest.
+- **Touch secrets:** never read, print or commit `.dev.vars`, `.env` files, `*.key` or `*.pem`. `.claude/hooks/protect-secrets.mjs` blocks these for both agents. When adding a variable, update `docs/spec/architecture.md` and the committed `.dev.vars.example`.
+- **Pay a system PayNow QR**, or use a real person's details as test data.
+- **Send personal data** to any service other than Google, Stripe and Mailjet, and only as the spec describes.
