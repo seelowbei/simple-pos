@@ -1,0 +1,7 @@
+name: simple-pos
+description: Cloudflare Worker, custom domain and D1 database for Simple POS (see infra/README.md)
+runtime:
+  name: nodejs
+  options:
+    packagemanager: pnpm
+    typescript: true

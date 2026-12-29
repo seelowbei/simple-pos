@@ -31,6 +31,10 @@ Build a small Worker and run it locally. Build `infra/`, set up staging in the o
 
 **Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run. If any route or job goes over it or fails with a CPU error, move to Workers Paid. Check again after steps 2 and 5, because real pages do more work than the test. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
 
+**Size:** on 29 Dec 2026 the scaffold's upload was 9.8 MiB uncompressed, almost all Python packages. The [limit](https://developers.cloudflare.com/workers/platform/limits/) is 64 MiB uncompressed on both plans, with no compressed limit.
+
+**Startup:** the same page limits startup to 1 second. The first staging deploy, on 29 Dec 2026, reported 1910 ms and was still accepted. Cloudflare runs a Python Worker's imports [at deploy time](https://developers.cloudflare.com/workers/languages/python/how-python-workers-work/) and saves a snapshot, so this is not the cold start time. Watch it as packages are added: a deploy over the limit can fail with error 10021.
+
 ## Build order
 
 2. **Core sale:** login, demo sign-in, catalog, cart, GST settings, cash, invoice page

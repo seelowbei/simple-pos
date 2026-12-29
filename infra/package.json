@@ -1,0 +1,21 @@
+{
+  "name": "simple-pos-infra",
+  "private": true,
+  "packageManager": "pnpm@12.4.2",
+  "main": "index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@pulumi/cloudflare": "6.25.0",
+    "@pulumi/pulumi": "3.283.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}
