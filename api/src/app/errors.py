@@ -1,4 +1,5 @@
 import logging
+from enum import StrEnum
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -7,18 +8,89 @@ from starlette.exceptions import HTTPException
 
 logger = logging.getLogger(__name__)
 
+
+class ErrorCode(StrEnum):
+    NOT_SIGNED_IN = "NOT_SIGNED_IN"
+    DEMO_LOCKED = "DEMO_LOCKED"
+    BAD_ORIGIN = "BAD_ORIGIN"
+    NOT_FOUND = "NOT_FOUND"
+    METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
+    ORDER_NOT_PENDING = "ORDER_NOT_PENDING"
+    PAYMENT_LIVE = "PAYMENT_LIVE"
+    PAYMENTS_PENDING = "PAYMENTS_PENDING"
+    REFUND_CHANGED = "REFUND_CHANGED"
+    IDEMPOTENCY_CONFLICT = "IDEMPOTENCY_CONFLICT"
+    VALIDATION = "VALIDATION"
+    SHOP_SETUP_REQUIRED = "SHOP_SETUP_REQUIRED"
+    ITEM_UNAVAILABLE = "ITEM_UNAVAILABLE"
+    DISCOUNT_TOO_HIGH = "DISCOUNT_TOO_HIGH"
+    ORDER_TOO_LARGE = "ORDER_TOO_LARGE"
+    PROMO_INVALID = "PROMO_INVALID"
+    PROMO_USED_UP = "PROMO_USED_UP"
+    CASH_TOO_LOW = "CASH_TOO_LOW"
+    PAYNOW_UNAVAILABLE = "PAYNOW_UNAVAILABLE"
+    NOTHING_TO_REFUND = "NOTHING_TO_REFUND"
+    IMAGE_INVALID = "IMAGE_INVALID"
+    LIMIT_REACHED = "LIMIT_REACHED"
+    INTERNAL_ERROR = "INTERNAL_ERROR"
+    NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
+    STRIPE_ERROR = "STRIPE_ERROR"
+    PAYMENT_UNCERTAIN = "PAYMENT_UNCERTAIN"
+    EMAIL_FAILED = "EMAIL_FAILED"
+    IMAGE_FAILED = "IMAGE_FAILED"
+
+
+CODES_BY_STATUS = {
+    401: (ErrorCode.NOT_SIGNED_IN,),
+    403: (ErrorCode.DEMO_LOCKED, ErrorCode.BAD_ORIGIN),
+    404: (ErrorCode.NOT_FOUND,),
+    405: (ErrorCode.METHOD_NOT_ALLOWED,),
+    409: (
+        ErrorCode.ORDER_NOT_PENDING,
+        ErrorCode.PAYMENT_LIVE,
+        ErrorCode.PAYMENTS_PENDING,
+        ErrorCode.REFUND_CHANGED,
+        ErrorCode.IDEMPOTENCY_CONFLICT,
+    ),
+    422: (
+        ErrorCode.VALIDATION,
+        ErrorCode.SHOP_SETUP_REQUIRED,
+        ErrorCode.ITEM_UNAVAILABLE,
+        ErrorCode.DISCOUNT_TOO_HIGH,
+        ErrorCode.ORDER_TOO_LARGE,
+        ErrorCode.PROMO_INVALID,
+        ErrorCode.PROMO_USED_UP,
+        ErrorCode.CASH_TOO_LOW,
+        ErrorCode.PAYNOW_UNAVAILABLE,
+        ErrorCode.NOTHING_TO_REFUND,
+        ErrorCode.IMAGE_INVALID,
+    ),
+    429: (ErrorCode.LIMIT_REACHED,),
+    500: (ErrorCode.INTERNAL_ERROR,),
+    501: (ErrorCode.NOT_IMPLEMENTED,),
+    502: (ErrorCode.STRIPE_ERROR, ErrorCode.PAYMENT_UNCERTAIN, ErrorCode.EMAIL_FAILED),
+    503: (ErrorCode.IMAGE_FAILED,),
+}
+STATUS_BY_CODE = {code: status for status, codes in CODES_BY_STATUS.items() for code in codes}
+
 HTTP_ERROR_CODES = {
-    404: ("NOT_FOUND", "Not found."),
-    405: ("METHOD_NOT_ALLOWED", "This action is not allowed here."),
+    400: (ErrorCode.VALIDATION, "The request could not be read."),
+    404: (ErrorCode.NOT_FOUND, "Not found."),
+    405: (ErrorCode.METHOD_NOT_ALLOWED, "This action is not allowed here."),
 }
 
 
 class AppError(Exception):
-    def __init__(self, status: int, code: str, message: str) -> None:
+    def __init__(self, code: ErrorCode, message: str) -> None:
         super().__init__(message)
-        self.status = status
+        self.status = STATUS_BY_CODE[code]
         self.code = code
         self.message = message
+
+
+class NotBuiltYet(AppError):
+    def __init__(self) -> None:
+        super().__init__(ErrorCode.NOT_IMPLEMENTED, "This is not available yet.")
 
 
 def error_response(status: int, code: str, message: str) -> JSONResponse:

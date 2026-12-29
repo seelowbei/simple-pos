@@ -44,6 +44,41 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 - **Item images:** items return `image_url`, or `null` without an image. `PUT` takes the raw JPEG as `image/jpeg` and returns the item. Save a new item first, then upload its image.
 - **Promo limit:** `max_uses` cannot be set below the current `used_count`.
 
+## Contract
+
+`api/openapi.json` has every request and response. It is generated from `api/src/app/schemas/`, and the frontend's types come from it. A test compares its routes and error codes with the tables on this page.
+
+- **Requests:** unknown fields are refused, so a price sent by mistake is an error. Amounts and quantities must be whole JSON numbers.
+- **PATCH:** a field that is left out stays the same. `null` clears an optional field and is refused for a required one.
+- **Success status:** 201 for a new item, promo code, order or refund, including a repeat with the same `Idempotency-Key`; 204 for logout; 302 for Google login; 200 for the rest.
+- **DELETE:** returns the updated record, because nothing is really deleted.
+- **Amounts:** discounts and refunds are positive numbers. The page adds the minus sign. Only net figures in the report can be negative.
+- **Dates:** times are UTC. `from`, `to` and promo dates are Singapore days, `YYYY-MM-DD`, both inclusive.
+- **Order and invoice numbers** are returned ready to show, such as `ORD-000123`.
+
+### Cart quote
+
+A sale can have several problems at once, and the page marks each one. The quote therefore returns 200 with a `problems` list and no totals. Each problem has a code, a message and, for an unavailable item, its `item_id`. The codes are `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID` and `PROMO_USED_UP`. `POST /orders` returns the first problem as a normal error.
+
+### Orders
+
+- `GET /orders` returns the newest first, 50 at a time, with `next_cursor` for the next page. Its filters combine.
+- `payment_warnings` lists Stripe payments that arrived after an order was cancelled or paid another way. In the list it covers every order that matches the filters, not only the current page.
+- `stripe_payment` on an order is the status of its latest Stripe attempt, so the payment page can show a failed or expired QR.
+
+### Field limits
+
+| Field | Limit |
+| --- | --- |
+| Item name, shop name | 1 to 100 characters |
+| SKU | 50 characters |
+| Shop address, refund reason | 200 characters |
+| GST number | 20 characters |
+| PayNow display name | 25 characters |
+| Promo code | 3 to 20 letters and digits |
+| Item price | $0.01 to $1,000.00 |
+| Any other amount, and a promo code's use limit | 1,000,000 cents or uses |
+
 ## Create an order
 
 ```json
@@ -70,7 +105,12 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 | 422 | `VALIDATION`, `SHOP_SETUP_REQUIRED`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP`, `CASH_TOO_LOW`, `PAYNOW_UNAVAILABLE`, `NOTHING_TO_REFUND`, `IMAGE_INVALID` |
 | 429 | `LIMIT_REACHED` |
 | 500 | `INTERNAL_ERROR` |
-| 502, 503 | `STRIPE_ERROR`, `PAYMENT_UNCERTAIN`, `EMAIL_FAILED`, `IMAGE_FAILED` |
+| 501 | `NOT_IMPLEMENTED`, temporary, until the route is built |
+| 502 | `STRIPE_ERROR`, `PAYMENT_UNCERTAIN`, `EMAIL_FAILED` |
+| 503 | `IMAGE_FAILED` |
+
+- A duplicate promo code and an invalid Stripe signature are `VALIDATION`.
+- If closing a Stripe attempt finds that it was paid, cash, PayNow and cancel return `ORDER_NOT_PENDING`. The page then reads the order again.
 
 ## Pages
 
