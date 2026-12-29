@@ -21,6 +21,7 @@ The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task lis
 ```text
 docs/tasks.md        tasks for every feature, in order
 docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, design, delivery
+docs/brand/          app logo: SVG master and the PNG for the Google sign-in screen
 api/                 FastAPI app, Worker config, tests
 web/                 React app: Vite config, source, tests
 .github/             CI, staging and production workflows, smoke test
