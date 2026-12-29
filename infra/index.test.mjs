@@ -45,7 +45,7 @@ pulumi.runtime.setAllConfig(config);
     program = await import("./index.ts");
   });
   const outputs = {};
-  for (const key of ["workerName", "url", "databaseId"]) {
+  for (const key of ["workerName", "url", "databaseId", "imagesNamespaceId"]) {
     outputs[key] = await new Promise((resolve) => program[key].apply(resolve));
   }
   await pulumi.runtime.disconnect();
@@ -71,7 +71,7 @@ const expected = {
 
 describe("infra", () => {
   for (const [stack, { name, hostname }] of Object.entries(expected)) {
-    it(`${stack} creates only its protected Worker, database and domain`, () => {
+    it(`${stack} creates only its protected Worker, database, image store and domain`, () => {
       const accountId = stackConfig(stack)["simple-pos:accountId"];
       const out = run(stack);
       assert.equal(out.status, 0, out.stderr);
@@ -87,6 +87,11 @@ describe("infra", () => {
           inputs: { accountId, name, primaryLocationHint: "apac" },
           protect: true,
         },
+        images: {
+          type: "cloudflare:index/workersKvNamespace:WorkersKvNamespace",
+          inputs: { accountId, title: `${name}-images` },
+          protect: true,
+        },
         domain: {
           type: "cloudflare:index/workersCustomDomain:WorkersCustomDomain",
           inputs: { accountId, hostname, service: name, zoneName: "cellow.space" },
@@ -97,11 +102,19 @@ describe("infra", () => {
         workerName: name,
         url: `https://${hostname}`,
         databaseId: "database-uuid",
+        imagesNamespaceId: "images",
       });
     });
 
     it(`${stack} config holds only the expected settings`, () => {
-      const keys = ["accountId", "databaseName", "hostname", "workerName", "zoneName"];
+      const keys = [
+        "accountId",
+        "databaseName",
+        "hostname",
+        "imagesNamespaceName",
+        "workerName",
+        "zoneName",
+      ];
       assert.equal(read(`Pulumi.${stack}.yaml`).trim().split("\n").length, keys.length + 1);
       assert.deepEqual(
         Object.keys(stackConfig(stack)).sort(),

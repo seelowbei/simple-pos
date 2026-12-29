@@ -71,4 +71,4 @@ Cloudflare refuses a custom domain on a Worker that has never been deployed, so 
 
 ## To confirm
 
-- The KV namespace is not in `infra/` yet. Adding it means the maintainer applies both stacks again, with a token that can also edit Workers KV.
+- The KV namespace is in `infra/` but not applied yet. The maintainer applies both stacks again, with a token that can also edit Workers KV, then its IDs go into `wrangler.jsonc`.

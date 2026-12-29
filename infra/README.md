@@ -19,13 +19,14 @@ pnpm -C infra format:check
 
 Create a Cloudflare API token with a short expiry, limited to the one account and the `cellow.space` zone. Cloudflare may show "Write" instead of "Edit":
 
-| Scope   | Permission            | Needed for           |
-| ------- | --------------------- | -------------------- |
-| Account | Workers Scripts: Edit | Worker, first deploy |
-| Account | D1: Edit              | Database, migrations |
-| Zone    | Workers Routes: Edit  | Custom domain        |
+| Scope   | Permission               | Needed for           |
+| ------- | ------------------------ | -------------------- |
+| Account | Workers Scripts: Edit    | Worker, first deploy |
+| Account | D1: Edit                 | Database, migrations |
+| Account | Workers KV Storage: Edit | Item image store     |
+| Zone    | Workers Routes: Edit     | Custom domain        |
 
-It can change every Worker and D1 database in the account, so load it into one shell and never save it:
+It can change every Worker, D1 database and KV namespace in the account, so load it into one shell and never save it:
 
 ```bash
 read -rs "CLOUDFLARE_API_TOKEN?Token: " && export CLOUDFLARE_API_TOKEN
@@ -45,25 +46,28 @@ These are the staging commands. For production, replace `staging` with `producti
    pnpm -C infra install && pulumi login && pulumi -C infra stack init staging
    ```
 
-2. Load the token, then create the Worker and the database. The plan should create only a `Worker`, a `D1Database` and the stack:
+2. Load the token, then create the Worker, the database and the KV namespace. The plan should create only a `Worker`, a `D1Database`, a `WorkersKvNamespace` and the stack:
 
    ```bash
    : "${CLOUDFLARE_API_TOKEN:?load the token first}" &&
    pulumi -C infra up --stack staging \
      --target '**cloudflare:index/worker:Worker::worker' \
-     --target '**cloudflare:index/d1Database:D1Database::database'
+     --target '**cloudflare:index/d1Database:D1Database::database' \
+     --target '**cloudflare:index/workersKvNamespace:WorkersKvNamespace::images'
    ```
 
-3. Print the database ID:
+3. Print the database and KV namespace IDs:
 
    ```bash
-   pulumi -C infra stack output databaseId --stack staging
+   pulumi -C infra stack output databaseId --stack staging &&
+   pulumi -C infra stack output imagesNamespaceId --stack staging
    ```
 
-   Add it to `env.staging` in `api/wrangler.jsonc`, and commit it:
+   Add them to `env.staging` in `api/wrangler.jsonc`, and commit them:
 
    ```jsonc
-   "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-staging", "database_id": "<id>" }]
+   "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-staging", "database_id": "<id>" }],
+   "kv_namespaces": [{ "binding": "IMAGES", "id": "<id>" }]
    ```
 
 4. Apply the D1 migrations and set the Worker secrets. Skip this while the API has neither.
