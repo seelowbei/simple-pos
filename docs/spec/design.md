@@ -85,6 +85,41 @@ At the same width, tables become lists, and whatever the side panel holds opens 
 - The main button of a form stays fixed at the bottom. Payment settings is the exception, because its buttons act on separate sections.
 - The refund total stays above the refund button, which names the amount: "Refund $5.45 in cash".
 
+## Loading, empty and error states
+
+These work the same way at every width. A message sits where the missing content would be, and the rest of the page stays usable.
+
+**Loading**
+- Show grey shapes in the layout of the content, with "Loading" announced to screen readers. Any pulsing stops when the device asks for reduced motion.
+- A button that is saving or paying cannot be pressed again until the server answers.
+
+**Empty**
+
+| State | Message | Action |
+| --- | --- | --- |
+| No items in the shop | "Add your first item" | "Add item" |
+| No search match | "No items match …", with the search text | "Clear search" |
+| No orders on the chosen dates | "No orders on …", with the dates | Change the dates |
+| Empty cart, wide screens | "No items yet", with Pay disabled | Choose an item |
+
+**Errors**
+
+| State | What the page does |
+| --- | --- |
+| Content did not load | Says what did not load and offers "Try again". The current sale is kept. |
+| Offline | Shows a notice and disables Pay, including for cash, because the server records every payment. The cart is kept. |
+| Item no longer on sale, or a promo code problem | Marks the item or field, hides the total and disables Pay until it is fixed |
+| Form not saved | Says so at the top and explains each problem under its field. What was typed is kept. |
+| Signed out | Goes to the login page with "You've been signed out" |
+| Page or record not found | "We can't find that page", with a link to Sell |
+| QR expired | Replaces the QR with a message and "New QR" |
+| Payment failed | Offers "New QR" and "Pay with cash" |
+| Payment uncertain (`PAYMENT_UNCERTAIN`) | Tells the cashier not to take another payment, and offers only "Check payment" |
+| Stripe error (`STRIPE_ERROR`) | Offers "Try again", and "Use the shop's own QR" if PayNow details are saved |
+
+- Errors say what happened and what to do next. They never show error codes, and never say a payment was not received unless the server has checked.
+- Errors are announced to screen readers when they appear, and field errors are linked to their field.
+
 ## Accessibility
 
 - Text has a contrast of at least 4.5:1 in both themes.
@@ -93,7 +128,7 @@ At the same width, tables become lists, and whatever the side panel holds opens 
 
 ## Mockups
 
-These images are in `docs/spec/mockups/`. Replace them when the design changes. The full set, with every page in both themes, is on a canvas visible only to the maintainer: [desktop pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-mockups), [phone sale and payment](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-phone) and [phone management](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-manage).
+These images are in `docs/spec/mockups/`. Replace them when the design changes. The full set, with every page in both themes, is on a canvas visible only to the maintainer: [desktop pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-mockups), [phone sale and payment](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-phone), [phone management](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-manage) and [loading, empty and error states](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-states).
 
 ### Sale page
 
@@ -131,6 +166,10 @@ These images are in `docs/spec/mockups/`. Replace them when the design changes. 
 
 ![Customer invoice page marked as a demo](mockups/invoice.png)
 
-## Not designed yet
+### Loading, empty and error states
 
-- Loading, empty and error states.
+![Loading, no items, no search match, no orders and items not loaded, on a phone in the dark theme](mockups/states-1.png)
+
+![Offline, sale needs changes, form errors, signed out and page not found, on a phone in the dark theme](mockups/states-2.png)
+
+![QR expired, payment failed, payment not confirmed and Stripe not responding, on a phone in the dark theme](mockups/states-3.png)
