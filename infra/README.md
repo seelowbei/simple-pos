@@ -102,3 +102,5 @@ Then continue from step 7 of the [setup order](../docs/spec/infrastructure.md#fi
 ## Later changes
 
 Load a token, then run `pulumi -C infra up --stack <stack>` and read the plan before accepting it. A plan that replaces a resource is wrong: stop.
+
+Until an environment has had its first deploy, a plain `up` also tries to create the custom domain and fails with error 100124. Add a `--target` for each resource you want, as in step 2 of the first setup.
