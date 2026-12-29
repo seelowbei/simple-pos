@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
-from app.errors import AppError
+from app.errors import AppError, ErrorCode
 
 
 class Body(BaseModel):
@@ -14,7 +14,7 @@ class Body(BaseModel):
 def failing_routes(app: FastAPI) -> None:
     @app.get("/api/test/app-error")
     async def raise_app_error() -> None:
-        raise AppError(409, "ORDER_NOT_PENDING", "This order is already paid.")
+        raise AppError(ErrorCode.ORDER_NOT_PENDING, "This order is already paid.")
 
     @app.get("/api/test/crash")
     async def crash() -> None:

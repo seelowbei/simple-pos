@@ -2,7 +2,35 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 from app.errors import add_error_handlers
-from app.routers import health
+from app.routers import (
+    auth,
+    health,
+    invoices,
+    items,
+    orders,
+    payment_settings,
+    payments,
+    promos,
+    refunds,
+    reports,
+    settings,
+    webhooks,
+)
+
+ROUTERS = (
+    health,
+    auth,
+    items,
+    promos,
+    orders,
+    payments,
+    refunds,
+    settings,
+    payment_settings,
+    reports,
+    invoices,
+    webhooks,
+)
 
 
 def operation_id(route: APIRoute) -> str:
@@ -18,7 +46,8 @@ def create_app() -> FastAPI:
         generate_unique_id_function=operation_id,
     )
     add_error_handlers(app)
-    app.include_router(health.router, prefix="/api")
+    for module in ROUTERS:
+        app.include_router(module.router, prefix="/api")
     return app
 
 

@@ -48,7 +48,7 @@ S1 to S5 and S7 can run in any order. S6 collects the values from S3 to S5. S8 n
 
 ## 2. Foundation
 
-- [ ] **F1 API contract:** all request and response shapes, error codes, 501 routes and the full `openapi.json`
+- [x] **F1 API contract:** all request and response shapes, error codes, 501 routes and the full `openapi.json`
 - [ ] **F2 Database:** the full D1 schema in one migration, the query and `batch()` layer, and the SQLite test setup
 - [ ] **F3 Web base:** `web/` scaffold, both themes, shared components, top and phone menus, API client and mocks. Runs locally. Needs F1.
   - The scaffold, both themes, the shared components and the menus are done; routing, API client, types and mocks remain.
@@ -125,7 +125,6 @@ Production's services can be set up, and production first deployed, after M1.
 
 The spec does not have these yet. Each is added in the PR for its task.
 
-- **F1:** Mock Service Worker, the temporary 501 `NOT_IMPLEMENTED` error, and these milestones.
 - **F2:** `owners.shop_name` becomes required.
 - **B1, shop name:** it defaults to the owner's Google email, so `SHOP_SETUP_REQUIRED` is removed and long names are shortened in the menu. The name appears on public invoices, so settings (B3 and W3) are in M1 to let owners change it first.
 - **B1, login:** a verified Google email is required, a later login never changes the shop name, and a failed login returns to `/login` with a message.

@@ -43,6 +43,16 @@ Build a small Worker and run it locally. Build `infra/`, set up staging in the o
 4. **Discounts:** cart discount and promo codes
 5. **Finish:** refunds, PDF, email, reports, demo seed data and nightly reset
 
+The steps are built as milestones, listed with their tasks in [tasks.md](../tasks.md#5-integration):
+
+| Milestone | Build step |
+| --- | --- |
+| M1 Core sale | 2 |
+| M2 PayNow | 3 |
+| M3 Discounts | 4, promo codes. The cart discount is in M1. |
+| M4 Finish | 5 |
+| M5 Release | Production, with every acceptance check passing |
+
 The staging and production workflows shipped during step 1. Production is first deployed after step 2. The full schema also ships in step 2, so later steps do not need to change it.
 
 ## Testing
