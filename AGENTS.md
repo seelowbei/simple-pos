@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task list, with what each task needs, is `docs/tasks.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold, with a health route only, runs locally and on staging. Production has an empty Worker and database, with no code or domain. There is no database schema or frontend yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold, with a health route only, runs locally and on staging. Production has an empty Worker and database, with no code or domain. The frontend scaffold in `web/` shows a "Hello world" page and runs locally only. There is no database schema yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
@@ -22,7 +22,7 @@ The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task lis
 docs/tasks.md        tasks for every feature, in order
 docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, design, delivery
 api/                 FastAPI app, Worker config, tests
-web/                 (planned) React app
+web/                 React app: Vite config, source, tests
 .github/             CI, staging and production workflows, smoke test
 infra/               Pulumi program for Cloudflare, tests, setup commands; applied from the user's laptop only
 .claude/hooks/       agent safety hooks, shared by Claude Code and Codex
@@ -49,14 +49,23 @@ pnpm typecheck
 pnpm test                               # runs the program against mocks; no login needed
 pnpm format                             # Prettier; format:check to only check
 
+cd web
+pnpm install                            # dependencies
+pnpm dev                                # app on localhost:5173; /api goes to localhost:8787
+pnpm test                               # Vitest
+pnpm lint
+pnpm typecheck
+pnpm format                             # Prettier; format:check to only check
+pnpm build                              # type check and build to web/dist
+
 node --test ".claude/hooks/*.test.mjs"  # hook tests (from the repo root)
 ```
 
-CI runs all of these checks on every PR. Check workflow changes with `actionlint`.
+CI runs these checks on every PR, except the `web/` ones, which task F4 adds; run those yourself. Check workflow changes with `actionlint`.
 
 Before calling an API change done, run the tests, lint and format check, and try it with `pywrangler dev`: pytest does not run on the Workers runtime.
 
-Add the install, run, test and lint commands here when the build step that creates them lands. The planned tools are pnpm, ESLint, Prettier and Vitest for `web/`.
+Add the install, run, test and lint commands here when the build step that creates them lands.
 
 ## Hard constraints (from the spec; do not violate)
 
