@@ -1,6 +1,6 @@
 # Design
 
-The app has two themes with the same layout. Light or dark follows the device setting. The [mockups](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-mockups) are visible only to the maintainer. If they differ from the spec, the spec wins.
+The app has two themes with the same layout. Light or dark follows the device setting. The main screens are shown under [Mockups](#mockups). If a mockup differs from the spec, the spec wins.
 
 ## Colours
 
@@ -60,6 +60,34 @@ Below 900 px wide, the tiles and side panel do not fit next to each other. The s
 - Text has a contrast of at least 4.5:1 in both themes.
 - Colour is never the only sign of a status or selection.
 - Item images are decorative, because the name is next to them, so they have empty alternative text.
+
+## Mockups
+
+These images are in `docs/spec/mockups/`. Replace them when the design changes. The full set, with every page in both themes, is on a canvas visible only to the maintainer: [desktop pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-mockups) and [phone sale page](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-phone).
+
+### Sale page
+
+![Sale page in the light theme, with item tiles on the left and the current sale on the right](mockups/sell-light.png)
+
+![Sale page in the dark theme](mockups/sell-dark.png)
+
+### Sale page on narrow screens
+
+![Items, current sale and menu screens on a phone in the light theme](mockups/phone-light.png)
+
+![Items, current sale and menu screens on a phone in the dark theme](mockups/phone-dark.png)
+
+### Other pages
+
+![PayNow payment page with a sample QR code and the order summary](mockups/pay-paynow-light.png)
+
+![Orders page in the dark theme, with order details in the side panel](mockups/orders-dark.png)
+
+![Items page with the edit form in the side panel](mockups/items-light.png)
+
+![Sales report with totals, a daily chart and top items](mockups/reports-light.png)
+
+![Customer invoice page marked as a demo](mockups/invoice.png)
 
 ## Not designed yet
 
