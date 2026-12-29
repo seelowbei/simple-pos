@@ -35,7 +35,7 @@ Outfit, in weights 400 to 700, served from our own files so visitors' browsers d
 ## Layout
 
 - **Top menu:** shop name, then Sell, Orders, Items, Promos, Reports, Settings and "Sign out". The demo banner sits above it.
-- **Main area and side panel:** the panel holds the current sale, order details or an edit form. On narrow screens it moves below the main area, except on the sale page.
+- **Main area and side panel:** the panel holds the current sale, order details or an edit form. On narrow screens it moves below the main area, except on the sale and payment pages.
 - **Item tile:** image on the left, then name, price and SKU. The quantity in the cart shows on the corner of the image.
 - **Corners:** 18 px for tiles, 14 px for main buttons, 10 px for fields.
 - **Touch:** every control is at least 44 px high.
@@ -55,6 +55,21 @@ Below 900 px wide, the tiles and side panel do not fit next to each other. The s
 - The menu screen is used on every page at this width, not only the sale page.
 - The demo banner is shortened to "Shared demo shop. Resets at 4:00 am."
 
+### Payment page on narrow screens
+
+At the same width, the payment page drops the order summary and shows the number of items and the total. The main button stays fixed at the bottom.
+
+| Screen | Contents |
+| --- | --- |
+| PayNow | Amount, QR and payment status, with "Check payment" and "New QR" at the bottom |
+| Shop's own QR | Amount, QR, "Demo: do not pay" and the bank app reminder, with "Payment received" at the bottom |
+| Cash | Amount to pay, cash received, quick amounts and a keypad, with the change and "Record cash payment" at the bottom |
+| Payment done | Amount paid, change to give and the invoice QR, with "New sale" at the bottom |
+
+- PayNow and Cash are tabs at the top. The app picks which PayNow QR to show, using the rules in [payments.md](payments.md).
+- "Cancel order" in the header replaces "Cancel and edit cart" and returns to the current sale. There is no back arrow, because leaving this page cancels the order.
+- The cash field uses the keypad on the page and does not open the phone's keyboard, which would cover the change and the main button.
+
 ## Accessibility
 
 - Text has a contrast of at least 4.5:1 in both themes.
@@ -63,7 +78,7 @@ Below 900 px wide, the tiles and side panel do not fit next to each other. The s
 
 ## Mockups
 
-These images are in `docs/spec/mockups/`. Replace them when the design changes. The full set, with every page in both themes, is on a canvas visible only to the maintainer: [desktop pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-mockups) and [phone sale page](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-phone).
+These images are in `docs/spec/mockups/`. Replace them when the design changes. The full set, with every page in both themes, is on a canvas visible only to the maintainer: [desktop pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-mockups) and [phone pages](https://claude.ai/artifact/Ef9eDHYZY34xSZy5NcGEqu#page-phone).
 
 ### Sale page
 
@@ -76,6 +91,12 @@ These images are in `docs/spec/mockups/`. Replace them when the design changes. 
 ![Items, current sale and menu screens on a phone in the light theme](mockups/phone-light.png)
 
 ![Items, current sale and menu screens on a phone in the dark theme](mockups/phone-dark.png)
+
+### Payment page on narrow screens
+
+![PayNow, shop's own QR, cash and payment done screens on a phone in the light theme](mockups/phone-pay-light.png)
+
+![PayNow, shop's own QR, cash and payment done screens on a phone in the dark theme](mockups/phone-pay-dark.png)
 
 ### Other pages
 
@@ -91,5 +112,5 @@ These images are in `docs/spec/mockups/`. Replace them when the design changes. 
 
 ## Not designed yet
 
-- Phone layouts for the payment and management pages. Until then, their side panel goes below the main area.
+- Phone layouts for the management pages. Until then, their side panel goes below the main area.
 - Loading, empty and error states.
