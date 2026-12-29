@@ -13,11 +13,11 @@ Checked against the linked docs on 29 Dec 2026. Dashboards change, so button nam
 | 3 | [S3 Google](#s3-google) | Done; both sign-ins tested |
 | 4 | [S4 Stripe](#s4-stripe) | Done; the staging Worker has its values, and local forwarding was tested |
 | 5 | [S7 HTTPS redirect](#s7-https-redirect) | Done; staging redirects to HTTPS |
-| 6 | [S6 Secrets](#s6-secrets) | In progress |
+| 6 | [S6 Secrets](#s6-secrets) | Done; every name is set in local and staging, and S8 tests the values |
 
 ## Where values go
 
-Save each value in a password manager, labelled "local" or "staging". Never put one in chat, a commit or a screenshot. In S6 they move to `api/.dev.vars` (local) and to Worker secrets on `simple-pos-staging` (staging). The Mailjet and Stripe values are already on the staging Worker.
+Save each value in a password manager, labelled "local" or "staging". Never put one in chat, a commit or a screenshot. They are set in `api/.dev.vars` (local) and as Worker secrets on `simple-pos-staging` (staging).
 
 | Variable | Local | Staging | From |
 | --- | --- | --- | --- |
