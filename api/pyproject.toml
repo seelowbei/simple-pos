@@ -1,0 +1,27 @@
+[project]
+name = "simple-pos-api"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.170.1",
+    "httpx2>=2.18.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "workers-py>=1.17.10",
+    "workers-runtime-sdk>=1.9.7",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "scripts"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["python_modules", ".venv-workers"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "FAST"]

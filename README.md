@@ -2,7 +2,7 @@
 
 A web point-of-sale app for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, with a React frontend. It will run at `pos.cellow.space`, with separate local and staging environments.
 
-> **Status:** the technical spec is written; there is no app code yet. Next is the [hosting test](docs/spec/delivery.md#step-1-hosting-test).
+> **Status:** the [hosting test](docs/spec/delivery.md#step-1-hosting-test) is in progress. The backend scaffold runs locally; nothing is deployed yet.
 
 ## What it will do
 
@@ -34,6 +34,16 @@ Customer phone ───┘      ├── React static files
                                ├──► Stripe Connect (PayNow) ──► webhook back to /api
                                └──► Mailjet (invoice emails)
 ```
+
+## Local development
+
+Needs [uv](https://docs.astral.sh/uv/) and Node with pnpm.
+
+```bash
+cd api && uv sync && pnpm install && uv run pywrangler dev
+```
+
+The API runs on `http://localhost:8787`, with interactive docs at `/api/docs`. Other commands are in [AGENTS.md](AGENTS.md#commands).
 
 ## Docs
 

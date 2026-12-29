@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "simple-pos",
+  "workers_dev": false,
+  "main": "src/worker.py",
+  "compatibility_date": "2026-12-28",
+  "compatibility_flags": ["python_workers"],
+  "vars": { "ENVIRONMENT": "local", "APP_ORIGIN": "http://localhost:5173" },
+  "env": {
+    "staging": {
+      "vars": { "ENVIRONMENT": "staging", "APP_ORIGIN": "https://pos-staging.cellow.space" }
+    },
+    "production": {
+      "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" }
+    }
+  }
+}
