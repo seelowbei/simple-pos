@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task list, with what each task needs, is `docs/tasks.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold runs locally and on staging. Every endpoint is defined, with its schemas and `openapi.json`, but all except health return 501. Production has an empty Worker and database, with no code or domain. The frontend scaffold in `web/` shows a "Hello world" page, and the staging workflow builds and deploys it with the API; both themes and the shared components are built, but no page uses them yet. The full D1 schema is one migration, with a query and `batch()` layer in `api/src/app/db/`, but no feature uses it yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold runs locally and on staging. Every endpoint is defined, with its schemas and `openapi.json`, but all except health return 501. Production has an empty Worker and database, with no code or domain. The web base in `web/` is done: routing with placeholder pages, both menus, the shared components, a typed API client and mocks for every endpoint the app calls. The staging workflow builds and deploys it with the API, but no real page is built yet. The full D1 schema is one migration, with a query and `batch()` layer in `api/src/app/db/`, but no feature uses it yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
@@ -48,7 +48,7 @@ pnpm exec wrangler d1 migrations apply DB --local  # create or update the local 
 uv run pytest                           # tests
 uv run ruff check .                     # lint; --fix to autofix
 uv run ruff format .                    # format; --check to only check
-uv run python scripts/export_openapi.py # regenerate openapi.json after changing a route or schema
+uv run python scripts/export_openapi.py # regenerate openapi.json after changing a route or schema, then run pnpm api-types in web/
 uv run pywrangler sync                  # update pylock.toml after changing a dependency; commit it
 
 cd infra
@@ -60,11 +60,13 @@ pnpm format                             # Prettier; format:check to only check
 cd web
 pnpm install                            # dependencies
 pnpm dev                                # app on localhost:5173; /api goes to localhost:8787; shared components at /components.html
+pnpm dev:mock                           # the same app with mocked API responses; needs no API server
+pnpm api-types                          # regenerate src/lib/api-types.ts after api/openapi.json changes; api-types:check to only check
 pnpm test                               # Vitest
 pnpm lint
 pnpm typecheck
 pnpm format                             # Prettier; format:check to only check
-pnpm build                              # type check and build to web/dist
+pnpm build                              # type check and build to web/dist; fails if the mock server is included
 
 node --test ".claude/hooks/*.test.mjs"  # hook tests (from the repo root)
 ```
