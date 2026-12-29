@@ -26,7 +26,7 @@ Build a small Worker and run it locally. Build `infra/`, set up staging in the o
 - [ ] The Worker stores a 100 KB JPEG in KV and returns the same bytes, within the CPU limit. Cloudflare's Python examples do not cover this.
 - [ ] One entrypoint handles both HTTP requests and cron.
 - [ ] Mailjet delivers one email.
-- [ ] Stripe Connect works in a sandbox separate from the other environments. If it does not, share one: webhooks already ignore orders they do not know.
+- [ ] Stripe Connect works in one sandbox shared by all environments, because the account allows only one. Each environment's webhook ignores orders it does not know.
 - [ ] Local and staging use different databases and secrets.
 - [ ] CPU time is recorded for each route above, both cold and warm.
 

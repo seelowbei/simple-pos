@@ -29,7 +29,7 @@ Agents write the code and exact steps. They never see secrets or apply changes.
   - Maintainer: create the login clients for local and staging.
 - [ ] **S4 Stripe**
   - Agent: list the settings and webhook events.
-  - Maintainer: create the local and staging sandboxes, turn on Connect and PayNow, add a test connected account for the demo shop to each, and register the staging webhook.
+  - Maintainer: create one sandbox shared by local and staging, with a secret key for each; turn on Connect and PayNow, add a test connected account for the demo shop, and register the staging webhook.
 - [ ] **S5 Mailjet**
   - Agent: list the DNS records to check.
   - Maintainer: confirm `cellow.space` and DKIM, and create the staging key.
