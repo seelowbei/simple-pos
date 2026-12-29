@@ -63,7 +63,7 @@ pnpm build                              # type check and build to web/dist
 node --test ".claude/hooks/*.test.mjs"  # hook tests (from the repo root)
 ```
 
-CI runs these checks on every PR, except the `web/` ones, which task F4 adds; run those yourself. Check workflow changes with `actionlint`.
+CI runs these checks on every PR. Check workflow changes with `actionlint`.
 
 Before calling an API change done, run the tests, lint and format check, and try it with `pywrangler dev`: pytest does not run on the Workers runtime.
 

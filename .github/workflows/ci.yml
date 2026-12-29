@@ -52,6 +52,16 @@ jobs:
           uv run ruff format --check .
           uv run pytest
 
+      # Also builds web/dist, which the Worker dry run needs.
+      - name: Check web
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm test
+          pnpm format:check
+          pnpm build
+
       - name: Check infra
         working-directory: infra
         run: |
