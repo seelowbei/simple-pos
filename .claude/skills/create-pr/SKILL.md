@@ -13,7 +13,7 @@ description: Open a pull request in this repo with the standard title and descri
 
 ## 2. Run the checks for what changed
 
-- `api/` and `web/`: the test, lint, type and format commands listed in `AGENTS.md` → Commands.
+- `api/`, `web/` and `infra/`: the test, lint, type and format commands listed in `AGENTS.md` → Commands.
 - `.claude/hooks/`: `node --test ".claude/hooks/*.test.mjs"`.
 
 Note the results (with test counts) and any failures or existing warnings for the Testing section. Don't open the PR with failing checks unless the user says to; say which failed.
@@ -22,7 +22,7 @@ Note the results (with test counts) and any failures or existing warnings for th
 
 Conventional Commits, as the squash commit uses it: `type(scope): summary`.
 
-- Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `ci`, `chore`. Scope `api` or `web` when the change is in one of them; none when it spans several.
+- Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `ci`, `chore`. Scope `api`, `web` or `infra` when the change is in one of them; none when it spans several.
 - Lowercase, imperative, no trailing period, under about 70 characters. Describe the outcome for the user, not the code (`fix(web): let cashiers request a new QR code after one expires`).
 
 ## 4. Description

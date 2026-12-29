@@ -1,0 +1,64 @@
+# Infrastructure
+
+`infra/` is a Pulumi TypeScript program for the Cloudflare resources. It follows the pattern in the `cellow-space` project.
+
+## Who manages what
+
+| Managed by | What |
+| --- | --- |
+| Pulumi | Worker, custom domain, D1 database |
+| Wrangler | Worker code and static files, D1 binding, variables, cron, D1 migrations |
+| The maintainer, by hand | Worker secrets, Google login clients, Stripe sandboxes and webhooks, Mailjet keys |
+
+- Pulumi holds no Worker code. Do not add a `WorkersScript`: applying it would overwrite the deployed app.
+- `wrangler.jsonc` has no `routes`. Wrangler would replace the Worker's custom domains with that list.
+- Secrets never go into Pulumi config or state.
+
+## Stacks
+
+| Stack | Worker | Address | D1 database |
+| --- | --- | --- | --- |
+| `staging` | `simple-pos-staging` | `pos-staging.cellow.space` | `simple-pos-staging` |
+| `production` | `simple-pos-production` | `pos.cellow.space` | `simple-pos-production` |
+
+Local development has no stack. State is in Pulumi Cloud. `Pulumi.<stack>.yaml` holds the account ID, zone name, Worker name, hostname and database name, none of which are secret.
+
+- All three resources use `protect: true`, so Pulumi refuses to delete or replace them. Replacing a D1 database loses its data.
+- Databases use the `apac` location hint.
+- The `workers.dev` address and preview addresses are off.
+- Outputs are the Worker name, address and database ID. The database ID is copied into `wrangler.jsonc`; it is not a secret.
+
+```text
+infra/
+  Pulumi.yaml
+  Pulumi.staging.yaml
+  Pulumi.production.yaml
+  index.ts
+  index.test.mjs     names and addresses match wrangler.jsonc, which has no routes
+  README.md          setup commands and token permissions
+```
+
+## Applying changes
+
+The maintainer runs `pulumi up` from a laptop with a short-lived Cloudflare token, loaded into the shell and never saved to a file. Agents may run `pulumi preview` only. CI type-checks the folder and holds no Pulumi credentials.
+
+## First setup of an environment
+
+Cloudflare refuses a custom domain on a Worker that has never been deployed, so the order matters:
+
+1. Apply only the Worker and the database.
+2. Copy the database ID into `wrangler.jsonc`.
+3. Apply the D1 migrations.
+4. Set the Worker secrets.
+5. Deploy once with Wrangler.
+6. Apply the custom domain.
+7. Register the Stripe webhook and the Google redirect for the address.
+8. Run the smoke test.
+
+## Shared zone
+
+`cellow.space` is shared with other projects. A zone has one redirect ruleset, and the `cellow-space` project owns it. The HTTP to HTTPS rule for both `pos` addresses must be added there, not here. Do not add a `Ruleset` in this project.
+
+## To confirm
+
+- Which Cloudflare permissions CI needs to apply D1 migrations. If D1 access cannot be limited to one database, the staging token could also change production data. Settle this before building the workflows.

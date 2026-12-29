@@ -34,9 +34,9 @@ The code branches on `ENVIRONMENT` only for the banner, the email rule and the s
 
 ## Wrangler setup
 
-The top level of `wrangler.jsonc` is local only: it has no route, no cron and `workers_dev` off. Staging and production are named environments, each declaring its own route, database, variables and cron. Every deploy names its environment with `--env`.
+The top level of `api/wrangler.jsonc` is local only: it has no cron and `workers_dev` off. Staging and production are named environments, each declaring its own database, variables and cron. Custom domains are managed by Pulumi, so the file has no `routes`. See [infrastructure.md](infrastructure.md). Every deploy names its environment with `--env`.
 
-Local secrets go in `.dev.vars`, copied from the committed `.dev.vars.example`. Forward Stripe events locally with:
+Local secrets go in `api/.dev.vars`, copied from the committed `api/.dev.vars.example`. Forward Stripe events locally with:
 
 ```bash
 stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,account.updated,account.application.deauthorized --forward-connect-to http://localhost:8787/api/webhooks/stripe
@@ -46,10 +46,10 @@ stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,ac
 
 1. A pull request runs the checks.
 2. Merging to `main` applies D1 migrations to staging, deploys staging and runs a smoke test.
-3. Celine checks staging, then starts the production workflow by hand for that commit. It refuses a commit that has not passed staging.
+3. The maintainer checks staging, then starts the production workflow by hand for that commit. It refuses a commit that has not passed staging.
 4. The workflow applies D1 migrations to production, deploys the same commit and runs the smoke test.
 
-Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. Until the workflows exist, Celine deploys from a laptop. Agents never deploy.
+Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. Until the workflows exist, the maintainer deploys from a laptop. Agents never deploy.
 
 ## Free plan limits
 

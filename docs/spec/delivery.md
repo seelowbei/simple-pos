@@ -1,6 +1,6 @@
 # Delivery
 
-## What Celine needs to provide
+## What the maintainer needs to provide
 
 Separately for local, staging and production, unless noted:
 
@@ -8,15 +8,17 @@ Separately for local, staging and production, unless noted:
 - Stripe sandbox keys, with Connect and PayNow turned on, and a test connected account for the demo shop
 - Mailjet keys for staging and production, with `cellow.space` confirmed as a sending domain
 - The PayNow number for the demo shop, the same everywhere
-- A staging and a production D1 database
+- A Cloudflare token to apply `infra/`, which creates the Workers, domains and databases
 
 On 29 Dec 2026, `cellow.space` already used Cloudflare nameservers and its SPF record included Mailjet. Mailjet's own domain status and DKIM have not been checked.
 
 ## Step 1: hosting test
 
-Build a small Worker, run it locally, then deploy it to staging on the Free plan. Production waits until the core sale works. Prove each of these before building features:
+Build a small Worker and run it locally. Build `infra/`, set up staging in the order in [infrastructure.md](infrastructure.md), and deploy there on the Free plan. Production waits until the core sale works. Prove each of these before building features:
 
-- [ ] FastAPI with Pydantic starts, and `httpx` reaches Google, Stripe and Mailjet. If `httpx` fails, use the Workers `fetch` API inside `clients/http`.
+- [ ] FastAPI with Pydantic starts, and `httpx` 0.28.1 reaches Google, Stripe and Mailjet. If it fails, use the Workers `fetch` function inside `clients/http`.
+- [ ] Code in the `app` package imports correctly from `worker.py`, both locally and deployed.
+- [ ] Python Workers are stable enough to use. Check whether Cloudflare still calls them beta.
 - [ ] Google login completes.
 - [ ] A D1 batch rolls back when a `CHECK` fails.
 - [ ] The server creates and confirms a PayNow payment on a connected account and gets the QR data.
@@ -41,7 +43,9 @@ The staging and production workflows ship in step 2, before the first production
 ## Testing
 
 - **Unit:** everything in `domain/`, including random carts and refund orders that must always add up to the total and GST
-- **API:** each endpoint against local D1, with Google, Stripe and Mailjet faked
+- **API:** each endpoint against SQLite, with Google, Stripe and Mailjet faked, plus a small set against local D1 for the batch writes. Checks also cover the FastAPI rules: no plain `def` routes or dependencies, unique operation IDs, and the committed `openapi.json` matches the app
+- **Frontend:** Vitest for the cart, money formatting and payment page
+- **Infrastructure:** names and addresses match between Pulumi and Wrangler
 - **Manual, on staging:** Stripe test payments, a bank app reading the system QR without paying, and the invoice page on a phone
 
 ## Acceptance checks
