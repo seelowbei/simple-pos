@@ -19,7 +19,7 @@ The design lives in `docs/spec/`; start with `docs/spec/README.md`. Read the rel
 ## Layout
 
 ```text
-docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, delivery
+docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, design, delivery
 api/                 FastAPI app, Worker config, tests
 web/                 (planned) React app
 infra/               Pulumi program for Cloudflare, tests, setup commands; applied from the user's laptop only

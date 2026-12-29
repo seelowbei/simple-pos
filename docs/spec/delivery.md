@@ -37,7 +37,7 @@ Build a small Worker and run it locally. Build `infra/`, set up staging in the o
 
 ## Build order
 
-2. **Core sale:** login, demo sign-in, catalog, cart, GST settings, cash, invoice page
+2. **Core sale:** login, demo sign-in, catalog, both themes, cart, GST settings, cash, invoice page
 3. **PayNow:** payment settings, Stripe QR, webhook, "Check payment", system QR, scheduled cancellation
 4. **Discounts:** cart discount and promo codes
 5. **Finish:** refunds, PDF, email, reports, demo seed data and nightly reset
@@ -78,4 +78,5 @@ The staging and production workflows ship in step 2, before the first production
 - [ ] Staging emails only allowed addresses, and local sends none.
 - [ ] A sale, session or secret in one environment does not work in another.
 - [ ] Production refuses a commit that has not passed staging.
+- [ ] Every page is readable in light and dark mode, and QR codes scan in both.
 - [ ] Every system QR shows "Demo: do not pay", and every invoice is marked "Demo".

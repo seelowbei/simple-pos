@@ -14,6 +14,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | [payments.md](payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
 | [api.md](api.md) | Endpoints, errors, pages |
 | [security.md](security.md) | Login, sessions, tenancy, abuse limits |
+| [design.md](design.md) | Themes, layout, status colours |
 | [delivery.md](delivery.md) | Hosting test, build order, acceptance checks |
 
 ## Decisions
@@ -31,6 +32,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 9 | Environments | Local, staging and production, each with its own data and secrets |
 | 10 | Code structure | Layered backend, feature-based frontend |
 | 11 | Infrastructure | Pulumi manages Cloudflare only. Google, Stripe, Mailjet and Worker secrets are set up by hand. |
+| 12 | Theme | Black and white in light mode, graphite and lime in dark mode, with one shared layout |
 
 ## Smaller choices to review
 
@@ -44,6 +46,7 @@ These fill gaps in the product spec. Change any of them before the related build
 - A shop name is required before the first sale.
 - Staging runs at `pos-staging.cellow.space` and emails only allowed addresses.
 - Merging to `main` deploys staging. Production is a manual step for a commit that passed staging.
+- Light or dark mode follows the device, with no switch in the app.
 - "Disconnect" unlinks Stripe in this app only. Reconnecting reuses the same Stripe account.
 
 ## Known limits
