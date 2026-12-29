@@ -59,6 +59,12 @@ jobs:
           pnpm install --frozen-lockfile
           uv run pywrangler sync
 
+      - name: Build web
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
       # The token is set only on the two steps that need it, so the install never sees it.
       # Wrangler fails when there are no migrations, hence the condition.
       - name: Apply D1 migrations
