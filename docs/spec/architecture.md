@@ -7,6 +7,7 @@ One Worker serves the React files and the API, so there is no CORS setup.
 | API | Python 3.14, FastAPI, Pydantic |
 | Outbound HTTP | `httpx2`, behind one module |
 | Database | D1, accessed only through `db/` |
+| Item images | Workers KV, accessed only through `db/` |
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query, Tailwind, shadcn/ui |
 | QR and PDF | A browser QR library; `pdfmake`, loaded on tap |
 | Tooling | `uv`, `pywrangler`, pytest, Ruff, pnpm, Vitest, Pulumi |
@@ -44,7 +45,7 @@ api/
       schemas/         Pydantic request and response shapes
       services/        use cases: create order, mark paid, cancel, refund, reports, demo
       domain/          pure functions: pricing, gst, refunds, paynow_qr
-      db/              queries, and the statements for each batch
+      db/              queries, the statements for each batch, and image files in KV
       clients/         http, google, stripe, mailjet
   tests/
 ```
@@ -54,7 +55,7 @@ api/
 | `routers/` | `schemas/`, `services/`, `dependencies.py` | Contain business rules or SQL |
 | `services/` | `domain/`, `db/`, `clients/` | Know about HTTP requests |
 | `domain/` | Standard library | Import FastAPI, Cloudflare, `db/` or `clients/` |
-| `db/` | D1 | Contain business rules |
+| `db/` | D1 and KV | Contain business rules |
 
 - Functions in `db/` that change data return SQL statements. The service sends them in one `batch()`, which keeps writes such as "mark paid" all-or-nothing.
 - Cron jobs call the same services as the routes.
@@ -107,6 +108,19 @@ web/
 - The invoice feature loads separately, so customers do not download the cashier app.
 - The cart is kept in `sessionStorage`, so a refresh does not lose the sale. The server still sets every price.
 
+### Item images
+
+1. The owner picks a photo. The browser crops it to a square, resizes it to 320 × 320 pixels and saves it as JPEG. This keeps image work off the Worker, which has 10 ms of CPU on Workers Free.
+2. The browser lowers the JPEG quality until the file is at most 100 KB, then uploads it.
+3. The API checks and stores it as described in [security.md](security.md) and [data-model.md](data-model.md).
+4. `GET /images/{image_id}` returns `Cache-Control: private, max-age=31536000, immutable`, so each browser normally downloads an image once.
+
+JPEG is used because not every browser can create WebP. If the browser cannot open a photo, the page says so and asks for a JPEG or PNG.
+
+Items without an image, and images that fail to load, show the first letter of the item's name. A missing image never blocks a sale.
+
+**Why KV:** it is included in Workers Free, and going over a daily limit gives an error, not a bill. R2 also has a free tier, but needs a subscription through a checkout and bills monthly for usage. D1 would work, but images would fill its 500 MB limit. Limits were checked on 29 Dec 2026 in Cloudflare's [KV](https://developers.cloudflare.com/kv/platform/pricing/), [R2](https://developers.cloudflare.com/r2/get-started/) and [D1](https://developers.cloudflare.com/d1/platform/limits/) docs.
+
 ## Worker config
 
 `api/wrangler.jsonc`:
@@ -126,15 +140,18 @@ web/
   },
   "vars": { "ENVIRONMENT": "local", "APP_ORIGIN": "http://localhost:5173" },
   "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-local", "database_id": "local" }],
+  "kv_namespaces": [{ "binding": "IMAGES", "id": "local" }],
   "env": {
     "staging": {
       "vars": { "ENVIRONMENT": "staging", "APP_ORIGIN": "https://pos-staging.cellow.space" },
       "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-staging", "database_id": "<id>" }],
+      "kv_namespaces": [{ "binding": "IMAGES", "id": "<id>" }],
       "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
     },
     "production": {
       "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" },
       "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-production", "database_id": "<id>" }],
+      "kv_namespaces": [{ "binding": "IMAGES", "id": "<id>" }],
       "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
     }
   }
@@ -166,7 +183,8 @@ The demo shop is one `owners` row with `is_demo = 1`, a stable ID and seeded ite
 
 - `POST /api/auth/demo` starts a 24-hour session for it.
 - Settings, PayNow details and the Stripe connection are read-only; changes return `DEMO_LOCKED`.
-- Items, promo codes, orders and refunds work normally.
+- Items, promo codes, orders and refunds work normally, except that item images cannot be uploaded or removed.
+- Seeded items use drawings served as static files, so they use no KV operations. Items that visitors add show the first letter of the name.
 - It accepts at most 500 new orders a day.
 - A banner says that the data is shared and when it resets.
 

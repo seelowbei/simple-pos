@@ -8,6 +8,7 @@ Three environments run the same code. Only configuration and data differ. Stripe
 | Address | `http://localhost:5173` | `https://pos-staging.cellow.space` | `https://pos.cellow.space` |
 | Runs on | Vite, with `/api` proxied to `pywrangler dev` on port 8787 | Worker `simple-pos-staging` | Worker `simple-pos-production` |
 | Database | Local D1 | D1 `simple-pos-staging` | D1 `simple-pos-production` |
+| Item images | Local KV | KV `simple-pos-staging-images` | KV `simple-pos-production-images` |
 | Google login | Client with a localhost redirect | Own client | Own client |
 | Stripe | Local sandbox, webhook forwarded by the Stripe CLI | Staging sandbox | Production sandbox |
 | Email | Not sent; the log shows only that a send was requested | Sent only to allowed addresses, with "[Staging]" in the subject | Sent to customers |
@@ -34,7 +35,7 @@ The code branches on `ENVIRONMENT` only for the banner, the email rule and the s
 
 ## Wrangler setup
 
-The top level of `api/wrangler.jsonc` is local only: it has no cron and `workers_dev` off. Staging and production are named environments, each declaring its own database, variables and cron. Custom domains are managed by Pulumi, so the file has no `routes`. See [infrastructure.md](infrastructure.md). Every deploy names its environment with `--env`.
+The top level of `api/wrangler.jsonc` is local only: it has no cron and `workers_dev` off. Staging and production are named environments, each declaring its own database, image store, variables and cron. Custom domains are managed by Pulumi, so the file has no `routes`. See [infrastructure.md](infrastructure.md). Every deploy names its environment with `--env`.
 
 Local secrets go in `api/.dev.vars`, copied from the committed `api/.dev.vars.example`. Forward Stripe events locally with:
 
@@ -56,5 +57,7 @@ Migrations must work with both the old and new code, because they run before the
 ## Free plan limits
 
 Workers Free allows 5 cron triggers for the whole account. Staging and production use 2 each, which leaves 1 for other projects. Workers Free also allows 100,000 requests a day, and staging and production share it.
+
+Workers KV on the Free plan allows 100,000 reads, 1,000 writes and 1,000 deletes a day, and 1 GB of storage for the account. The storage holds about 10,000 images at the largest size. Cloudflare does not say whether the daily limits are per account or per namespace, so assume staging and production share them.
 
 If either environment needs Workers Paid, the upgrade covers the whole Cloudflare account.

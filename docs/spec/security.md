@@ -20,6 +20,14 @@
 - The page is `noindex` with `Referrer-Policy: no-referrer`.
 - The response contains only what the invoice shows, with no internal IDs.
 
+## Item images
+
+- The server accepts only `image/jpeg` of at most 100 KB that starts with the JPEG signature. It does not decode the file, to save CPU time.
+- Files are returned as `image/jpeg` with `X-Content-Type-Options: nosniff`, whatever was uploaded.
+- The KV key starts with the owner ID from the session, so another shop's image is a 404.
+- The browser redraws each photo before upload, which removes its location and camera details. A direct API call can skip this, but it only affects the caller's own shop.
+- The demo shop returns `DEMO_LOCKED` for uploads and removals, so visitors cannot show images to each other.
+
 ## Limits
 
 | Action | Limit |
@@ -28,6 +36,7 @@
 | Email, demo shop | Not available |
 | Demo sign-in, per IP address | 50 a day |
 | New orders in the demo shop | 500 a day |
+| Image uploads, per shop | 50 a day |
 
 - The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes.
 - The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.

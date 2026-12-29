@@ -14,6 +14,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | [payments.md](payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
 | [api.md](api.md) | Endpoints, errors, pages |
 | [security.md](security.md) | Login, sessions, tenancy, abuse limits |
+| [design.md](design.md) | Themes, layout, status colours |
 | [delivery.md](delivery.md) | Hosting test, build order, acceptance checks |
 
 ## Decisions
@@ -31,6 +32,8 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 9 | Environments | Local, staging and production, each with its own data and secrets |
 | 10 | Code structure | Layered backend, feature-based frontend |
 | 11 | Infrastructure | Pulumi manages Cloudflare only. Google, Stripe, Mailjet and Worker secrets are set up by hand. |
+| 12 | Theme | Black and white in light mode, graphite and lime in dark mode, with one shared layout |
+| 13 | Item images | An item can have one image, stored in Workers KV |
 
 ## Smaller choices to review
 
@@ -44,6 +47,9 @@ These fill gaps in the product spec. Change any of them before the related build
 - A shop name is required before the first sale.
 - Staging runs at `pos-staging.cellow.space` and emails only allowed addresses.
 - Merging to `main` deploys staging. Production is a manual step for a commit that passed staging.
+- Light or dark mode follows the device, with no switch in the app.
+- The demo shop has seeded images only. Visitors cannot upload, because everyone would see what they add.
+- An item image is a square JPEG of 320 × 320 pixels, at most 100 KB. A shop can upload 50 a day.
 - "Disconnect" unlinks Stripe in this app only. Reconnecting reuses the same Stripe account.
 
 ## Known limits
@@ -53,4 +59,5 @@ These fill gaps in the product spec. Change any of them before the related build
 - **Shared demo data:** demo visitors see each other's items and orders until the nightly reset.
 - **Demo invoice links:** they stop working at the nightly reset. Links from other shops never expire.
 - **Email volume:** a signed-in owner can create any number of invoices and send 3 emails for each, so the limit does not stop deliberate spam.
+- **Image uploads:** Workers Free allows 1,000 KV writes a day, assumed to be shared by staging and production. Past that, uploads fail until 00:00 UTC. Sales are not affected.
 - **System QR:** it moves real money if someone ignores the label, and the demo shop's number is visible to anyone who scans it.
