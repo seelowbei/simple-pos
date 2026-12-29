@@ -33,7 +33,7 @@ Agents write the code and exact steps. They never see secrets or apply changes.
 - [x] **S5 Mailjet**
   - Agent: list the DNS records to check.
   - Maintainer: confirm `cellow.space` and DKIM, and create the staging key.
-- [ ] **S6 Secrets**
+- [x] **S6 Secrets**
   - Agent: add `api/.dev.vars.example` and typed settings.
   - Maintainer: fill in the local file and set the staging Worker secrets, including the IP hash key, demo PayNow number and email allowlist.
 - [x] **S7 HTTPS redirect**

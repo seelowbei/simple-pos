@@ -1,6 +1,6 @@
 # Service setup
 
-Steps for the maintainer to finish S2 to S5 and S7 in [tasks.md](tasks.md#1-service-setup), for local and staging only. Production's Google, Stripe and Mailjet setup waits until milestone M1.
+Steps for the maintainer to finish S2 to S7 in [tasks.md](tasks.md#1-service-setup), for local and staging only. Production's Google, Stripe and Mailjet setup waits until milestone M1.
 
 Checked against the linked docs on 29 Dec 2026. Dashboards change, so button names may differ slightly. **Not confirmed** marks anything the docs did not settle.
 
@@ -13,10 +13,11 @@ Checked against the linked docs on 29 Dec 2026. Dashboards change, so button nam
 | 3 | [S3 Google](#s3-google) | Done; both sign-ins tested |
 | 4 | [S4 Stripe](#s4-stripe) | Done; the staging Worker has its values, and local forwarding was tested |
 | 5 | [S7 HTTPS redirect](#s7-https-redirect) | Done; staging redirects to HTTPS |
+| 6 | [S6 Secrets](#s6-secrets) | Done; every name is set in local and staging, and S8 tests the values |
 
 ## Where values go
 
-Save each value in a password manager, labelled "local" or "staging". Never put one in chat, a commit or a screenshot. In S6 they move to `api/.dev.vars` (local) and to Worker secrets on `simple-pos-staging` (staging). The Mailjet and Stripe values are already on the staging Worker.
+Save each value in a password manager, labelled "local" or "staging". Never put one in chat, a commit or a screenshot. They are set in `api/.dev.vars` (local) and as Worker secrets on `simple-pos-staging` (staging).
 
 | Variable | Local | Staging | From |
 | --- | --- | --- | --- |
@@ -27,8 +28,12 @@ Save each value in a password manager, labelled "local" or "staging". Never put 
 | `DEMO_STRIPE_ACCOUNT_ID` | Yes | Yes | S4 |
 | `MAILJET_API_KEY` | No, local sends no email | Yes | S5 |
 | `MAILJET_SECRET_KEY` | No | Yes | S5 |
+| `IP_HASH_KEY` | Yes | Yes | S6, generated |
+| `DEMO_PAYNOW_TYPE` | Yes | Yes | S6 |
+| `DEMO_PAYNOW_VALUE` | Yes | Yes | S6 |
+| `EMAIL_ALLOWLIST` | No | Yes | S6 |
 
-Local and staging values are different, except `DEMO_STRIPE_ACCOUNT_ID`, because they share a Stripe sandbox. S6 also covers `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE` and `EMAIL_ALLOWLIST`.
+Local and staging values are different, with two exceptions: `DEMO_STRIPE_ACCOUNT_ID`, because they share a Stripe sandbox, and the demo PayNow details, which are the same everywhere.
 
 ## S2 Deploy access
 
@@ -247,6 +252,61 @@ If the secret key is lost, stop. Generating a new one breaks anything that still
 **Not confirmed:** the exact menu names. Mailjet's help pages disagree with each other and could be read only through search results.
 
 Docs: [SPF and DKIM guide](https://documentation.mailjet.com/hc/en-us/articles/360049641733-Authenticating-Domains-with-SPF-and-DKIM-A-Complete-Guide), [DKIM status](https://dev.mailjet.com/docs/email-api/senders-domains/spf-dkim-validation)
+
+## S6 Secrets
+
+Run these from the repo root. None of them shows a value.
+
+### Choose the last values
+
+- **`DEMO_PAYNOW_TYPE`:** `mobile` or `uen`, in lower case.
+- **`DEMO_PAYNOW_VALUE`:** the maintainer's own PayNow number, never anyone else's. Write a mobile number as `+65XXXXXXXX`. Anyone who scans a demo QR can see it, and a payment to it moves real money.
+- **`EMAIL_ALLOWLIST`:** addresses the maintainer owns, separated by commas.
+
+### Local
+
+1. If `api/.dev.vars` does not exist, copy the example. This does not replace an existing file:
+
+   ```bash
+   cp -n api/.dev.vars.example api/.dev.vars
+   ```
+
+2. Open it in an editor and fill in every name in the example, except `IP_HASH_KEY`.
+3. Generate `IP_HASH_KEY` straight into the file:
+
+   ```bash
+   printf '\nIP_HASH_KEY=%s\n' "$(openssl rand -hex 32)" >> api/.dev.vars
+   ```
+
+4. List the names that have a value. All eight in the example should appear:
+
+   ```bash
+   sed -n 's/^\([A-Z_]*\)=..*/\1/p' api/.dev.vars | sort -u
+   ```
+
+### Staging
+
+1. Set each missing value. Paste it when asked; the input is hidden. Setting a name again replaces its value.
+
+   ```bash
+   pnpm -C api exec wrangler secret put NAME --env staging
+   ```
+
+2. Generate a separate `IP_HASH_KEY`:
+
+   ```bash
+   openssl rand -hex 32 | pnpm -C api exec wrangler secret put IP_HASH_KEY --env staging
+   ```
+
+3. List the names. All 11 in [the table](#where-values-go) should appear:
+
+   ```bash
+   pnpm -C api exec wrangler secret list --env staging
+   ```
+
+`IP_HASH_KEY` needs no saved copy: a new one only restarts the daily limits counted by IP address.
+
+**It worked if** both lists are complete and `https://pos-staging.cellow.space/api/health` still says `ok`.
 
 ## S7 HTTPS redirect
 

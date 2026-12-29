@@ -27,9 +27,9 @@ Three environments run the same code. Only configuration and data differ. Stripe
 | --- | --- | --- |
 | `ENVIRONMENT` | Variable | `local`, `staging` or `production` |
 | `APP_ORIGIN` | Variable | The address above. Used for the `Origin` check, Google redirect, Stripe return links and invoice links. |
-| `EMAIL_ALLOWLIST` | Secret, staging only | Addresses that staging may email |
+| `EMAIL_ALLOWLIST` | Secret, staging only | Addresses that staging may email, separated by commas. If it is missing, staging emails no one. |
 
-The other secrets are listed in [architecture.md](architecture.md) and are set separately in each environment. The app fails its first request if `ENVIRONMENT` or `APP_ORIGIN` is missing, so a missing value never falls back to production behaviour.
+The other secrets are listed in [architecture.md](architecture.md) and are set separately in each environment. The app fails its first request if `ENVIRONMENT` or `APP_ORIGIN` is missing, so a missing value never falls back to production behaviour. A missing secret stops only the feature that needs it. A Stripe key that is not a test key, or an unknown `DEMO_PAYNOW_TYPE`, fails every request, so the smoke test catches it.
 
 The code branches on `ENVIRONMENT` only for the banner, the email rule and the session cookie. The local cookie is named `session` and is not `Secure`, because local pages use plain HTTP.
 
