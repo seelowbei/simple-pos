@@ -51,6 +51,7 @@ S1 to S5 and S7 can run in any order. S6 collects the values from S3 to S5. S8 n
 - [ ] **F1 API contract:** all request and response shapes, error codes, 501 routes and the full `openapi.json`
 - [ ] **F2 Database:** the full D1 schema in one migration, the query and `batch()` layer, and the SQLite test setup
 - [ ] **F3 Web base:** `web/` scaffold, both themes, shared components, top and phone menus, API client and mocks. Runs locally. Needs F1.
+  - The scaffold with a "Hello world" page is done; themes, components, menus, routing, API client, types and mocks remain.
 - [ ] **F4 Frontend CI and deploy:** the Worker serves the built frontend, and the existing workflows check, build and deploy it with the API. Needs F3.
 
 F4 in more detail:
