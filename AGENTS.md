@@ -12,13 +12,14 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 - **Infrastructure:** Pulumi (`infra/`), for Cloudflare only
 - **Services:** Google login, Stripe Connect (PayNow), Mailjet
 
-The design lives in `docs/spec/`; start with `docs/spec/README.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
+The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task list, with what each task needs, is `docs/tasks.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
 **Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. The backend scaffold, with a health route only, runs locally and on staging. Production has an empty Worker and database, with no code or domain. There is no database schema or frontend yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
 ```text
+docs/tasks.md        tasks for every feature, in order
 docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, design, delivery
 api/                 FastAPI app, Worker config, tests
 web/                 (planned) React app
