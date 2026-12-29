@@ -131,6 +131,18 @@ describe("infra", () => {
     });
   }
 
+  it("wrangler.jsonc binds a separate image store in each environment", () => {
+    const { staging, production } = wrangler.config.env;
+    const stores = [wrangler.config, staging, production].map((env) => env.kv_namespaces);
+    for (const store of stores)
+      assert.deepEqual(
+        store.map((kv) => kv.binding),
+        ["IMAGES"],
+      );
+    assert.equal(new Set(stores.map(([kv]) => kv.id)).size, 3);
+    for (const [kv] of stores.slice(1)) assert.match(kv.id, /^[0-9a-f]{32}$/);
+  });
+
   it("wrangler.jsonc parses and sets no routes", () => {
     assert.equal(wrangler.error, undefined);
     for (const env of [wrangler.config, ...Object.values(wrangler.config.env)]) {

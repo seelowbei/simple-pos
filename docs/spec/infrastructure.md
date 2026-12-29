@@ -44,7 +44,7 @@ The maintainer runs `pulumi up` from a laptop with a short-lived Cloudflare toke
 
 ## Deploy credentials in GitHub
 
-The staging and production workflows need two secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The token has only Workers Scripts: Edit and D1: Edit, on the one account.
+The staging and production workflows need two secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The token has only Workers Scripts: Edit and D1: Edit, on the one account. Binding the KV namespace needs [no KV permission](https://developers.cloudflare.com/workers/authorization/).
 
 Cloudflare cannot limit either permission to one Worker or database (checked 29 Dec 2026), so **the staging token can also change production**. This is accepted because all data is demo data. Only the migration and deploy steps receive the token, and pull requests never do.
 
@@ -68,7 +68,3 @@ Cloudflare refuses a custom domain on a Worker that has never been deployed, so 
 ## Shared zone
 
 `cellow.space` is shared with other projects. A zone has one redirect ruleset, and the `cellow-space` project owns it. The HTTP to HTTPS rule for both `pos` addresses must be added there, not here. Do not add a `Ruleset` in this project.
-
-## To confirm
-
-- The KV namespace is in `infra/` but not applied yet. The maintainer applies both stacks again, with a token that can also edit Workers KV, then its IDs go into `wrangler.jsonc`.

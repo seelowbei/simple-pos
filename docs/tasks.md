@@ -18,7 +18,7 @@ A high-level list of the work for every feature. The design is in [spec/](spec/R
 
 Agents write the code and exact steps. They never see secrets or apply changes.
 
-- [ ] **S1 Item image storage**
+- [x] **S1 Item image storage**
   - Agent: add the KV namespace to `infra/`, then its IDs to `wrangler.jsonc`.
   - Maintainer: apply both Pulumi stacks.
 - [ ] **S2 Deploy access**

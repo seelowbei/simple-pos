@@ -6,6 +6,7 @@
   "compatibility_date": "2026-12-28",
   "compatibility_flags": ["python_workers"],
   "vars": { "ENVIRONMENT": "local", "APP_ORIGIN": "http://localhost:5173" },
+  "kv_namespaces": [{ "binding": "IMAGES", "id": "local" }],
   "env": {
     "staging": {
       "vars": { "ENVIRONMENT": "staging", "APP_ORIGIN": "https://pos-staging.cellow.space" },
@@ -15,7 +16,8 @@
           "database_name": "simple-pos-staging",
           "database_id": "4974560c-57c9-4996-8b3a-f09924d5e299"
         }
-      ]
+      ],
+      "kv_namespaces": [{ "binding": "IMAGES", "id": "337a34328c35481e916d25e0cafa25ba" }]
     },
     "production": {
       "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" },
@@ -25,7 +27,8 @@
           "database_name": "simple-pos-production",
           "database_id": "f8a3b817-721d-4af5-a196-09efd4a6f328"
         }
-      ]
+      ],
+      "kv_namespaces": [{ "binding": "IMAGES", "id": "e29f303056604956b8e9ea79a2c983ab" }]
     }
   }
 }
