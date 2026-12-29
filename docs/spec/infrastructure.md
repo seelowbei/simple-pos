@@ -48,7 +48,9 @@ The staging and production workflows need two secrets, `CLOUDFLARE_API_TOKEN` an
 
 Cloudflare cannot limit either permission to one Worker or database (checked 29 Dec 2026), so **the staging token can also change production**. This is accepted because all data is demo data. Only the migration and deploy steps receive the token, and pull requests never do.
 
-The jobs use the GitHub environments `staging` and `production`. Each should hold its own token, accept only the `main` branch, and `production` should require the maintainer's approval. GitHub Free offers these only on public repositories. While the repository is private, store both as repository secrets; starting the production workflow by hand is then the only approval.
+The jobs use the GitHub environments `staging` and `production`. Each holds its own token and accepts only the `main` branch, and `production` also needs the maintainer's approval. The account ID is a repository secret.
+
+GitHub Actions may run only GitHub's own actions, `pnpm/action-setup` and `astral-sh/setup-uv`, each pinned to a commit SHA. Add any other action to that list in the repository settings first.
 
 ## First setup of an environment
 
