@@ -10,7 +10,7 @@ CREATE TABLE owners (
   google_sub TEXT UNIQUE,
   email TEXT,
   is_demo INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1)),
-  shop_name TEXT,
+  shop_name TEXT NOT NULL,
   shop_address TEXT,
   gst_registered INTEGER NOT NULL DEFAULT 0 CHECK (gst_registered IN (0, 1)),
   gst_reg_no TEXT,
@@ -199,6 +199,10 @@ IDs are never reused. KV can take 60 seconds or more to show a change everywhere
 ## Atomic writes
 
 D1 has no interactive transactions. `batch()` runs its statements in one transaction and rolls back if any statement fails. An update that matches no rows is **not** a failure, so each write below relies on a constraint or repeats its condition in every statement.
+
+A broken constraint reaches the service as a `ConstraintError`, with its kind and the columns or expression that failed.
+
+D1 receives Python integers as `REAL`, because they pass through JavaScript numbers. `INTEGER` columns turn them back, but an expression does not: `? / 2` gives a fraction. Work out amounts in `domain/`, or use `CAST(? AS INTEGER)`. The SQLite test setup does the same.
 
 **Create order**
 1. `UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ? AND owner_id = ? AND active = 1`. The `CHECK` fails if the limit is reached.
