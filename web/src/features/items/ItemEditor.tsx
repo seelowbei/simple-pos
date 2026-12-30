@@ -13,7 +13,6 @@ import { PhotoNotSavedError, useSaveItem, useSetItemActive, type Item } from "./
 import { PhotoField } from "./PhotoField.tsx";
 
 type ItemEditorProps = {
-  /** Null for a new item. */
   item: Item | null;
   onClose: () => void;
   onSaved: (item: Item) => void;
@@ -78,7 +77,6 @@ export function ItemEditor({ item, onClose, onSaved }: ItemEditorProps) {
     );
   };
 
-  // The button is below the fields on narrow screens, and below "Save item" on wide ones.
   const activeButton = (className: string) =>
     saved && (
       <Button

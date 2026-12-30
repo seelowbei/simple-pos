@@ -2,7 +2,6 @@ import { ApiError } from "../../lib/api.ts";
 import { formatCents, parseCents } from "../../lib/money.ts";
 import type { Item, ItemFields } from "./items-api.ts";
 
-/** What is typed in the form. */
 export type ItemDraft = { name: string; sku: string; price: string };
 export type ItemErrors = Partial<Record<keyof ItemDraft, string>>;
 
@@ -41,7 +40,6 @@ export function readDraft(draft: ItemDraft): Read {
   return { fields: { name, sku: sku || null, price_cents } };
 }
 
-/** What to do about a failed request. */
 export function adviceFor(error: unknown): string {
   switch (error instanceof ApiError ? error.code : "UNKNOWN") {
     case "NETWORK":

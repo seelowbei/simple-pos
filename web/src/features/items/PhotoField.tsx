@@ -8,7 +8,6 @@ import { closePhoto, openPhoto } from "./photo.ts";
 type PhotoFieldProps = {
   itemName: string;
   savedUrl: string | null;
-  /** A new JPEG, null to remove the photo, or undefined to leave it as it is. */
   photo: Blob | null | undefined;
   onChange: (photo: Blob | null | undefined) => void;
 };

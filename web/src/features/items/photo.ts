@@ -9,7 +9,6 @@ export const photoSize = (photo: HTMLImageElement): Size => ({
   height: photo.naturalHeight,
 });
 
-/** Opens a photo, or throws if the browser cannot read it. Call `closePhoto` when done. */
 export async function openPhoto(file: Blob): Promise<HTMLImageElement> {
   const photo = new Image();
   photo.src = URL.createObjectURL(file);
@@ -25,7 +24,7 @@ export async function openPhoto(file: Blob): Promise<HTMLImageElement> {
 
 export const closePhoto = (photo: HTMLImageElement) => URL.revokeObjectURL(photo.src);
 
-/** Draws the crop as a small JPEG. Redrawing also drops the photo's location and camera details. */
+/** Redrawing the photo also drops its location and camera details. */
 export async function cropPhoto(photo: HTMLImageElement, crop: Crop): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = PHOTO_SIZE;
@@ -46,7 +45,6 @@ export async function cropPhoto(photo: HTMLImageElement, crop: Crop): Promise<Bl
 const toJpeg = (canvas: HTMLCanvasElement, quality: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
 
-/** Lowers the quality until the file is small enough. */
 export async function encodeJpeg(encode: (quality: number) => Promise<Blob | null>): Promise<Blob> {
   for (const quality of QUALITIES) {
     const jpeg = await encode(quality);

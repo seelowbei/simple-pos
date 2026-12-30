@@ -4,7 +4,6 @@ import { api, request, type Schemas } from "../../lib/api.ts";
 export type Item = Schemas["ItemOut"];
 export type ItemFields = Schemas["ItemCreate"];
 
-/** The item was saved, but its photo was not. */
 export class PhotoNotSavedError extends Error {
   readonly item: Item;
 
@@ -15,7 +14,7 @@ export class PhotoNotSavedError extends Error {
   }
 }
 
-/** Offline, TanStack Query would wait without an error. This makes the page say so instead. */
+/** By default TanStack Query waits silently while offline, so no error would show. */
 const networkMode = "always";
 
 export function useItems() {
@@ -27,7 +26,6 @@ export function useItems() {
 }
 
 type SaveItem = {
-  /** The item as last saved, or null for a new one. */
   item: Item | null;
   fields: ItemFields;
   /** A new JPEG, null to remove the photo, or undefined to leave it as it is. */
@@ -83,7 +81,6 @@ const uploadPhoto = (id: string, photo: Blob) =>
     api.PUT("/api/items/{item_id}/image", {
       params: { path: { item_id: id } },
       headers: { "Content-Type": "image/jpeg" },
-      // The generated type for a file is `string`.
       body: photo as unknown as string,
       bodySerializer: (body) => body,
     }),

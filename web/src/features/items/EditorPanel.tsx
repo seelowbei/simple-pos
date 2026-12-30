@@ -5,7 +5,6 @@ import { Button } from "../../components/ui/Button.tsx";
 
 type EditorPanelProps = { title: string; onClose: () => void; children: ReactNode };
 
-/** The side panel on wide screens, and a screen of its own on narrow ones. */
 export function EditorPanel({ title, onClose, children }: EditorPanelProps) {
   const panel = useRef<HTMLElement>(null);
 

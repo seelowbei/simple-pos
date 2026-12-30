@@ -164,7 +164,6 @@ function matches(text: string) {
     name.toLowerCase().includes(wanted) || (sku?.toLowerCase().includes(wanted) ?? false);
 }
 
-/** Puts keyboard focus back on the item, or on "Add item", when the editor closes. */
 function useFocusOnClose(list: RefObject<HTMLElement | null>, openId: string | null) {
   const lastId = useRef(openId);
   useEffect(() => {

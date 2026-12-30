@@ -16,7 +16,6 @@ type CropDialogProps = {
   photo: HTMLImageElement;
   onCrop: (jpeg: Blob) => void;
   onCancel: () => void;
-  /** Runs after closing, to put keyboard focus back. */
   onClosed: () => void;
 };
 

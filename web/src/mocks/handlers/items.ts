@@ -48,7 +48,6 @@ export const items: Schemas["ItemOut"][] = [
   },
 ];
 
-/** Not in the list, because the mocks do not save changes, but its photo can be uploaded. */
 const newItem: Schemas["ItemOut"] = {
   id: "item-new",
   name: "New item",

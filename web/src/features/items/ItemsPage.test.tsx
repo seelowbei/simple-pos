@@ -11,7 +11,6 @@ import { server } from "../../mocks/server.ts";
 import ItemsPage from "./ItemsPage.tsx";
 import { cropPhoto, openPhoto } from "./photo.ts";
 
-// jsdom cannot decode or draw images.
 vi.mock("./photo.ts", async (original) => ({
   ...(await original()),
   openPhoto: vi.fn(),
@@ -25,7 +24,6 @@ const photoFile = new File(["photo"], "photo.png", { type: "image/png" });
 
 type Call = { method: string; path: string; body: unknown };
 
-/** The calls that changed something, in order. */
 let calls: Call[];
 
 beforeEach(() => {
@@ -309,7 +307,6 @@ test("hides an item and shows it again, keeping what was typed", async () => {
   open("/items?item=item-kopi-o");
   await editor();
   await retype("Name", "Kopi O kosong");
-  // One button for each width; the other is hidden by CSS, which jsdom does not load.
   await userEvent.click(screen.getAllByRole("button", { name: "Hide from the sale page" })[0]!);
   const [show] = await screen.findAllByRole("button", { name: "Show on the sale page" });
   expect(field("Name").value).toBe("Kopi O kosong");

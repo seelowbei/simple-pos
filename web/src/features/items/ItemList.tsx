@@ -12,7 +12,6 @@ import type { Item } from "./items-api.ts";
 type ItemListProps = {
   items: Item[];
   openId: string | null;
-  /** Replaces the history entry, for choosing another item while one is open. */
   replace: boolean;
 };
 
