@@ -33,7 +33,6 @@ class ErrorCode(StrEnum):
     IMAGE_INVALID = "IMAGE_INVALID"
     LIMIT_REACHED = "LIMIT_REACHED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
-    NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
     STRIPE_ERROR = "STRIPE_ERROR"
     PAYMENT_UNCERTAIN = "PAYMENT_UNCERTAIN"
     EMAIL_FAILED = "EMAIL_FAILED"
@@ -67,7 +66,6 @@ CODES_BY_STATUS = {
     ),
     429: (ErrorCode.LIMIT_REACHED,),
     500: (ErrorCode.INTERNAL_ERROR,),
-    501: (ErrorCode.NOT_IMPLEMENTED,),
     502: (ErrorCode.STRIPE_ERROR, ErrorCode.PAYMENT_UNCERTAIN, ErrorCode.EMAIL_FAILED),
     503: (ErrorCode.IMAGE_FAILED,),
 }
@@ -86,11 +84,6 @@ class AppError(Exception):
         self.status = STATUS_BY_CODE[code]
         self.code = code
         self.message = message
-
-
-class NotBuiltYet(AppError):
-    def __init__(self) -> None:
-        super().__init__(ErrorCode.NOT_IMPLEMENTED, "This is not available yet.")
 
 
 def error_response(status: int, code: str, message: str) -> JSONResponse:

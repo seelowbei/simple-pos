@@ -86,4 +86,6 @@ The date range uses Singapore days, up to 366. Sales count on `paid_at`, refunds
 | GST | GST on sales − GST on refunds |
 | Cash | Cash order totals − all refunds |
 
+Each item is one row with its current name, left out if its quantity and net sales are both zero, as after a full refund. $0 orders have their own payment method row.
+
 The report shows sales, not bank receipts, because Stripe deducts its fees separately.

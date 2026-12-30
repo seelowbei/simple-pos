@@ -106,7 +106,6 @@ A sale can have several problems at once, and the page marks each one. The quote
 | 422 | `VALIDATION`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP`, `CASH_TOO_LOW`, `PAYNOW_UNAVAILABLE`, `NOTHING_TO_REFUND`, `IMAGE_INVALID` |
 | 429 | `LIMIT_REACHED` |
 | 500 | `INTERNAL_ERROR` |
-| 501 | `NOT_IMPLEMENTED`, temporary, until the route is built |
 | 502 | `STRIPE_ERROR`, `PAYMENT_UNCERTAIN`, `EMAIL_FAILED` |
 | 503 | `IMAGE_FAILED` |
 
