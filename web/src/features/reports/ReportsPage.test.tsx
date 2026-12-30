@@ -133,6 +133,13 @@ test("shows the API's totals and breakdowns, with minus signs added", async () =
   expect(amount("KOPI10, 1 order")).toBe("−$1.80");
 });
 
+test("leaves GST out when the shop has none", async () => {
+  answerWith({ ...report, gst: noSales.gst });
+  openPage();
+  await screen.findByText("Gross sales");
+  expect(screen.queryByText(/GST/)).toBeNull();
+});
+
 test("a short range lists every day with its amount, including a negative one", async () => {
   answerWith(report);
   openPage();

@@ -1,20 +1,12 @@
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { api, d1, state } from "./database.ts";
 import { PORT, SHOPS, SIGNING_PHRASE, STRIPE_PORT } from "./settings.ts";
 import { startStripe } from "./stripe.ts";
 
-const api = join(import.meta.dirname, "../../api");
-const state = join(import.meta.dirname, "../../tmp/e2e");
 const seed = join(state, "shops.sql");
-
-const d1 = (...args: string[]) =>
-  execFileSync("pnpm", ["exec", "wrangler", "d1", ...args, "--local", "--persist-to", state], {
-    cwd: api,
-    stdio: ["ignore", "ignore", "inherit"],
-    env: { ...process.env, CI: "true" },
-  });
 
 rmSync(state, { recursive: true, force: true });
 mkdirSync(state, { recursive: true });
