@@ -1,5 +1,6 @@
 import type { Schemas } from "../../lib/api.ts";
 import { http, notFound } from "../http.ts";
+import { priceCart, splitTotal } from "../pricing.ts";
 
 type Order = Schemas["OrderOut"];
 
@@ -124,10 +125,30 @@ const summary = (order: Order): Schemas["OrderSummary"] => ({
 const find = (id: string) => orders.find((order) => order.id === id);
 
 export const orderHandlers = [
-  http.post("/api/cart/quote", ({ response }) =>
-    response(200).json({ lines: pending.lines, totals: pending.totals, problems: [] }),
+  http.post("/api/cart/quote", async ({ request, response }) =>
+    response(200).json(priceCart(await request.json())),
   ),
-  http.post("/api/orders", ({ response }) => response(201).json(pending)),
+  http.post("/api/orders", async ({ request, response }) => {
+    const { lines, totals, problems } = priceCart(await request.json());
+    if (!totals) {
+      const { code, message } = problems[0]!;
+      return response(422).json({ error: { code, message } });
+    }
+    const net = splitTotal(
+      totals.total_cents,
+      lines.map((l) => l.amount_cents),
+    );
+    return response(201).json({
+      ...pending,
+      lines: lines.map((l, i) => ({
+        ...l,
+        id: `line-${i + 1}`,
+        net_cents: net[i]!,
+        refunded_qty: 0,
+      })),
+      totals,
+    });
+  }),
   http.get("/api/orders", ({ response }) =>
     response(200).json({
       orders: orders.map(summary),
