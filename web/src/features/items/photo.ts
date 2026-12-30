@@ -35,8 +35,12 @@ export async function cropPhoto(photo: HTMLImageElement, crop: Crop): Promise<Bl
   context.fillStyle = "white";
   context.fillRect(0, 0, PHOTO_SIZE, PHOTO_SIZE);
   context.imageSmoothingQuality = "high";
-  const { left, top, side } = cropSquare(photoSize(photo), crop);
-  context.drawImage(photo, left, top, side, side, 0, 0, PHOTO_SIZE, PHOTO_SIZE);
+  const { width, height } = photoSize(photo);
+  const { left, top, side } = cropSquare({ width, height }, crop);
+  const scale = PHOTO_SIZE / side;
+  // Not drawImage's source rectangle: Chrome misplaces it for an SVG with no width and height.
+  context.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
+  context.drawImage(photo, 0, 0, width, height);
 
   return encodeJpeg((quality) => toJpeg(canvas, quality));
 }
