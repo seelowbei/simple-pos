@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from app.dependencies import CurrentMember, CurrentSettings, Db, StripeClient, UnlockedOwner
+from app.domain.errors import ErrorCode
 from app.domain.paynow_qr import PayNowDetails, preview_text
-from app.errors import ErrorCode
 from app.routers.responses import MEMBER_READ, OWNER_WRITE, errors
 from app.schemas.payment_settings import (
     PaymentSettingsOut,

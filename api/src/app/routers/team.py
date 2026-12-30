@@ -3,8 +3,8 @@ from dataclasses import asdict
 from fastapi import APIRouter
 
 from app.dependencies import CurrentOwner, CurrentSettings, Db, MailjetClient, UnlockedOwner
+from app.domain.errors import ErrorCode
 from app.domain.team import Invitation
-from app.errors import ErrorCode
 from app.routers.responses import OWNER_READ, OWNER_WRITE, errors
 from app.schemas.team import InvitationCreate, SentInvitationOut, TeamOut
 from app.services import team

@@ -4,10 +4,11 @@ from datetime import UTC, datetime, timedelta
 from app.clients.stripe import Stripe, StripeError
 from app.db import order_status, orders, payment_attempts
 from app.db.database import Database
+from app.domain.errors import ErrorCode
 from app.domain.order import StripeAttempt
 from app.domain.stripe import PaymentAttempt
 from app.domain.times import utc_text
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services import payments
 from app.services.failures import describe_failure
 

@@ -41,12 +41,13 @@ api/
       config.py        typed settings, built from the Worker's variables and secrets
       dependencies.py  shared dependencies: settings, database, clients, current user and owner
       cookies.py       names and attributes of the login cookies
-      errors.py        app errors and their handlers
+      errors.py        app errors and the status of each code
+      error_handlers.py  turns every error into the standard shape
       response_headers.py  security headers of every API response
       routers/         one file per area in api.md
       schemas/         Pydantic request and response shapes
       services/        use cases: create order, mark paid, cancel, refund, reports, demo
-      domain/          pure functions: pricing, gst, refunds, paynow_qr, money; rule errors
+      domain/          pure functions: pricing, gst, refunds, paynow_qr, money; rule errors and error codes
       db/              queries, the statements for each batch, and image files in KV
       clients/         http, google, stripe, mailjet, mailpit
   tests/
@@ -75,7 +76,7 @@ api/
 - **Error docs:** each route lists its error codes with `errors()` from `routers/responses.py`, so they appear in `openapi.json`.
 - **Test data:** the `signed_in` and `open_shop` fixtures give test clients that are signed in to a shop, and `tests/rows.py` has the statements for test data.
 - **Settings** come from the Worker environment on each request, not from process environment variables, so `pydantic-settings` is not used. Services receive settings as arguments.
-- **Errors:** services raise app errors with a code from [api.md](api.md). `errors.py` turns them, and FastAPI's own validation and HTTP errors, into the standard error shape.
+- **Errors:** services raise app errors with a code from [api.md](api.md). `error_handlers.py` turns them, and FastAPI's own validation and HTTP errors, into the standard error shape.
 - **Operation IDs** use the function name through `generate_unique_id_function`, so generated frontend types have clear names. Route function names must be unique; a test checks this.
 
 ```python

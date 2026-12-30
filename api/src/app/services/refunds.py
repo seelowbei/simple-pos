@@ -6,11 +6,11 @@ from uuid import uuid4
 
 from app.db import refunds
 from app.db.database import ConstraintError, Database
-from app.domain.errors import DomainError
+from app.domain.errors import DomainError, ErrorCode
 from app.domain.order import Order, SavedRefund
 from app.domain.refunds import PaidLine, Refund, RefundRequestLine, calculate_refund
 from app.domain.times import utc_text
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services.orders import get, save
 
 
@@ -82,7 +82,7 @@ def _calculate(order: Order, lines: Sequence[RefundRequestLine]) -> Refund:
             gst_rate_bp=order.gst_rate_bp,
         )
     except DomainError as error:
-        raise AppError(ErrorCode(error.code), error.message) from error
+        raise AppError(error.code, error.message) from error
 
 
 async def _find_repeated(

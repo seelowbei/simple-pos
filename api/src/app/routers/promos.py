@@ -3,9 +3,9 @@ from datetime import UTC, datetime
 from fastapi import APIRouter
 
 from app.dependencies import CurrentOwner, Db
+from app.domain.errors import ErrorCode
 from app.domain.pricing import promo_status
 from app.domain.promo import PromoCode
-from app.errors import ErrorCode
 from app.routers.responses import OWNER_READ, OWNER_WRITE, errors
 from app.schemas.promos import PromoCreate, PromoOut, PromoUpdate
 from app.services import promos

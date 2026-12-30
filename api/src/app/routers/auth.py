@@ -26,7 +26,7 @@ from app.dependencies import (
     check_origin,
     get_current_user,
 )
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 from app.routers.me_out import me_out
 from app.routers.responses import PERSON_READ, PERSON_WRITE, errors
 from app.schemas.shop import AccountDelete, DemoStart, MeOut

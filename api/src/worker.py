@@ -6,7 +6,7 @@ from app.body_limit import BodyTooLarge, check_declared_size, limit_body
 from app.clients.stripe import Stripe
 from app.config import Settings
 from app.db.database import Database
-from app.errors import body_too_large
+from app.error_handlers import body_too_large
 from app.main import app
 from app.services import scheduled_jobs
 

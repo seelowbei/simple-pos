@@ -4,8 +4,9 @@ from datetime import UTC, datetime
 
 from app.db import usage_counters
 from app.db.database import ConstraintError, Database, Statement
+from app.domain.errors import ErrorCode
 from app.domain.times import singapore_day
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 
 
 def count_today(key: str, max_count: int, *, only_if: Statement | None = None) -> Statement:

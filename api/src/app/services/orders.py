@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from app.db import items, orders, owners, promos
 from app.db.database import ConstraintError, Database, Statement
+from app.domain.errors import ErrorCode
 from app.domain.item import Item
 from app.domain.order import Order, OrderSummary, PaymentWarning
 from app.domain.pricing import (
@@ -23,7 +24,7 @@ from app.domain.promo import PromoCode
 from app.domain.shop_settings import ShopSettings
 from app.domain.times import singapore_day_end, singapore_day_start, utc_text
 from app.domain.user import Member
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services.daily_limits import count_today, refuse_over_limit
 
 PAGE_SIZE = 50
@@ -69,7 +70,7 @@ async def create(db: Database, member: Member, cart: Cart, idempotency_key: str)
         if repeated := await _find_repeated(db, owner.id, idempotency_key, request_hash):
             return repeated
         problem = quoted.quote.problems[0]
-        raise AppError(ErrorCode(problem.code), problem.message)
+        raise AppError(problem.code, problem.message)
 
     order_id = str(uuid4())
     writes: list[Statement] = []
@@ -173,7 +174,7 @@ def not_unpaid(order: Order) -> AppError:
 
 def _promo_refused(status: PromoStatus) -> AppError:
     code, message = PROMO_PROBLEMS[status]
-    return AppError(ErrorCode(code), message)
+    return AppError(code, message)
 
 
 async def _quote(db: Database, owner_id: str, cart: Cart, now: datetime) -> QuotedCart:

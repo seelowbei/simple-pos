@@ -8,12 +8,13 @@ from app.clients.stripe import Stripe, StripeError, StripeRefused
 from app.config import Settings
 from app.db import order_status, owners, payment_attempts
 from app.db.database import ConstraintError, Database
+from app.domain.errors import ErrorCode
 from app.domain.order import Order, PaymentMethod, StripeAttempt, format_order_no
 from app.domain.owner import Owner
 from app.domain.paynow_qr import qr_text
 from app.domain.stripe import MIN_STRIPE_CENTS, PaymentAttempt, PaymentIntent, mismatch
 from app.domain.times import utc_text
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services.orders import get, not_unpaid, save
 from app.services.paynow import get_details
 

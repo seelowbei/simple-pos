@@ -1,6 +1,7 @@
 from typing import Any
 
-from app.errors import STATUS_BY_CODE, ErrorCode
+from app.domain.errors import ErrorCode
+from app.errors import STATUS_BY_CODE
 from app.schemas.common import ErrorOut
 
 PERSON_READ = (ErrorCode.NOT_SIGNED_IN,)

@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.dependencies import CurrentMember, CurrentSettings, Db, StripeClient
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 from app.routers.order_out import order_out
 from app.routers.responses import MEMBER_WRITE, errors
 from app.schemas.orders import OrderOut

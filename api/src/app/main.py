@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from app.errors import add_error_handlers
+from app.error_handlers import add_error_handlers
 from app.response_headers import ApiHeaders
 from app.routers import (
     auth,

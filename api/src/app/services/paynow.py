@@ -7,7 +7,7 @@ from app.domain.demo_shop import DEMO_SHOP
 from app.domain.errors import DomainError
 from app.domain.owner import Owner
 from app.domain.paynow_qr import PayNowDetails, PayNowType, read_details
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ async def save_details(
     try:
         details = read_details(paynow_type, value, name)
     except DomainError as error:
-        raise AppError(ErrorCode(error.code), error.message) from None
+        raise AppError(error.code, error.message) from None
     await db.batch([owners.save_paynow(owner_id, details)])
     return details
 

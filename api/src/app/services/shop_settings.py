@@ -3,9 +3,10 @@ from typing import Any
 
 from app.db import owners
 from app.db.database import ConstraintError, Database
+from app.domain.errors import ErrorCode
 from app.domain.owner import Owner
 from app.domain.shop_settings import ShopSettings, gst_problem
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 
 
 async def get_settings(db: Database, owner: Owner) -> ShopSettings:

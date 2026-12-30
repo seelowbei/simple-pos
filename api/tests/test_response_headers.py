@@ -3,7 +3,7 @@ import re
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.errors import body_too_large
+from app.error_handlers import body_too_large
 from app.response_headers import API_HEADERS
 
 

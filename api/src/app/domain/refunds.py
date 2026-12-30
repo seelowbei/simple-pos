@@ -1,7 +1,7 @@
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
-from app.domain.errors import DomainError
+from app.domain.errors import DomainError, ErrorCode
 from app.domain.gst import included_gst
 from app.domain.money import div_round
 
@@ -50,17 +50,17 @@ def calculate_refund(
 ) -> Refund:
     """Price a refund. The refunded amounts and GST rate are those saved on the order."""
     if sum(line.net_cents for line in order_lines) == 0:
-        raise DomainError("NOTHING_TO_REFUND", "A $0.00 order cannot be refunded.")
+        raise DomainError(ErrorCode.NOTHING_TO_REFUND, "A $0.00 order cannot be refunded.")
 
     quantities: dict[str, int] = {}
     for line in requested:
         if line.qty < 1:
-            raise DomainError("VALIDATION", "Each quantity must be at least 1.")
+            raise DomainError(ErrorCode.VALIDATION, "Each quantity must be at least 1.")
         quantities[line.order_line_id] = quantities.get(line.order_line_id, 0) + line.qty
     if not quantities:
-        raise DomainError("VALIDATION", "Choose at least one item to refund.")
+        raise DomainError(ErrorCode.VALIDATION, "Choose at least one item to refund.")
     if quantities.keys() - {line.order_line_id for line in order_lines}:
-        raise DomainError("VALIDATION", "An item is not part of this order.")
+        raise DomainError(ErrorCode.VALIDATION, "An item is not part of this order.")
 
     lines = []
     for line in order_lines:
@@ -68,7 +68,9 @@ def calculate_refund(
         if qty is None:
             continue
         if qty > line.qty - line.refunded_qty:
-            raise DomainError("NOTHING_TO_REFUND", "There are not that many left to refund.")
+            raise DomainError(
+                ErrorCode.NOTHING_TO_REFUND, "There are not that many left to refund."
+            )
         amount = line_refund(line.net_cents, line.qty, line.refunded_qty, qty)
         lines.append(RefundLine(line.order_line_id, qty, amount))
 

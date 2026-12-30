@@ -8,7 +8,7 @@ from app.dependencies import (
     UnlockedUser,
     get_current_user,
 )
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 from app.routers.me_out import me_out
 from app.routers.responses import PERSON_WRITE, errors
 from app.schemas.shop import MeOut, ShopSwitch

@@ -6,8 +6,9 @@ from typing import Any
 from app.clients.stripe import Stripe
 from app.db import owners, payment_attempts
 from app.db.database import Database
+from app.domain.errors import ErrorCode
 from app.domain.stripe import PaymentIntent, is_signed, mismatch
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services import payments, stripe_account
 
 logger = logging.getLogger(__name__)

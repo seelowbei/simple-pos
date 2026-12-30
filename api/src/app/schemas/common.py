@@ -3,7 +3,7 @@ from typing import Annotated, Any, Literal
 from fastapi import Header
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 
 Money = Annotated[int, Field(strict=True, ge=0, le=1_000_000)]
 Percent = Annotated[int, Field(strict=True, ge=0, le=100)]

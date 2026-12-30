@@ -3,8 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.dependencies import CurrentOwner, Db
+from app.domain.errors import ErrorCode
 from app.domain.report import SalesFigures, every_day
-from app.errors import ErrorCode
 from app.routers.responses import OWNER_READ, errors
 from app.schemas.reports import (
     DaySales,

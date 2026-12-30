@@ -6,11 +6,12 @@ from app.clients.mailjet import Mailjet, MailjetError
 from app.config import Settings
 from app.db import memberships, owners, sessions
 from app.db.database import Database
+from app.domain.errors import ErrorCode
 from app.domain.google_login import default_shop_name
 from app.domain.times import utc_text
 from app.domain.user import Membership, User
 from app.domain.welcome_email import write_welcome_email
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services import emails
 from app.services.sessions import hash_session_id
 

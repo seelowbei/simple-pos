@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.errors import CODES_BY_STATUS, STATUS_BY_CODE, ErrorCode
+from app.domain.errors import ErrorCode
+from app.errors import CODES_BY_STATUS, STATUS_BY_CODE
 from app.main import create_app
 
 API_SPEC = (Path(__file__).parents[2] / "docs/spec/api.md").read_text()

@@ -4,7 +4,8 @@ import logging
 from app.db import memberships, shop_data, users
 from app.db.database import ConstraintError, Database
 from app.db.images import ImageFiles, ImageStorageError
-from app.errors import AppError, ErrorCode
+from app.domain.errors import ErrorCode
+from app.errors import AppError
 
 logger = logging.getLogger(__name__)
 

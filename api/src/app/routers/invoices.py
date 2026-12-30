@@ -3,9 +3,9 @@ from typing import Annotated
 from fastapi import APIRouter, Header
 
 from app.dependencies import CurrentSettings, Db, MailjetClient
+from app.domain.errors import ErrorCode
 from app.domain.invoice import PublicInvoice
 from app.domain.order import format_invoice_no
-from app.errors import ErrorCode
 from app.routers.responses import errors
 from app.schemas.common import Totals
 from app.schemas.invoices import (

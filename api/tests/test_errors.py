@@ -3,7 +3,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
-from app.errors import AppError, ErrorCode
+from app.domain.errors import ErrorCode
+from app.errors import AppError
 
 
 class Body(BaseModel):

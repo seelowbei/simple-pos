@@ -5,10 +5,11 @@ from uuid import uuid4
 
 from app.db import promos
 from app.db.database import ConstraintError, Database, Param, Result
+from app.domain.errors import ErrorCode
 from app.domain.pricing import PromoType, normalize_promo_code
 from app.domain.promo import PromoCode
 from app.domain.times import singapore_day_end, singapore_day_start
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 
 # Leaves out characters that look alike: 0 and O, 1, I and L.
 CODE_CHARACTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"

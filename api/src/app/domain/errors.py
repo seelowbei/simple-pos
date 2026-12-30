@@ -1,7 +1,42 @@
-class DomainError(Exception):
-    """A broken business rule. `code` is one of the error codes in docs/spec/api.md."""
+from enum import StrEnum
 
-    def __init__(self, code: str, message: str) -> None:
+
+class ErrorCode(StrEnum):
+    NOT_SIGNED_IN = "NOT_SIGNED_IN"
+    OWNER_ONLY = "OWNER_ONLY"
+    NO_SHOP = "NO_SHOP"
+    DEMO_LOCKED = "DEMO_LOCKED"
+    BAD_ORIGIN = "BAD_ORIGIN"
+    NOT_FOUND = "NOT_FOUND"
+    METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
+    REQUEST_TOO_LARGE = "REQUEST_TOO_LARGE"
+    ORDER_NOT_PENDING = "ORDER_NOT_PENDING"
+    PAYMENT_LIVE = "PAYMENT_LIVE"
+    PAYMENTS_PENDING = "PAYMENTS_PENDING"
+    REFUND_CHANGED = "REFUND_CHANGED"
+    IDEMPOTENCY_CONFLICT = "IDEMPOTENCY_CONFLICT"
+    VALIDATION = "VALIDATION"
+    ITEM_UNAVAILABLE = "ITEM_UNAVAILABLE"
+    DISCOUNT_TOO_HIGH = "DISCOUNT_TOO_HIGH"
+    ORDER_TOO_LARGE = "ORDER_TOO_LARGE"
+    PROMO_INVALID = "PROMO_INVALID"
+    PROMO_USED_UP = "PROMO_USED_UP"
+    CASH_TOO_LOW = "CASH_TOO_LOW"
+    PAYNOW_UNAVAILABLE = "PAYNOW_UNAVAILABLE"
+    NOTHING_TO_REFUND = "NOTHING_TO_REFUND"
+    IMAGE_INVALID = "IMAGE_INVALID"
+    LIMIT_REACHED = "LIMIT_REACHED"
+    INTERNAL_ERROR = "INTERNAL_ERROR"
+    STRIPE_ERROR = "STRIPE_ERROR"
+    PAYMENT_UNCERTAIN = "PAYMENT_UNCERTAIN"
+    EMAIL_FAILED = "EMAIL_FAILED"
+    IMAGE_FAILED = "IMAGE_FAILED"
+
+
+class DomainError(Exception):
+    """A broken business rule."""
+
+    def __init__(self, code: ErrorCode, message: str) -> None:
         super().__init__(message)
         self.code = code
         self.message = message

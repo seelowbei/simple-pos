@@ -4,7 +4,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 from app.schemas.common import (
     PaymentMethod,
     Percent,

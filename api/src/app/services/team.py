@@ -6,6 +6,7 @@ from app.clients.mailjet import Mailjet, MailjetError
 from app.config import Settings
 from app.db import invitations, memberships
 from app.db.database import ConstraintError, Database, Statement
+from app.domain.errors import ErrorCode
 from app.domain.invitation_email import write_invitation_email
 from app.domain.owner import Owner
 from app.domain.team import (
@@ -19,7 +20,7 @@ from app.domain.team import (
     sample_team,
 )
 from app.domain.times import utc_text
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services import emails
 from app.services.daily_limits import count_today, refuse_over_limit
 

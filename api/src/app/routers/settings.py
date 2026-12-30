@@ -3,7 +3,7 @@ from dataclasses import asdict
 from fastapi import APIRouter
 
 from app.dependencies import CurrentOwner, Db, UnlockedOwner
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 from app.routers.responses import OWNER_READ, OWNER_WRITE, errors
 from app.schemas.settings import SettingsOut, SettingsUpdate
 from app.services import shop_settings
