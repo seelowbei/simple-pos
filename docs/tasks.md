@@ -51,8 +51,7 @@ S1 to S5 and S7 can run in any order. S6 collects the values from S3 to S5. S8 n
 - [x] **F1 API contract:** all request and response shapes, error codes, 501 routes and the full `openapi.json`
 - [x] **F2 Database:** the full D1 schema in one migration, the query and `batch()` layer, and the SQLite test setup
 - [x] **F3 Web base:** `web/` scaffold, both themes, shared components, top and phone menus, API client and mocks. Runs locally. Needs F1.
-- [ ] **F4 Frontend CI and deploy:** the Worker serves the built frontend, and the existing workflows check, build and deploy it with the API. Needs F3.
-  - Everything below is built. It is done once a merge to `main` puts the app on staging.
+- [x] **F4 Frontend CI and deploy:** the Worker serves the built frontend, and the existing workflows check, build and deploy it with the API. Needs F3.
 
 F4 in more detail:
 
@@ -102,11 +101,12 @@ W2 to W11 are separate feature folders, so several agents can work at once after
 
 ## 5. Integration
 
-- [ ] **Workers Paid** (maintainer): upgrade the Cloudflare account before M1. It covers staging and production.
+- [x] **Workers Paid** (maintainer): upgrade the Cloudflare account before M1. It covers staging and production.
 
 At each milestone, one agent turns off the mocks, runs the real app locally, fixes mismatches and adds an end-to-end check. The maintainer then tries it on staging.
 
 - [ ] **M1 Core sale:** B1 to B7 with W1 to W5, W11, and cash in W6. A new owner signs in, adds an item, takes cash and opens the invoice. The demo sign-in works.
+  - The local run and the end-to-end check pass. It is done once the maintainer has tried it on staging.
 - [ ] **M2 PayNow:** B8 and B9 with W10 and the rest of W6. A Stripe test payment and the shop's own QR both complete an order.
 - [ ] **M3 Discounts:** B10 with W8 and the promo field in W5. Two orders cannot both take a code's last use.
 - [ ] **M4 Finish:** B11 to B14 with W7, W9, and email in W11. Refunds, the report, email and the nightly reset work.
