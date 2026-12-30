@@ -38,7 +38,6 @@ class Settings(BaseModel):
     demo_paynow_type: PayNowType | None = Field(default=None, repr=False)
     demo_paynow_value: SecretStr | None = None
     demo_stripe_account_id: SecretStr | None = None
-    hosting_test_key: SecretStr | None = None
     email_allowlist: Annotated[frozenset[str], BeforeValidator(split_addresses)] = Field(
         default=frozenset(), repr=False
     )

@@ -27,7 +27,7 @@
         }
       ],
       "kv_namespaces": [{ "binding": "IMAGES", "id": "337a34328c35481e916d25e0cafa25ba" }],
-      "triggers": { "crons": ["*/10 * * * *"] }
+      "triggers": { "crons": [] }
     },
     "production": {
       "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" },

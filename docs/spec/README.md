@@ -27,7 +27,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 4 | System PayNow QR | The demo shop uses the maintainer's number. Other owners use their own mobile number or UEN. Every system QR is labelled "Demo: do not pay". |
 | 5 | Missing webhook | The server may also check Stripe, including from a cashier "Check payment" button. The browser can never mark an order paid. |
 | 6 | Tax invoice | Simplified tax invoices only, with no customer name or address. Orders above $500 are rejected. |
-| 7 | Hosting plan | Start on Workers Free. Move to Workers Paid if Free does not work. |
+| 7 | Hosting plan | Start on Workers Free. Move to Workers Paid after the backend and frontend tasks and before integration, because [the hosting test](delivery.md#step-1-hosting-test) went over the Free CPU limit. |
 | 8 | Address | `pos.cellow.space` |
 | 9 | Environments | Local, staging and production, each with its own data and secrets |
 | 10 | Code structure | Layered backend, feature-based frontend |

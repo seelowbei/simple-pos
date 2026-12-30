@@ -37,7 +37,7 @@ An order is `pending`, then `paid` or `cancelled`. Every payment method ends in 
 
 The QR lasts 1 hour. In test mode, scanning it opens a Stripe page where the tester approves or fails the payment.
 
-Stripe's PayNow guide confirms in the browser with Stripe.js. The hosting test must prove that the server can confirm instead. If it cannot, use Stripe.js for this step; the paid rules do not change.
+Stripe's PayNow guide confirms in the browser with Stripe.js. The hosting test proved on staging, on 30 Dec 2026, that the server can confirm instead, so Stripe.js is not used.
 
 ### Closing an attempt
 
