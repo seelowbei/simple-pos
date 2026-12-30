@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from app.domain.errors import DomainError
+from app.domain.errors import DomainError, ErrorCode
 
 type PayNowType = Literal["mobile", "uen"]
 
@@ -92,4 +92,4 @@ def _field(tag: str, value: str) -> str:
 
 
 def _invalid(message: str) -> DomainError:
-    return DomainError("VALIDATION", message)
+    return DomainError(ErrorCode.VALIDATION, message)

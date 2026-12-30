@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.errors import CODES_BY_STATUS, STATUS_BY_CODE, ErrorCode
+from app.domain.errors import ErrorCode
+from app.errors import CODES_BY_STATUS, STATUS_BY_CODE
 from app.main import create_app
 
 API_SPEC = (Path(__file__).parents[2] / "docs/spec/api.md").read_text()
@@ -70,9 +71,11 @@ def test_session_routes_document_the_session_errors() -> None:
         level = access[method, without_names(path)]
         has_session = level in ("S", "M", "O")
         assert ("NOT_SIGNED_IN" in codes(operation)) == has_session, path
+        assert (operation.get("security") == [{"Session": []}]) == has_session, path
         assert ("NO_SHOP" in codes(operation)) == (level in ("M", "O")), path
         assert ("OWNER_ONLY" in codes(operation)) == (level == "O"), path
-        assert ("BAD_ORIGIN" in codes(operation)) == (has_session and method != "GET"), path
+        changes_session = has_session or path == "/auth/demo"
+        assert ("BAD_ORIGIN" in codes(operation)) == (changes_session and method != "GET"), path
 
 
 def test_every_error_uses_the_standard_shape() -> None:

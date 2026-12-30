@@ -8,7 +8,7 @@ from app.dependencies import (
     UnlockedUser,
     get_current_user,
 )
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 from app.routers.me_out import me_out
 from app.routers.responses import PERSON_WRITE, errors
 from app.schemas.shop import MeOut, ShopSwitch
@@ -34,9 +34,11 @@ async def accept_invitation(
     "/me/invitations/{invitation_id}/decline",
     responses=errors(*ME_WRITE, ErrorCode.NOT_FOUND),
 )
-async def decline_invitation(invitation_id: str, user: UnlockedUser, db: Db) -> MeOut:
+async def decline_invitation(
+    invitation_id: str, user: UnlockedUser, session_id: SessionId, db: Db
+) -> MeOut:
     await received_invitations.decline(db, user, invitation_id)
-    return await me_out(db, user)
+    return await me_out(db, await get_current_user(session_id, db))
 
 
 @router.put("/me/shop", responses=errors(*ME_WRITE, ErrorCode.NOT_FOUND))

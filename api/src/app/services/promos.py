@@ -5,14 +5,18 @@ from uuid import uuid4
 
 from app.db import promos
 from app.db.database import ConstraintError, Database, Param, Result
+from app.domain.errors import ErrorCode
+from app.domain.owner import Owner
 from app.domain.pricing import PromoType, normalize_promo_code
 from app.domain.promo import PromoCode
 from app.domain.times import singapore_day_end, singapore_day_start
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
+from app.services.daily_limits import count_today, refuse_over_limit
 
 # Leaves out characters that look alike: 0 and O, 1, I and L.
 CODE_CHARACTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 CODE_LENGTH = 8
+DEMO_PROMOS_PER_DAY = 50
 
 
 async def list_promos(db: Database, owner_id: str) -> list[PromoCode]:
@@ -21,7 +25,7 @@ async def list_promos(db: Database, owner_id: str) -> list[PromoCode]:
 
 async def create_promo(
     db: Database,
-    owner_id: str,
+    owner: Owner,
     *,
     code: str | None,
     type: PromoType,
@@ -34,7 +38,7 @@ async def create_promo(
     """Save a new code, or generate one if none is given."""
     insert = promos.insert(
         promo_id=str(uuid4()),
-        owner_id=owner_id,
+        owner_id=owner.id,
         code=normalize_promo_code(code) if code else _generate_code(),
         terms={
             "type": type,
@@ -44,8 +48,13 @@ async def create_promo(
             **_day_columns(starts_on, ends_on),
         },
     )
+    writes = [insert]
+    if owner.is_demo:
+        # Last, so a repeated code fails on its key and not on the limit.
+        writes.append(count_today("demo-promos", DEMO_PROMOS_PER_DAY))
     try:
-        [created] = await db.batch([insert])
+        with refuse_over_limit("The demo shop has reached its limit of new codes for today."):
+            created, *_ = await db.batch(writes)
     except ConstraintError as error:
         if promos.is_repeated_code(error):
             message = "The shop already has this code. Use another one."

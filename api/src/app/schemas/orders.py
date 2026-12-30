@@ -4,9 +4,10 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
+from app.domain.order import AttemptStatus, OrderStatus, PaymentMethod, WarningReason
+from app.domain.pricing import MAX_LINES, MAX_QTY
 from app.schemas.common import (
-    PaymentMethod,
     Percent,
     Quantity,
     RecordId,
@@ -15,9 +16,6 @@ from app.schemas.common import (
     Totals,
 )
 from app.schemas.refunds import RefundOut
-
-OrderStatus = Literal["pending", "paid", "cancelled"]
-StripePaymentStatus = Literal["creating", "open", "failed", "cancelled", "succeeded"]
 
 
 class CartLine(RequestBody):
@@ -39,10 +37,10 @@ class CartIn(RequestBody):
         merged = Counter[str]()
         for line in self.lines:
             merged[line.item_id] += line.qty
-        if len(merged) > 50:
-            raise ValueError("a sale can have at most 50 different items")
-        if max(merged.values()) > 999:
-            raise ValueError("a sale can have at most 999 of one item")
+        if len(merged) > MAX_LINES:
+            raise ValueError(f"A sale can have at most {MAX_LINES} different items.")
+        if max(merged.values()) > MAX_QTY:
+            raise ValueError(f"A sale can have at most {MAX_QTY} of one item.")
         return self
 
 
@@ -93,7 +91,7 @@ class InvoiceLink(BaseModel):
 
 
 class StripePaymentOut(BaseModel):
-    status: StripePaymentStatus
+    status: AttemptStatus
     expires_at: Timestamp
 
 
@@ -109,7 +107,7 @@ class PaymentWarning(BaseModel):
     order_no: str
     order_status: Literal["paid", "cancelled"]
     amount_cents: int
-    reason: Literal["late_payment", "access_lost"]
+    reason: WarningReason
 
 
 class OrderSummary(BaseModel):
@@ -163,7 +161,7 @@ class OrderFilters(BaseModel):
     @model_validator(mode="after")
     def check_range(self) -> Self:
         if self.from_day and self.to_day and self.to_day < self.from_day:
-            raise ValueError("the last day is before the first day")
+            raise ValueError("The last day is before the first day.")
         return self
 
 

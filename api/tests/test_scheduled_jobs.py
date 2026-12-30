@@ -307,6 +307,8 @@ def test_one_failing_order_does_not_stop_the_others(
         "o5": "cancelled",
     }
     assert "o3" in caplog.text and "private detail" not in caplog.text
+    if fault == "crash":
+        assert "Old order o3 failed: RuntimeError at unpaid_orders.py:" in caplog.text
 
 
 def test_a_run_cancels_at_most_ten_orders(shop: TestClient, db: Database) -> None:
@@ -375,5 +377,6 @@ def test_a_failing_nightly_job_does_not_stop_the_next(
 
     assert rows(db, "SELECT day FROM usage_counters") == []
     assert rows(db, "SELECT count(*) > 0 FROM items") == [(1,)]
-    assert "Deleting expired sessions failed: RuntimeError" in caplog.text
+    assert "Deleting expired sessions failed: RuntimeError at scheduled_jobs.py:" in caplog.text
+    assert re.search(r"test_scheduled_jobs\.py:\d+ fail$", caplog.text, re.MULTILINE)
     assert "private detail" not in caplog.text

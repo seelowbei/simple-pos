@@ -8,12 +8,13 @@ from app.clients.stripe import Stripe, StripeError, StripeRefused
 from app.config import Settings
 from app.db import order_status, owners, payment_attempts
 from app.db.database import ConstraintError, Database
+from app.domain.errors import ErrorCode
 from app.domain.order import Order, PaymentMethod, StripeAttempt, format_order_no
 from app.domain.owner import Owner
 from app.domain.paynow_qr import qr_text
 from app.domain.stripe import MIN_STRIPE_CENTS, PaymentAttempt, PaymentIntent, mismatch
 from app.domain.times import utc_text
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services.orders import get, not_unpaid, save
 from app.services.paynow import get_details
 
@@ -227,9 +228,10 @@ async def close_live_attempt(db: Database, stripe: Stripe, owner_id: str, order_
         return
     try:
         if attempt.payment_intent_id is None:
-            attempt = await _recover(db, stripe, attempt)
-            if attempt is None:
+            recovered = await _recover(db, stripe, attempt)
+            if recovered is None:
                 return
+            attempt = recovered
         intent = await _cancel_or_fetch(stripe, attempt)
     except StripeError as error:
         logger.warning("Closing Stripe attempt failed: %s", error)

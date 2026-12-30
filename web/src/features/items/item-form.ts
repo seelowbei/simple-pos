@@ -41,7 +41,7 @@ export function readDraft(draft: ItemDraft): Read {
   return { fields: { name, sku: sku || null, price_cents } };
 }
 
-export function adviceFor(error: unknown): string {
+export function adviceFor(error: unknown, isDemo = false): string {
   switch (error instanceof ApiError ? error.code : "UNKNOWN") {
     case "NETWORK":
       return "Check your connection and try again.";
@@ -54,7 +54,9 @@ export function adviceFor(error: unknown): string {
     case "IMAGE_INVALID":
       return "Choose another photo.";
     case "LIMIT_REACHED":
-      return `The shop already has ${MAX_ACTIVE_ITEMS} items on sale. Hide one to make room.`;
+      return isDemo
+        ? `The demo shop has ${MAX_ACTIVE_ITEMS} items on sale, or has reached today’s limit of new items. Hide one, or try again tomorrow.`
+        : `The shop already has ${MAX_ACTIVE_ITEMS} items on sale. Hide one to make room.`;
     default:
       return "Something went wrong on our side. Try again.";
   }

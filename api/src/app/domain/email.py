@@ -15,7 +15,7 @@ def one_line(text: str) -> str:
 
 
 def html_page(title: str, body: str) -> str:
-    """Wrap `body`, which must already be escaped, in the layout of the emails from Simple POS."""
+    """Wrap `body`, which must already be escaped, in the layout of every email."""
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"></head>'
         '<body style="margin:0;padding:24px;font-family:Arial,sans-serif;font-size:15px;'

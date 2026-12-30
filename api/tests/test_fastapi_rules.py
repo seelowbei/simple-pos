@@ -28,12 +28,18 @@ def calls(dependant: Dependant) -> Iterator[Callable]:
         yield from calls(child)
 
 
+def is_async(call: Callable) -> bool:
+    """FastAPI's security classes are called through their instance's `__call__`."""
+    function = call if inspect.isroutine(call) else call.__call__
+    return inspect.iscoroutinefunction(function) or inspect.isasyncgenfunction(function)
+
+
 def plain_def_calls(app: FastAPI) -> list[str]:
     return [
         call.__name__
         for dependant in api_dependants(app)
         for call in calls(dependant)
-        if not (inspect.iscoroutinefunction(call) or inspect.isasyncgenfunction(call))
+        if not is_async(call)
     ]
 
 

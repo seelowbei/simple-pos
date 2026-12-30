@@ -6,7 +6,7 @@ from app.body_limit import BodyTooLarge, check_declared_size, limit_body
 from app.clients.stripe import Stripe
 from app.config import Settings
 from app.db.database import Database
-from app.errors import body_too_large
+from app.error_handlers import body_too_large
 from app.main import app
 from app.services import scheduled_jobs
 
@@ -18,7 +18,7 @@ class LimitedRequest(Request):
         return limit_body(body) if body else body
 
 
-class Default(asgi.entrypoint(app)):
+class Default(asgi.entrypoint(app)):  # type: ignore[misc]
     # The adapter loads the whole body into memory before FastAPI runs, so check its size here.
     async def fetch(self, request: Request) -> Any:
         try:

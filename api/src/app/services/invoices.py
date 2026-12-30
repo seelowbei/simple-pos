@@ -4,9 +4,10 @@ from app.clients.mailjet import Mailjet, MailjetError
 from app.config import Settings
 from app.db import invoices
 from app.db.database import Database
+from app.domain.errors import ErrorCode
 from app.domain.invoice import MAX_EMAILS, PublicInvoice
 from app.domain.invoice_email import write_invoice_email
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services import emails
 
 logger = logging.getLogger(__name__)
@@ -43,4 +44,5 @@ async def email_copy(
         logger.error("Invoice email failed: %s", error)
         message = "We could not confirm that the email was sent."
         raise AppError(ErrorCode.EMAIL_FAILED, message) from error
-    return MAX_EMAILS - counted.rows[0]["email_count"]
+    emails_used: int = counted.rows[0]["email_count"]
+    return MAX_EMAILS - emails_used

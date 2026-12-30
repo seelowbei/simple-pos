@@ -1,26 +1,25 @@
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime
 from typing import Literal
 
-from app.domain.errors import DomainError
+from app.domain.errors import DomainError, ErrorCode
 from app.domain.gst import included_gst
 from app.domain.money import div_round, format_cents
+from app.domain.times import SINGAPORE
 
 MAX_LINES = 50
 MAX_QTY = 999
 MAX_TOTAL_CENTS = 50_000
 
-SINGAPORE = timezone(timedelta(hours=8))
-
 type PromoType = Literal["percent", "fixed"]
 type PromoStatus = Literal["active", "scheduled", "used_up", "ended", "inactive"]
 
-PROMO_PROBLEMS: dict[PromoStatus, tuple[str, str]] = {
-    "inactive": ("PROMO_INVALID", "This code is not active."),
-    "scheduled": ("PROMO_INVALID", "This code has not started yet."),
-    "ended": ("PROMO_INVALID", "This code has ended."),
-    "used_up": ("PROMO_USED_UP", "This code has reached its limit."),
+PROMO_PROBLEMS: dict[PromoStatus, tuple[ErrorCode, str]] = {
+    "inactive": (ErrorCode.PROMO_INVALID, "This code is not active."),
+    "scheduled": (ErrorCode.PROMO_INVALID, "This code has not started yet."),
+    "ended": (ErrorCode.PROMO_INVALID, "This code has ended."),
+    "used_up": (ErrorCode.PROMO_USED_UP, "This code has reached its limit."),
 }
 
 
@@ -93,7 +92,7 @@ class QuotedLine:
 class CartProblem:
     """`item_id` is set only when the problem is one item."""
 
-    code: str
+    code: ErrorCode
     message: str
     item_id: str | None = None
 
@@ -115,12 +114,12 @@ def merge_lines(lines: Iterable[CartLine]) -> tuple[CartLine, ...]:
     quantities: dict[str, int] = {}
     for line in lines:
         if line.qty < 1:
-            raise DomainError("VALIDATION", "Each quantity must be at least 1.")
+            raise DomainError(ErrorCode.VALIDATION, "Each quantity must be at least 1.")
         quantities[line.item_id] = quantities.get(line.item_id, 0) + line.qty
     if not 1 <= len(quantities) <= MAX_LINES:
-        raise DomainError("VALIDATION", f"A cart needs 1 to {MAX_LINES} different items.")
+        raise DomainError(ErrorCode.VALIDATION, f"A cart needs 1 to {MAX_LINES} different items.")
     if max(quantities.values()) > MAX_QTY:
-        raise DomainError("VALIDATION", f"Each quantity must be at most {MAX_QTY}.")
+        raise DomainError(ErrorCode.VALIDATION, f"Each quantity must be at most {MAX_QTY}.")
     return tuple(CartLine(item_id, qty) for item_id, qty in quantities.items())
 
 
@@ -146,7 +145,9 @@ def promo_discount(promo: Promo, subtotal_cents: int, remaining_cents: int, now:
     check_promo_is_usable(promo, now)
     if subtotal_cents < promo.min_spend_cents:
         minimum = format_cents(promo.min_spend_cents)
-        raise DomainError("PROMO_INVALID", f"This code needs a subtotal of at least {minimum}.")
+        raise DomainError(
+            ErrorCode.PROMO_INVALID, f"This code needs a subtotal of at least {minimum}."
+        )
     if promo.type == "percent":
         return div_round(remaining_cents * promo.value, 100)
     return min(promo.value, remaining_cents)
@@ -184,7 +185,7 @@ def quote_cart(
     its `promo` is a code that was not found.
     """
     if discount_percent < 0:
-        raise DomainError("VALIDATION", "The discount cannot be negative.")
+        raise DomainError(ErrorCode.VALIDATION, "The discount cannot be negative.")
     merged = merge_lines(lines)
     quoted = tuple(
         QuotedLine(line.item_id, unit_prices[line.item_id], line.qty)
@@ -192,14 +193,14 @@ def quote_cart(
         if line.item_id in unit_prices
     )
     problems = [
-        CartProblem("ITEM_UNAVAILABLE", "This item is no longer on sale.", line.item_id)
+        CartProblem(ErrorCode.ITEM_UNAVAILABLE, "This item is no longer on sale.", line.item_id)
         for line in merged
         if line.item_id not in unit_prices
     ]
     has_every_item = not problems
     if discount_percent > max_discount_percent:
         message = f"The discount can be at most {max_discount_percent}%."
-        problems.append(CartProblem("DISCOUNT_TOO_HIGH", message))
+        problems.append(CartProblem(ErrorCode.DISCOUNT_TOO_HIGH, message))
 
     subtotal = sum(line.amount_cents for line in quoted)
     discount = div_round(subtotal * discount_percent, 100)
@@ -207,7 +208,7 @@ def quote_cart(
     promo_cents = 0
     try:
         if promo is None and promo_code is not None:
-            raise DomainError("PROMO_INVALID", "This code is not valid.")
+            raise DomainError(ErrorCode.PROMO_INVALID, "This code is not valid.")
         if promo is not None and has_every_item:
             promo_cents = promo_discount(promo, subtotal, remaining, now)
         elif promo is not None:
@@ -218,7 +219,7 @@ def quote_cart(
     total = remaining - promo_cents
     if not problems and total > MAX_TOTAL_CENTS:
         message = f"The total can be at most {format_cents(MAX_TOTAL_CENTS)}."
-        problems.append(CartProblem("ORDER_TOO_LARGE", message))
+        problems.append(CartProblem(ErrorCode.ORDER_TOO_LARGE, message))
     if problems:
         return CartQuote(lines=quoted, priced=None, problems=tuple(problems))
 

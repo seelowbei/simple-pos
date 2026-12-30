@@ -8,7 +8,8 @@ HAS_ROOM = "(SELECT COUNT(*) FROM items WHERE owner_id = ? AND active = 1) < ?"
 
 
 def to_item(row: Row) -> Item:
-    return Item(**row | {"active": bool(row["active"])})
+    flags: Row = {"active": bool(row["active"])}
+    return Item(**row | flags)
 
 
 async def list_all(db: Database, *, owner_id: str) -> list[Item]:

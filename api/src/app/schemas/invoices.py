@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
-from app.schemas.common import EmailAddress, PaymentMethod, RequestBody, Timestamp, Totals
+from app.domain.order import PaymentMethod
+from app.schemas.common import EmailAddress, RequestBody, Timestamp, Totals
 
 
 class InvoiceLineOut(BaseModel):

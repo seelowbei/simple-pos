@@ -8,9 +8,10 @@ from app.config import Settings
 from app.db import owners, payment_attempts, sessions, shop_data
 from app.db.database import ConstraintError, Database, Statement
 from app.domain.demo_shop import DEMO_OWNER_ID, DEMO_SHOP
+from app.domain.errors import ErrorCode
 from app.domain.times import utc_text
 from app.domain.user import Role
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services import demo_seed
 from app.services.daily_limits import count_today, refuse_over_limit
 from app.services.payments import close_live_attempt

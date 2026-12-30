@@ -6,6 +6,7 @@ from app.domain.order import (
     format_invoice_no,
     format_order_no,
 )
+from app.domain.times import from_utc_text
 from app.domain.user import Member
 from app.schemas.common import Totals
 from app.schemas.orders import InvoiceLink, OrderLineOut, OrderOut, StripePaymentOut
@@ -48,18 +49,20 @@ def order_out(settings: Settings, member: Member, order: Order) -> OrderOut:
         refunded_gst_cents=order.refunded_gst_cents,
         cash_received_cents=order.cash_received_cents,
         change_cents=order.change_cents,
-        created_at=order.created_at,
-        paid_at=order.paid_at,
+        created_at=from_utc_text(order.created_at),
+        paid_at=from_utc_text(order.paid_at) if order.paid_at else None,
         sold_by=order.sold_by if member.role == "owner" else None,
         invoice=InvoiceLink(
             invoice_no=format_invoice_no(invoice.invoice_no),
-            issued_at=invoice.issued_at,
+            issued_at=from_utc_text(invoice.issued_at),
             url=invoices.link(settings, invoice.token),
         )
         if invoice
         else None,
         refunds=[refund_out(refund) for refund in order.refunds],
-        stripe_payment=StripePaymentOut(status=attempt.status, expires_at=attempt.expires_at)
+        stripe_payment=StripePaymentOut(
+            status=attempt.status, expires_at=from_utc_text(attempt.expires_at)
+        )
         if attempt
         else None,
         payment_warnings=[warning_out(warning) for warning in order.payment_warnings],
@@ -82,7 +85,7 @@ def refund_out(refund: SavedRefund) -> RefundOut:
         amount_cents=refund.amount_cents,
         gst_cents=refund.gst_cents,
         reason=refund.reason,
-        created_at=refund.created_at,
+        created_at=from_utc_text(refund.created_at),
     )
 
 

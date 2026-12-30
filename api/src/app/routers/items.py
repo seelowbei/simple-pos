@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Request, Response
 
 from app.dependencies import CurrentMember, CurrentOwner, Db, Images, UnlockedOwner
+from app.domain.errors import ErrorCode
 from app.domain.item import MAX_IMAGE_BYTES, Item, image_url
 from app.domain.owner import Owner
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.routers.responses import MEMBER_READ, OWNER_WRITE, errors
 from app.schemas.common import RecordId
 from app.schemas.items import ItemCreate, ItemOut, ItemUpdate
@@ -59,7 +60,7 @@ async def list_items(member: CurrentMember, db: Db) -> list[ItemOut]:
     responses=errors(*OWNER_WRITE, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED),
 )
 async def create_item(body: ItemCreate, owner: CurrentOwner, db: Db) -> ItemOut:
-    return item_out(owner, await items.create_item(db, owner.id, **body.model_dump()))
+    return item_out(owner, await items.create_item(db, owner, **body.model_dump()))
 
 
 @router.patch(

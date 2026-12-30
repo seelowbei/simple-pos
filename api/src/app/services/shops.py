@@ -6,11 +6,12 @@ from app.clients.mailjet import Mailjet, MailjetError
 from app.config import Settings
 from app.db import memberships, owners, sessions
 from app.db.database import Database
+from app.domain.errors import ErrorCode
 from app.domain.google_login import default_shop_name
 from app.domain.times import utc_text
-from app.domain.user import Membership, User
+from app.domain.user import Account, Membership, User
 from app.domain.welcome_email import write_welcome_email
-from app.errors import AppError, ErrorCode
+from app.errors import AppError
 from app.services import emails
 from app.services.sessions import hash_session_id
 
@@ -26,7 +27,7 @@ async def list_for_user(db: Database, user: User) -> list[Membership]:
 
 
 async def create_own(
-    db: Database, settings: Settings, mailjet: Mailjet, user: User, session_id: str
+    db: Database, settings: Settings, mailjet: Mailjet, account: Account, session_id: str
 ) -> None:
     """Create the user's own shop and make it the session's current one."""
     shop_id = str(uuid4())
@@ -34,17 +35,17 @@ async def create_own(
         [
             owners.create_for_user(
                 owner_id=shop_id,
-                user_id=user.id,
-                shop_name=default_shop_name(user.email),
+                user_id=account.id,
+                shop_name=default_shop_name(account.email),
                 created_at=utc_text(datetime.now(UTC)),
             ),
-            memberships.add_owner(shop_id=shop_id, user_id=user.id),
+            memberships.add_owner(shop_id=shop_id, user_id=account.id),
             sessions.open_shop(id_hash=hash_session_id(session_id), shop_id=shop_id),
         ]
     )
     if not created.rows:
         raise AppError(ErrorCode.VALIDATION, "You already have your own shop.")
-    await send_welcome(settings, mailjet, user.email)
+    await send_welcome(settings, mailjet, account.email)
 
 
 async def switch(db: Database, session_id: str, shop_id: str) -> None:
@@ -55,8 +56,8 @@ async def switch(db: Database, session_id: str, shop_id: str) -> None:
         raise _not_found()
 
 
-async def leave(db: Database, user: User, shop_id: str) -> None:
-    [deleted] = await db.batch([memberships.delete_cashier(shop_id=shop_id, user_id=user.id)])
+async def leave(db: Database, account: Account, shop_id: str) -> None:
+    [deleted] = await db.batch([memberships.delete_cashier(shop_id=shop_id, user_id=account.id)])
     if not deleted.rows:
         raise _not_found()
 

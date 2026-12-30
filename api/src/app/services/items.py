@@ -4,13 +4,16 @@ from uuid import uuid4
 from app.db import items
 from app.db.database import Database, Param, Result
 from app.db.images import ImageFiles, ImageStorageError
+from app.domain.errors import ErrorCode
 from app.domain.item import MAX_ACTIVE_ITEMS, Item, is_jpeg
-from app.errors import AppError, ErrorCode
+from app.domain.owner import Owner
+from app.errors import AppError
 from app.services.daily_limits import count_today, refuse_over_limit
 
 logger = logging.getLogger(__name__)
 
 MAX_UPLOADS_PER_DAY = 50
+DEMO_ITEMS_PER_DAY = MAX_ACTIVE_ITEMS
 
 
 async def list_items(db: Database, owner_id: str) -> list[Item]:
@@ -18,19 +21,19 @@ async def list_items(db: Database, owner_id: str) -> list[Item]:
 
 
 async def create_item(
-    db: Database, owner_id: str, *, name: str, sku: str | None, price_cents: int
+    db: Database, owner: Owner, *, name: str, sku: str | None, price_cents: int
 ) -> Item:
-    [created] = await db.batch(
-        [
-            items.insert(
-                item_id=str(uuid4()),
-                owner_id=owner_id,
-                name=name,
-                sku=sku,
-                price_cents=price_cents,
-            )
-        ]
-    )
+    item_id = str(uuid4())
+    writes = [
+        items.insert(
+            item_id=item_id, owner_id=owner.id, name=name, sku=sku, price_cents=price_cents
+        )
+    ]
+    if owner.is_demo:
+        saved = items.select(owner_id=owner.id, item_id=item_id)
+        writes.append(count_today("demo-items", DEMO_ITEMS_PER_DAY, only_if=saved))
+    with refuse_over_limit("The demo shop has reached its limit of new items for today."):
+        created, *_ = await db.batch(writes)
     if not created.rows:
         raise too_many_items()
     return found(created)

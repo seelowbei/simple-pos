@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import RedirectResponse
 
 from app.clients.google import GoogleError
@@ -23,9 +23,10 @@ from app.dependencies import (
     MailjetClient,
     SessionId,
     UnlockedUser,
+    check_origin,
     get_current_user,
 )
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 from app.routers.me_out import me_out
 from app.routers.responses import PERSON_READ, PERSON_WRITE, errors
 from app.schemas.shop import AccountDelete, DemoStart, MeOut
@@ -90,7 +91,11 @@ async def google_callback(
     return response
 
 
-@router.post("/auth/demo", responses=errors(ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED))
+@router.post(
+    "/auth/demo",
+    dependencies=[Depends(check_origin)],
+    responses=errors(ErrorCode.BAD_ORIGIN, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED),
+)
 async def start_demo(
     response: Response,
     settings: CurrentSettings,

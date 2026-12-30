@@ -4,6 +4,7 @@ from collections.abc import Awaitable, Callable
 from app.clients.stripe import Stripe
 from app.db.database import Database
 from app.services import daily_limits, demo, sessions, team, unpaid_orders
+from app.services.failures import describe_failure
 
 # These must match the crons in wrangler.jsonc. Times are UTC, so the second is 04:00 in Singapore.
 EVERY_10_MINUTES = "*/10 * * * *"
@@ -32,4 +33,4 @@ async def run(cron: str, db: Database, stripe: Stripe) -> None:
         try:
             await job()
         except Exception as error:
-            logger.error("%s failed: %s", name, type(error).__name__)
+            logger.error("%s failed: %s", name, describe_failure(error))

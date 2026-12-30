@@ -2,7 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel
 
-from app.config import PayNowType
+from app.domain.paynow_qr import PayNowType
 from app.schemas.common import RequestBody, text
 
 

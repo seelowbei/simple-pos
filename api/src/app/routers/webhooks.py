@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Header, Request
 
 from app.dependencies import Db, StripeClient
-from app.errors import ErrorCode
+from app.domain.errors import ErrorCode
 from app.routers.responses import errors
 from app.schemas.webhooks import WebhookOut
 from app.services import stripe_events

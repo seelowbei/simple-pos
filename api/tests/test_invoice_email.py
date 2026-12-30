@@ -14,7 +14,8 @@ from app.clients.mailjet import Mailjet
 from app.config import Settings
 from app.db.database import Database, Param, Statement
 from app.dependencies import get_settings
-from app.errors import AppError, ErrorCode
+from app.domain.errors import ErrorCode
+from app.errors import AppError
 from app.services import invoices
 
 TOKEN = "a-token-that-only-the-customer-has"

@@ -3,9 +3,9 @@ from datetime import UTC, datetime
 from fastapi import APIRouter
 
 from app.dependencies import CurrentOwner, Db
+from app.domain.errors import ErrorCode
 from app.domain.pricing import promo_status
 from app.domain.promo import PromoCode
-from app.errors import ErrorCode
 from app.routers.responses import OWNER_READ, OWNER_WRITE, errors
 from app.schemas.promos import PromoCreate, PromoOut, PromoUpdate
 from app.services import promos
@@ -34,9 +34,13 @@ async def list_promos(owner: CurrentOwner, db: Db) -> list[PromoOut]:
     return [promo_out(saved) for saved in await promos.list_promos(db, owner.id)]
 
 
-@router.post("/promos", status_code=201, responses=errors(*OWNER_WRITE, ErrorCode.VALIDATION))
+@router.post(
+    "/promos",
+    status_code=201,
+    responses=errors(*OWNER_WRITE, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED),
+)
 async def create_promo(body: PromoCreate, owner: CurrentOwner, db: Db) -> PromoOut:
-    return promo_out(await promos.create_promo(db, owner.id, **body.model_dump()))
+    return promo_out(await promos.create_promo(db, owner, **body.model_dump()))
 
 
 @router.patch(

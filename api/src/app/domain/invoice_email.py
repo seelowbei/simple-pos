@@ -1,7 +1,7 @@
 from decimal import Decimal
 from html import escape
 
-from app.domain.email import EmailContent, one_line
+from app.domain.email import EmailContent, html_link, html_page, one_line
 from app.domain.invoice import PublicInvoice
 from app.domain.money import format_cents
 from app.domain.order import PaymentMethod, format_invoice_no
@@ -123,19 +123,14 @@ def _html(
         )
 
     shop, *shop_details = heading
-    return (
-        '<!doctype html><html lang="en"><head><meta charset="utf-8"></head>'
-        '<body style="margin:0;padding:24px;font-family:Arial,sans-serif;font-size:15px;'
-        'line-height:1.5;color:#111111;background:#ffffff">'
-        '<div style="max-width:480px;margin:0 auto">'
-        f'<h1 style="margin:0;font-size:22px">{escape(shop)}</h1>'
+    return html_page(
+        shop,
         f"<p>{lines(shop_details)}</p>"
         f"<p>{lines(details)}</p>"
         f"{table(items)}{table(amounts)}"
         f"<p>{escape(note)}</p>"
         f"{table(refunds)}"
-        f'<p><a href="{escape(url)}" style="color:#111111">View this invoice</a></p>'
-        "</div></body></html>"
+        f"{html_link(url, 'View this invoice')}",
     )
 
 

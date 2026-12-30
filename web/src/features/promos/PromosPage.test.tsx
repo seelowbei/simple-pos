@@ -184,6 +184,21 @@ test("a code the server refuses is explained, and what was typed is kept", async
   expect(field("Code (optional)").value).toBe("TEH2");
 });
 
+test("says when the demo shop has reached its limit of new codes", async () => {
+  server.use(
+    http.post("/api/promos", ({ response }) =>
+      response(429).json({ error: { code: "LIMIT_REACHED", message: "Limit reached." } }),
+    ),
+  );
+  open("/promos?promo=new");
+  await editor("New promo code");
+  await userEvent.type(field("Percent off"), "10");
+  await press("Create code");
+  expect(await problem()).toBe(
+    "Not saved. The demo shop has reached today’s limit of new codes. Try again tomorrow.",
+  );
+});
+
 test("saves only the changed terms and puts focus back on the code", async () => {
   const router = open();
   await userEvent.click((await table()).getByRole("link", { name: "WELCOME2" }));

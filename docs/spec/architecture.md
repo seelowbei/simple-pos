@@ -10,7 +10,7 @@ One Worker serves the React files and the API, so there is no CORS setup.
 | Item images | Workers KV, accessed only through `db/` |
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query, Tailwind, shadcn/ui |
 | QR and PDF | `lean-qr`, loaded on demand; `pdfmake`, loaded on tap |
-| Tooling | `uv`, `pywrangler`, pytest, Ruff, pnpm, Vitest, Pulumi |
+| Tooling | `uv`, `pywrangler`, pytest, Ruff, mypy, pnpm, Vitest, Pulumi |
 
 Google, Stripe and Mailjet are called over HTTPS, without their Python libraries.
 
@@ -41,11 +41,13 @@ api/
       config.py        typed settings, built from the Worker's variables and secrets
       dependencies.py  shared dependencies: settings, database, clients, current user and owner
       cookies.py       names and attributes of the login cookies
-      errors.py        app errors and their handlers
+      errors.py        app errors and the status of each code
+      error_handlers.py  turns every error into the standard shape
+      response_headers.py  security headers of every API response
       routers/         one file per area in api.md
       schemas/         Pydantic request and response shapes
       services/        use cases: create order, mark paid, cancel, refund, reports, demo
-      domain/          pure functions: pricing, gst, refunds, paynow_qr, money; rule errors
+      domain/          pure functions: pricing, gst, refunds, paynow_qr, money; rule errors and error codes
       db/              queries, the statements for each batch, and image files in KV
       clients/         http, google, stripe, mailjet, mailpit
   tests/
@@ -53,7 +55,8 @@ api/
 
 | Layer | May use | Must not |
 | --- | --- | --- |
-| `routers/` | `schemas/`, `services/`, `dependencies.py` | Contain business rules or SQL |
+| `routers/` | `schemas/`, `services/`, `dependencies.py`; types and functions from `domain/`; client error types | Contain business rules or SQL, or call `db/` or `clients/` |
+| `schemas/` | Types and limits from `domain/` | Contain business rules beyond checking input |
 | `services/` | `domain/`, `db/`, `clients/` | Know about HTTP requests |
 | `domain/` | Standard library | Import FastAPI, Cloudflare, `db/` or `clients/` |
 | `db/` | D1 and KV | Contain business rules |
@@ -74,7 +77,7 @@ api/
 - **Error docs:** each route lists its error codes with `errors()` from `routers/responses.py`, so they appear in `openapi.json`.
 - **Test data:** the `signed_in` and `open_shop` fixtures give test clients that are signed in to a shop, and `tests/rows.py` has the statements for test data.
 - **Settings** come from the Worker environment on each request, not from process environment variables, so `pydantic-settings` is not used. Services receive settings as arguments.
-- **Errors:** services raise app errors with a code from [api.md](api.md). `errors.py` turns them, and FastAPI's own validation and HTTP errors, into the standard error shape.
+- **Errors:** services raise app errors with a code from [api.md](api.md). `error_handlers.py` turns them, and FastAPI's own validation and HTTP errors, into the standard error shape.
 - **Operation IDs** use the function name through `generate_unique_id_function`, so generated frontend types have clear names. Route function names must be unique; a test checks this.
 
 ```python
@@ -90,7 +93,7 @@ No scaffold tool fits. `fastapi-new` makes a normal server app, and `pywrangler 
 ```bash
 uv init --bare --name simple-pos-api --python 3.14
 uv add fastapi httpx2
-uv add --dev workers-py workers-runtime-sdk pytest ruff
+uv add --dev workers-py workers-runtime-sdk pytest ruff mypy
 pnpm add --save-dev wrangler
 uv run pywrangler dev
 ```
@@ -214,6 +217,7 @@ Cron runs in UTC.
 
 - One failing order must not stop the rest. It stays pending and is retried on a later run. Each run picks its orders at random, so orders that keep failing cannot hold back the others.
 - One failing nightly job does not stop the next. The deletes run before the reset.
+- A failure is logged with the error's type and the calls that led to it, but not its message, which may hold personal data.
 - Every job can run twice, or overlap, without a different result.
 - Usage counters, which include the hashed IP addresses, are deleted once their Singapore day is over.
 
@@ -227,7 +231,7 @@ The demo shop is one `owners` row with `is_demo = 1`, a stable ID and seeded ite
 - It is the only shop with [Stripe PayNow](payments.md#stripe-paynow).
 - Items, promo codes, orders and refunds work normally, except that item images cannot be uploaded or removed.
 - Seeded items use drawings served as static files, so they use no KV operations. The drawings are in `web/public/demo-items/`. Items that visitors add show the first letter of the name.
-- It accepts at most 500 new orders a day.
+- It accepts at most 500 new orders, 100 new items and 50 new promo codes a day.
 - A banner says that the data is shared and when it resets.
 
 **Reset:** close live Stripe payments first, at most 15 a night, then delete and reseed the shop's data in one batch. If a payment is still open, the batch fails and nothing changes; retry the next night. Settings, the Stripe link and sessions are kept. Order and invoice counters keep counting, so numbers are never reused. Webhooks for deleted orders return 200 and change nothing.

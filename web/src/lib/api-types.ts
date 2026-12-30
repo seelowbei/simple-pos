@@ -704,6 +704,8 @@ export interface components {
              */
             confirm: "DELETE";
         };
+        /** @enum {string} */
+        AttemptStatus: "creating" | "open" | "failed" | "cancelled" | "succeeded";
         /**
          * CartIn
          * @description Prices are never sent. Repeated item IDs are merged.
@@ -866,11 +868,7 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["InvoiceLineOut"][];
             totals: components["schemas"]["Totals"];
-            /**
-             * Payment Method
-             * @enum {string}
-             */
-            payment_method: "cash" | "paynow_stripe" | "paynow_manual" | "none";
+            payment_method: components["schemas"]["PaymentMethod"];
             /** Refunds */
             refunds: components["schemas"]["InvoiceRefundOut"][];
             /** Emails Left */
@@ -951,11 +949,7 @@ export interface components {
         };
         /** MethodSales */
         MethodSales: {
-            /**
-             * Method
-             * @enum {string}
-             */
-            method: "cash" | "paynow_stripe" | "paynow_manual" | "none";
+            method: components["schemas"]["PaymentMethod"];
             /** Total Cents */
             total_cents: number;
         };
@@ -992,13 +986,8 @@ export interface components {
             id: string;
             /** Order No */
             order_no: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pending" | "paid" | "cancelled";
-            /** Payment Method */
-            payment_method: ("cash" | "paynow_stripe" | "paynow_manual" | "none") | null;
+            status: components["schemas"]["OrderStatus"];
+            payment_method: components["schemas"]["PaymentMethod"] | null;
             /** Lines */
             lines: components["schemas"]["OrderLineOut"][];
             totals: components["schemas"]["Totals"];
@@ -1038,6 +1027,8 @@ export interface components {
             /** Payment Warnings */
             payment_warnings: components["schemas"]["PaymentWarning"][];
         };
+        /** @enum {string} */
+        OrderStatus: "pending" | "paid" | "cancelled";
         /** OrderSummary */
         OrderSummary: {
             /** Id */
@@ -1046,13 +1037,8 @@ export interface components {
             order_no: string;
             /** Invoice No */
             invoice_no: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pending" | "paid" | "cancelled";
-            /** Payment Method */
-            payment_method: ("cash" | "paynow_stripe" | "paynow_manual" | "none") | null;
+            status: components["schemas"]["OrderStatus"];
+            payment_method: components["schemas"]["PaymentMethod"] | null;
             /** Total Cents */
             total_cents: number;
             /** Refunded Cents */
@@ -1069,11 +1055,7 @@ export interface components {
         };
         /** PayNowDetailsIn */
         PayNowDetailsIn: {
-            /**
-             * Type
-             * @enum {string}
-             */
-            type: "mobile" | "uen";
+            type: components["schemas"]["PayNowType"];
             /** Value */
             value: string;
             /** Display Name */
@@ -1089,11 +1071,7 @@ export interface components {
          * @description `preview_qr_data` moves real money. Show "Demo: do not pay" next to it in the demo shop.
          */
         PayNowDetailsOut: {
-            /**
-             * Type
-             * @enum {string}
-             */
-            type: "mobile" | "uen";
+            type: components["schemas"]["PayNowType"];
             /** Value */
             value: string;
             /** Display Name */
@@ -1112,6 +1090,10 @@ export interface components {
              */
             method: "stripe" | "system";
         };
+        /** @enum {string} */
+        PayNowType: "mobile" | "uen";
+        /** @enum {string} */
+        PaymentMethod: "cash" | "paynow_stripe" | "paynow_manual" | "none";
         /**
          * PaymentSettingsOut
          * @description `stripe_ready` is always false outside the demo shop.
@@ -1141,11 +1123,7 @@ export interface components {
             order_status: "paid" | "cancelled";
             /** Amount Cents */
             amount_cents: number;
-            /**
-             * Reason
-             * @enum {string}
-             */
-            reason: "late_payment" | "access_lost";
+            reason: components["schemas"]["WarningReason"];
         };
         /**
          * PromoCreate
@@ -1154,11 +1132,7 @@ export interface components {
         PromoCreate: {
             /** Code */
             code?: string | null;
-            /**
-             * Type
-             * @enum {string}
-             */
-            type: "percent" | "fixed";
+            type: components["schemas"]["PromoType"];
             /** Value */
             value: number;
             /** Max Uses */
@@ -1179,11 +1153,7 @@ export interface components {
             id: string;
             /** Code */
             code: string;
-            /**
-             * Type
-             * @enum {string}
-             */
-            type: "percent" | "fixed";
+            type: components["schemas"]["PromoType"];
             /** Value */
             value: number;
             /** Max Uses */
@@ -1196,11 +1166,7 @@ export interface components {
             ends_on: string | null;
             /** Min Spend Cents */
             min_spend_cents: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "active" | "scheduled" | "used_up" | "ended" | "inactive";
+            status: components["schemas"]["PromoStatus"];
         };
         /** PromoSales */
         PromoSales: {
@@ -1211,6 +1177,10 @@ export interface components {
             /** Discount Cents */
             discount_cents: number;
         };
+        /** @enum {string} */
+        PromoStatus: "active" | "scheduled" | "used_up" | "ended" | "inactive";
+        /** @enum {string} */
+        PromoType: "percent" | "fixed";
         /** PromoUpdate */
         PromoUpdate: {
             /** Max Uses */
@@ -1446,11 +1416,7 @@ export interface components {
         };
         /** StripePaymentOut */
         StripePaymentOut: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "creating" | "open" | "failed" | "cancelled" | "succeeded";
+            status: components["schemas"]["AttemptStatus"];
             /**
              * Expires At
              * Format: date-time
@@ -1536,6 +1502,8 @@ export interface components {
             /** Gst Cents */
             gst_cents: number;
         };
+        /** @enum {string} */
+        WarningReason: "late_payment" | "access_lost";
         /** WebhookOut */
         WebhookOut: {
             /**
@@ -1642,6 +1610,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description `BAD_ORIGIN` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description `VALIDATION` */
@@ -2589,6 +2566,15 @@ export interface operations {
             };
             /** @description `VALIDATION` */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description `LIMIT_REACHED` */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

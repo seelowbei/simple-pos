@@ -1,6 +1,7 @@
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Security
+from fastapi.security import APIKeyCookie
 
 from app.clients.google import Google
 from app.clients.mailjet import Mailjet
@@ -9,12 +10,21 @@ from app.config import Settings
 from app.cookies import SESSION, read_cookie
 from app.db.database import Database
 from app.db.images import ImageFiles
+from app.domain.errors import ErrorCode
 from app.domain.owner import Owner
-from app.domain.user import Member, User
-from app.errors import AppError, ErrorCode
+from app.domain.user import Account, Member, User
+from app.errors import AppError
 from app.services import sessions
 
 READ_METHODS = ("GET", "HEAD", "OPTIONS")
+
+# Only marks the routes in the API docs. `read_cookie` reads it, because its name differs locally.
+session_cookie = APIKeyCookie(
+    name="__Host-session",
+    scheme_name="Session",
+    description="Set by signing in with Google or starting the demo. Locally it is `session`.",
+    auto_error=False,
+)
 
 
 async def get_settings(request: Request) -> Settings:
@@ -50,10 +60,18 @@ async def get_client_ip(request: Request) -> str | None:
     return request.headers.get("cf-connecting-ip")
 
 
-async def get_session_id(request: Request, settings: CurrentSettings) -> str:
-    """Check the `Origin` of a request that changes data, then read the session cookie."""
+async def check_origin(request: Request, settings: CurrentSettings) -> None:
+    """Refuse a request that changes data unless it comes from the app's own pages."""
     if request.method not in READ_METHODS and request.headers.get("origin") != settings.app_origin:
         raise AppError(ErrorCode.BAD_ORIGIN, "This request did not come from the app.")
+
+
+async def get_session_id(
+    request: Request,
+    settings: CurrentSettings,
+    _origin: Annotated[None, Depends(check_origin)],
+    _cookie: Annotated[str | None, Security(session_cookie)],
+) -> str:
     session_id = read_cookie(request, settings, SESSION)
     if not session_id:
         raise AppError(ErrorCode.NOT_SIGNED_IN, "Sign in to continue.")
@@ -77,13 +95,13 @@ async def get_current_user(session_id: SessionId, db: Db) -> User:
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-async def get_unlocked_user(user: CurrentUser) -> User:
-    if user.id is None:
+async def get_unlocked_user(user: CurrentUser) -> Account:
+    if user.id is None or user.email is None:
         raise AppError(ErrorCode.DEMO_LOCKED, "This cannot be changed in the demo shop.")
-    return user
+    return Account(id=user.id, email=user.email)
 
 
-UnlockedUser = Annotated[User, Depends(get_unlocked_user)]
+UnlockedUser = Annotated[Account, Depends(get_unlocked_user)]
 
 
 async def get_current_member(user: CurrentUser) -> Member:

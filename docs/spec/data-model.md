@@ -286,11 +286,11 @@ D1 receives Python integers as `REAL`, because they pass through JavaScript numb
 3. Set the session's shop, only if that membership exists.
 
 **Invite**
-1. Count the email towards the shop's daily limit.
-2. Insert the invitation, only if members and invitations together are below 20. No rows means `LIMIT_REACHED`, and the count from step 1 stays. A second invitation for the address breaks the unique key, which rolls back both.
+1. Insert the invitation, only if members and invitations together are below 20. No rows means `LIMIT_REACHED`. A second invitation for the address breaks the unique key.
+2. Count the email towards the shop's daily limit, only if step 1 saved the invitation. The `CHECK` rolls back both at the limit.
 3. After the batch, send the email.
 
-**Send an invitation again:** count the email, then renew the invitation, in one batch.
+**Send an invitation again:** renew the invitation, then count the email only if the invitation exists, in one batch.
 
 **Accept an invitation**
 1. Insert the cashier membership by selecting the invitation, only if its email is the user's and it has not expired. An existing member keeps their role.
@@ -301,7 +301,7 @@ Every step finds the shop through the open invitation. If step 3 matches nothing
 
 **Remove a cashier, or leave:** delete the membership, only if its role is `cashier`.
 
-**Add or show an item:** the insert, or the update that makes a hidden item active, counts the shop's active items in its own `WHERE`. It matches no rows when there are already 100, so two requests at once cannot pass the limit.
+**Add or show an item:** the insert, or the update that makes a hidden item active, counts the shop's active items in its own `WHERE`. It matches no rows when there are already 100, so two requests at once cannot pass the limit. In the demo shop, a new item is then counted towards the daily limit, only if it was saved.
 
 **Create order**
 1. `UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ? AND owner_id = ? AND active = 1`. The `CHECK` fails if the limit is reached.
@@ -340,4 +340,4 @@ After [lost access](payments.md#lost-access), the same batch first sets the atte
 2. Insert refund lines and increase each line's `refunded_qty`.
 3. Increase `refunded_cents` and `refunded_gst_cents` on the order.
 
-**Usage counters** are upserted in a batch. They hold the daily limits for demo sign-ins, demo orders, image uploads and invitation emails. The `CHECK` rejects the write when a limit is reached. A day starts at midnight in Singapore.
+**Usage counters** are upserted in a batch. They hold the daily limits for demo sign-ins, new orders, items and promo codes in the demo shop, image uploads and invitation emails. The `CHECK` rejects the write when a limit is reached. A day starts at midnight in Singapore.

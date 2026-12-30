@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 import pytest
 
 from app.body_limit import MAX_BODY_BYTES, BodyTooLarge, check_declared_size, limit_body
-from app.errors import body_too_large
+from app.error_handlers import body_too_large
 
 
 @pytest.mark.parametrize("size", [None, "", "0", str(MAX_BODY_BYTES), "-1", "many"])

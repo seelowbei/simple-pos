@@ -44,9 +44,27 @@ def run(db: Database, *statements: Statement) -> None:
     asyncio.run(db.batch(statements))
 
 
-def start(client: TestClient, ip: str | None = IP, body: dict[str, Any] | None = None) -> Any:
-    headers = {"CF-Connecting-IP": ip} if ip else {}
+def start(
+    client: TestClient,
+    ip: str | None = IP,
+    body: dict[str, Any] | None = None,
+    origin: str = ORIGIN,
+) -> Any:
+    headers = {"Origin": origin} | ({"CF-Connecting-IP": ip} if ip else {})
     return client.post("/api/auth/demo", headers=headers, json=body)
+
+
+@pytest.mark.parametrize("origin", [None, "https://other.example.test"])
+def test_another_site_cannot_start_a_demo_session(
+    client: TestClient, db: Database, origin: str | None
+) -> None:
+    headers = {"CF-Connecting-IP": IP} | ({"Origin": origin} if origin else {})
+
+    response = client.post("/api/auth/demo", headers=headers)
+
+    assert (response.status_code, response.json()["error"]["code"]) == (403, "BAD_ORIGIN")
+    assert "set-cookie" not in response.headers
+    assert rows(db, "owners") == rows(db, "usage_counters") == []
 
 
 def test_the_first_sign_in_creates_the_demo_shop(client: TestClient, db: Database) -> None:
@@ -155,7 +173,7 @@ def test_the_deployed_cookie_is_secure_and_host_only(app: FastAPI) -> None:
     origin = "https://pos.example.test"
     use_settings(app, environment="staging", app_origin=origin, ip_hash_key="fake-key")
 
-    cookie = start(TestClient(app, base_url=origin)).headers["set-cookie"]
+    cookie = start(TestClient(app, base_url=origin), origin=origin).headers["set-cookie"]
 
     assert cookie.startswith("__Host-session=")
     assert "Secure" in cookie
