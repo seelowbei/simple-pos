@@ -147,6 +147,6 @@ The sender is the same as for the welcome email, and the subject is "You're invi
 - Secrets are Worker secrets and are never logged. Do not log tokens, email addresses, cookies or full webhook bodies.
 - `web/public/_headers` sets the headers for the web app. Scripts, styles, fonts and requests may only use our own address, and inline scripts and `<style>` tags are blocked. Images may also be `data:` or `blob:`, for QR codes and photo previews. No other site may show the app in a frame.
 - Those headers do not cover `/api` responses, which get theirs from `response_headers.py`, errors included: a content security policy that allows nothing, `nosniff`, `noindex`, `Referrer-Policy: same-origin` and `Cache-Control: no-store`. A route that sets one of these itself, such as an item image, keeps its own.
-- Only `/api/docs` has a wider policy, for the Swagger scripts and styles it loads from jsDelivr.
+- Only `/api/docs` has a wider policy, for the Swagger script and styles it loads from jsDelivr. Both are pinned to one version with an integrity hash, because the page is on the app's own address and a changed file could act as whoever opens it. To update them, change the version and both hashes in `docs_page.py`.
 - The app sends `Referrer-Policy: same-origin`, and only the invoice page sends `no-referrer`.
 - All SQL uses bound parameters.

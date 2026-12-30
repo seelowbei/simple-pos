@@ -44,6 +44,7 @@ api/
       errors.py        app errors and the status of each code
       error_handlers.py  turns every error into the standard shape
       response_headers.py  security headers of every API response
+      docs_page.py     the interactive API docs
       routers/         one file per area in api.md
       schemas/         Pydantic request and response shapes
       services/        use cases: create order, mark paid, cancel, refund, reports, demo
