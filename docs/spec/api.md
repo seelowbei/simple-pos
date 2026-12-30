@@ -12,6 +12,7 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 | `POST /auth/demo` | P | Start a demo shop session |
 | `POST /auth/logout` | S | End the session |
 | `GET /me` | S | Current shop, including `is_demo` |
+| `DELETE /me` | S | Delete the account and all its data; takes `{"confirm": "DELETE"}`. Not available in the demo shop |
 | `GET, POST /items` | S | List and add items |
 | `PATCH, DELETE /items/{id}` | S | Edit an item; remove it by making it inactive |
 | `PUT, DELETE /items/{id}/image` | S | Add or replace the item's image; remove it. Not available in the demo shop |
@@ -126,7 +127,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | `/orders` | Search by number, refunds, payment warnings |
 | `/promos` | |
 | `/reports` | |
-| `/settings` | Read-only in the demo shop |
+| `/settings` | Read-only in the demo shop. "Delete account" is at the end, hidden in the demo shop |
 | `/settings/payments` | Read-only in the demo shop |
 | `/invoice#token` | Public. View, PDF and email. Demo shop invoices have no email option. |
 

@@ -11,6 +11,14 @@
 - Sessions last 14 days, or 24 hours for the demo shop.
 - Every session request that changes data must have an `Origin` equal to `APP_ORIGIN`. `SameSite` alone does not protect against other `cellow.space` subdomains. `CurrentOwner` checks this, so every route that uses it is covered.
 
+## Account deletion
+
+- An owner deletes their account at the end of the shop settings, after typing DELETE. It removes the shop, items, photos, promo codes, orders, refunds, invoices and sessions, on every device. There is no undo or grace period.
+- Invoice links that customers already have stop working. The page says to save any records first.
+- It is refused while a Stripe payment is open, so money cannot arrive for an order that no longer exists.
+- The owner's Stripe account and its payments stay in Stripe. Signing in with the same Google account later creates a new, empty shop, which does not reuse that Stripe account.
+- Backups outlast the deletion: D1 Time Travel can restore the database for up to 30 days on Workers Paid. The privacy policy must say so. The day's image upload count, which holds the owner ID, goes in the nightly cleanup.
+
 ## Shop separation
 
 - The owner ID comes only from the session. Repository functions require it as an argument.

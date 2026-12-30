@@ -50,6 +50,7 @@ These fill gaps in the product spec. Change any of them before the related build
 - Light or dark mode follows the device, with no switch in the app.
 - The demo shop has seeded images only. Visitors cannot upload, because everyone would see what they add.
 - An item image is a square JPEG of 320 × 320 pixels, at most 100 KB. A shop can upload 50 a day.
+- Deleting an account removes everything at once, including paid orders and invoices. The app keeps no copy for tax records.
 - "Disconnect" unlinks Stripe in this app only. Reconnecting reuses the same Stripe account.
 
 ## Known limits
@@ -57,7 +58,7 @@ These fill gaps in the product spec. Change any of them before the related build
 - **Credit notes:** IRAS guidance appears to require one when goods are returned after a tax invoice. A real GST-registered shop would need this added.
 - **Shared login:** there are no staff accounts, so the maximum discount prevents mistakes, not misuse.
 - **Shared demo data:** demo visitors see each other's items and orders until the nightly reset.
-- **Demo invoice links:** they stop working at the nightly reset. Links from other shops never expire.
+- **Demo invoice links:** they stop working at the nightly reset. Links from other shops work until the owner deletes the account.
 - **Email volume:** a signed-in owner can create any number of invoices and send 3 emails for each, so the limit does not stop deliberate spam.
 - **Image uploads:** Workers Free allows 1,000 KV writes a day, assumed to be shared by staging and production. Past that, uploads fail until 00:00 UTC. Sales are not affected.
 - **System QR:** it moves real money if someone ignores the label, and the demo shop's number is visible to anyone who scans it.
