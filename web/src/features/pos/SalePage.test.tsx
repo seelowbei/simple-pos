@@ -318,3 +318,11 @@ test("on a phone, a sale opened from its own address goes back to the items when
   expect(router.state.location.search).toBe("");
   expect(readCart().lines).toEqual([]);
 });
+
+test("a cashier with nothing to sell is told to ask the owner", async () => {
+  sessionStorage.setItem("mock-session", "cashier");
+  server.use(http.get("/api/items", ({ response }) => response(200).json([])));
+  open();
+  expect(await screen.findByText("Ask the shop owner to add items.")).toBeDefined();
+  expect(within(screen.getByRole("main")).queryByRole("link")).toBeNull();
+});

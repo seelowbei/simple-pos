@@ -33,6 +33,7 @@ export function OrderDetails({ order, justRefundedCents }: OrderDetailsProps) {
             <p>{formatDateTime(order.created_at)}</p>
             {invoice && <p>{invoice.invoice_no}</p>}
             {order.payment_method && <p>{paymentMethodText[order.payment_method]}</p>}
+            {order.sold_by && <p className="wrap-anywhere">Sold by {order.sold_by}</p>}
           </div>
           <OrderBadge
             state={orderState({

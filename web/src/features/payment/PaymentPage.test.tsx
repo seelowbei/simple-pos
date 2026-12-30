@@ -512,3 +512,29 @@ test.each([
   await heading(title);
   expect(screen.getByRole("link", { name: "Go to Sell" })).toBeDefined();
 });
+
+test("a cashier is told to ask the owner to set PayNow up", async () => {
+  sessionStorage.setItem("mock-session", "cashier");
+  mockPayNow("unavailable");
+  open();
+  expect(await screen.findByText(/Ask the shop owner to set it up\./)).toBeDefined();
+  expect(screen.queryByRole("link", { name: /payment settings/ })).toBeNull();
+});
+
+test("switching shop from the shop's QR asks about a transfer before it switches", async () => {
+  sessionStorage.setItem("mock-session", "two-shops");
+  const router = open();
+  await openTab("PayNow");
+  await screen.findByRole("img", { name: /PayNow QR/ });
+  await click("Tiong Lane Cafe, switch shop");
+  await userEvent.click(await screen.findByRole("menuitemradio", { name: /Teh House/ }));
+  await click("Go back to the QR");
+  expect(router.state.location.pathname).toBe(`/pay/${pending.id}`);
+  expect(await button("Tiong Lane Cafe, switch shop")).toBeDefined();
+
+  await click("Tiong Lane Cafe, switch shop");
+  await userEvent.click(await screen.findByRole("menuitemradio", { name: /Teh House/ }));
+  await click("No transfer arrived");
+  expect(await button("Teh House, switch shop")).toBeDefined();
+  expect(router.state.location.pathname).toBe("/pos");
+});

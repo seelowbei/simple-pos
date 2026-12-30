@@ -221,6 +221,7 @@ test("shows a part refunded order, and puts focus back on it after closing", asy
   for (const part of [
     formatDateTime(created_at),
     "INV-001046",
+    "Sold by owner@example.com",
     "Part refunded",
     "3 × Curry puff1 refunded$6.60",
     "Discount 10%−$1.65",
@@ -274,6 +275,17 @@ test("GST is not shown for a shop that is not registered", async () => {
   open("/orders?order=order-1046");
   expect(await (await panel("ORD-001046")).findByText("Subtotal")).toBeDefined();
   expect(screen.queryByText(/GST/)).toBeNull();
+});
+
+test("an order does not say who sold it when that is not known", async () => {
+  server.use(
+    http.get("/api/orders/{order_id}", ({ response }) =>
+      response(200).json({ ...order("order-1046"), sold_by: null }),
+    ),
+  );
+  open("/orders?order=order-1046");
+  expect(await (await panel("ORD-001046")).findByText("Subtotal")).toBeDefined();
+  expect(screen.queryByText(/^Sold by/)).toBeNull();
 });
 
 test("an unknown order says so and goes back to the list", async () => {
