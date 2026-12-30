@@ -5,7 +5,8 @@ import { ApiError } from "../../lib/api.ts";
 import { meQuery } from "../../lib/shop.ts";
 import { signOutKey } from "./use-menu.ts";
 
-const isSignedOut = (error: unknown) => error instanceof ApiError && error.code === "NOT_SIGNED_IN";
+const isSignedOut = (error: unknown) =>
+  error instanceof ApiError && (error.code === "NOT_SIGNED_IN" || error.code === "NO_SHOP");
 
 export function useSignedOut() {
   const queryClient = useQueryClient();

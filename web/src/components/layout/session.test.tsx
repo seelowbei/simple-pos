@@ -39,6 +39,19 @@ test("a session that ends goes to login, says so, and keeps the sale", async () 
   expect(sessionStorage.getItem("sale")).toBe("kept");
 });
 
+test("losing access to the shop goes to login", async () => {
+  const router = open("/pos");
+  await screen.findAllByText("Tiong Lane Cafe");
+  const message = "You do not have access to this shop.";
+  server.use(
+    http.get("/api/orders", ({ response }) =>
+      response(403).json({ error: { code: "NO_SHOP", message } }),
+    ),
+  );
+  await router.navigate("/orders");
+  await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+});
+
 test("other errors stay on the page", async () => {
   server.use(http.get("/api/me", ({ response }) => response.untyped(HttpResponse.error())));
   const router = open("/pos");

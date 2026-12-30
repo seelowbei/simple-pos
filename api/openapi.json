@@ -303,6 +303,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "`NO_SHOP`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
           }
         }
       },
@@ -344,7 +354,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -426,7 +436,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -506,7 +516,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -578,7 +588,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`, `DEMO_LOCKED`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`, `DEMO_LOCKED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -679,7 +689,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`, `DEMO_LOCKED`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`, `DEMO_LOCKED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -763,6 +773,16 @@
               }
             }
           },
+          "403": {
+            "description": "`NO_SHOP`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "404": {
             "description": "`NOT_FOUND`",
             "content": {
@@ -827,6 +847,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "`NO_SHOP`, `OWNER_ONLY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
           }
         }
       },
@@ -868,7 +898,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -940,7 +970,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1010,7 +1040,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1081,7 +1111,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1155,7 +1185,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1293,6 +1323,16 @@
               }
             }
           },
+          "403": {
+            "description": "`NO_SHOP`, `OWNER_ONLY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "422": {
             "description": "`VALIDATION`",
             "content": {
@@ -1337,6 +1377,16 @@
           },
           "401": {
             "description": "`NOT_SIGNED_IN`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1408,7 +1458,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1510,7 +1560,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1627,7 +1677,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1719,7 +1769,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1801,7 +1851,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1883,7 +1933,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1975,7 +2025,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2068,7 +2118,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2137,6 +2187,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "`NO_SHOP`, `OWNER_ONLY`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
           }
         }
       },
@@ -2178,7 +2238,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`, `DEMO_LOCKED`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`, `DEMO_LOCKED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2220,6 +2280,16 @@
           },
           "401": {
             "description": "`NOT_SIGNED_IN`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`NO_SHOP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2270,7 +2340,7 @@
             }
           },
           "403": {
-            "description": "`BAD_ORIGIN`, `DEMO_LOCKED`",
+            "description": "`BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`, `DEMO_LOCKED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2334,6 +2404,16 @@
           },
           "401": {
             "description": "`NOT_SIGNED_IN`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`NO_SHOP`, `OWNER_ONLY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2710,6 +2790,8 @@
         "type": "string",
         "enum": [
           "NOT_SIGNED_IN",
+          "OWNER_ONLY",
+          "NO_SHOP",
           "DEMO_LOCKED",
           "BAD_ORIGIN",
           "NOT_FOUND",

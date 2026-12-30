@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Request, Response
 
-from app.dependencies import CurrentOwner, Db, Images, UnlockedOwner
+from app.dependencies import CurrentMember, CurrentOwner, Db, Images, UnlockedOwner
 from app.domain.item import MAX_IMAGE_BYTES, Item, image_url
 from app.domain.owner import Owner
 from app.errors import AppError, ErrorCode
-from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
+from app.routers.responses import MEMBER_READ, OWNER_WRITE, errors
 from app.schemas.common import RecordId
 from app.schemas.items import ItemCreate, ItemOut, ItemUpdate
 from app.services import items
@@ -48,15 +48,15 @@ async def read_image_body(request: Request) -> bytes:
     return bytes(body)
 
 
-@router.get("/items", responses=errors(*SESSION_READ))
-async def list_items(owner: CurrentOwner, db: Db) -> list[ItemOut]:
-    return [item_out(owner, item) for item in await items.list_items(db, owner.id)]
+@router.get("/items", responses=errors(*MEMBER_READ))
+async def list_items(member: CurrentMember, db: Db) -> list[ItemOut]:
+    return [item_out(member.shop, item) for item in await items.list_items(db, member.shop.id)]
 
 
 @router.post(
     "/items",
     status_code=201,
-    responses=errors(*SESSION_WRITE, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED),
+    responses=errors(*OWNER_WRITE, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED),
 )
 async def create_item(body: ItemCreate, owner: CurrentOwner, db: Db) -> ItemOut:
     return item_out(owner, await items.create_item(db, owner.id, **body.model_dump()))
@@ -65,7 +65,7 @@ async def create_item(body: ItemCreate, owner: CurrentOwner, db: Db) -> ItemOut:
 @router.patch(
     "/items/{item_id}",
     responses=errors(
-        *SESSION_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED
+        *OWNER_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED
     ),
 )
 async def update_item(item_id: str, body: ItemUpdate, owner: CurrentOwner, db: Db) -> ItemOut:
@@ -74,7 +74,7 @@ async def update_item(item_id: str, body: ItemUpdate, owner: CurrentOwner, db: D
 
 
 @router.delete(
-    "/items/{item_id}", responses=errors(*SESSION_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION)
+    "/items/{item_id}", responses=errors(*OWNER_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION)
 )
 async def hide_item(item_id: str, owner: CurrentOwner, db: Db) -> ItemOut:
     return item_out(owner, await items.update_item(db, owner.id, item_id, {"active": False}))
@@ -84,7 +84,7 @@ async def hide_item(item_id: str, owner: CurrentOwner, db: Db) -> ItemOut:
     "/items/{item_id}/image",
     openapi_extra=JPEG_BODY,
     responses=errors(
-        *SESSION_WRITE,
+        *OWNER_WRITE,
         ErrorCode.DEMO_LOCKED,
         ErrorCode.NOT_FOUND,
         ErrorCode.VALIDATION,
@@ -103,7 +103,7 @@ async def upload_item_image(
 @router.delete(
     "/items/{item_id}/image",
     responses=errors(
-        *SESSION_WRITE,
+        *OWNER_WRITE,
         ErrorCode.DEMO_LOCKED,
         ErrorCode.NOT_FOUND,
         ErrorCode.VALIDATION,
@@ -118,8 +118,8 @@ async def remove_item_image(item_id: str, owner: UnlockedOwner, db: Db, images: 
     "/images/{image_id}",
     response_class=Response,
     responses={200: {"content": {"image/jpeg": JPEG}}}
-    | errors(*SESSION_READ, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.IMAGE_FAILED),
+    | errors(*MEMBER_READ, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.IMAGE_FAILED),
 )
-async def get_image(image_id: RecordId, owner: CurrentOwner, images: Images) -> Response:
-    image = await items.read_image(images, owner.id, image_id)
+async def get_image(image_id: RecordId, member: CurrentMember, images: Images) -> Response:
+    image = await items.read_image(images, member.shop.id, image_id)
     return Response(image, media_type="image/jpeg", headers=IMAGE_HEADERS)

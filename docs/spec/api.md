@@ -2,7 +2,14 @@
 
 All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and responses are JSON, except for item images.
 
-**Access:** S = session, P = public.
+**Access:** O includes M, and M includes S.
+
+- **P:** public.
+- **S:** a signed-in person, with or without a shop (`CurrentUser`).
+- **M:** a member of the current shop, its owner or a cashier (`CurrentMember`).
+- **O:** the owner of the current shop (`CurrentOwner`).
+
+A person without a current shop gets `NO_SHOP` from M and O routes, including a cashier who was removed from it. A cashier gets `OWNER_ONLY` from O routes. `api/tests/test_access.py` lists the level of every route, so a new one cannot be opened to cashiers by accident.
 
 | Method and path | Access | Purpose |
 | --- | --- | --- |
@@ -13,28 +20,29 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 | `POST /auth/logout` | S | End the session |
 | `GET /me` | S | The signed-in person, the [current shop](#me) and all their shops |
 | `DELETE /me` | S | Delete the account and all its data; takes `{"confirm": "DELETE"}`. Not available in the demo shop |
-| `GET, POST /items` | S | List and add items |
-| `PATCH, DELETE /items/{id}` | S | Edit an item; remove it by making it inactive |
-| `PUT, DELETE /items/{id}/image` | S | Add or replace the item's image; remove it. Not available in the demo shop |
-| `GET /images/{image_id}` | S | Image file for the signed-in shop |
-| `GET, POST /promos` | S | List and create codes; the server generates a code if none is given |
-| `PATCH, DELETE /promos/{id}` | S | Edit limit, dates and minimum spend; deactivate |
-| `POST /cart/quote` | S | Preview totals and check a promo code |
-| `POST /orders` | S | Create an order and claim the promo use |
-| `GET /orders?from=&to=&q=&cursor=` | S | List orders; `q` matches an order or invoice number |
-| `GET /orders/{id}` | S | Saved order, status and invoice link |
-| `POST /orders/{id}/cancel` | S | Cancel an unpaid order |
-| `POST /orders/{id}/pay/cash` | S | Record cash received and change |
-| `POST /orders/{id}/pay/paynow` | S | Return a QR; `{"method": "system"}`, or `"stripe"` in the demo shop only |
-| `POST /orders/{id}/pay/none` | S | Complete a $0 order |
-| `POST /orders/{id}/confirm-paynow` | S | Cashier confirms a system QR payment |
-| `POST /orders/{id}/payment-check` | S | Ask Stripe for the payment's status |
-| `POST /orders/{id}/refunds/quote` | S | Calculate a refund |
-| `POST /orders/{id}/refunds` | S | Record a cash refund |
-| `GET, PATCH /settings` | S | Shop details, GST and maximum discount |
-| `GET /settings/payments` | S | PayNow details, and whether Stripe is ready |
-| `PUT /settings/paynow` | S | Save PayNow details |
-| `GET /reports/sales?from=&to=` | S | Sales figures |
+| `GET /items` | M | List items |
+| `POST /items` | O | Add an item |
+| `PATCH, DELETE /items/{id}` | O | Edit an item; remove it by making it inactive |
+| `PUT, DELETE /items/{id}/image` | O | Add or replace the item's image; remove it. Not available in the demo shop |
+| `GET /images/{image_id}` | M | Image file for the signed-in shop |
+| `GET, POST /promos` | O | List and create codes; the server generates a code if none is given |
+| `PATCH, DELETE /promos/{id}` | O | Edit limit, dates and minimum spend; deactivate |
+| `POST /cart/quote` | M | Preview totals and check a promo code |
+| `POST /orders` | M | Create an order and claim the promo use |
+| `GET /orders?from=&to=&q=&cursor=` | O | List orders; `q` matches an order or invoice number |
+| `GET /orders/{id}` | M | Saved order, status and invoice link |
+| `POST /orders/{id}/cancel` | M | Cancel an unpaid order |
+| `POST /orders/{id}/pay/cash` | M | Record cash received and change |
+| `POST /orders/{id}/pay/paynow` | M | Return a QR; `{"method": "system"}`, or `"stripe"` in the demo shop only |
+| `POST /orders/{id}/pay/none` | M | Complete a $0 order |
+| `POST /orders/{id}/confirm-paynow` | M | Cashier confirms a system QR payment |
+| `POST /orders/{id}/payment-check` | M | Ask Stripe for the payment's status |
+| `POST /orders/{id}/refunds/quote` | O | Calculate a refund |
+| `POST /orders/{id}/refunds` | O | Record a cash refund |
+| `GET, PATCH /settings` | O | Shop details, GST and maximum discount |
+| `GET /settings/payments` | M | PayNow details, and whether Stripe is ready |
+| `PUT /settings/paynow` | O | Save PayNow details |
+| `GET /reports/sales?from=&to=` | O | Sales figures |
 | `GET /public/invoice` | P | Invoice data |
 | `POST /public/invoice/email` | P | Send a copy, at most 3 per invoice; not available for the demo shop |
 | `POST /webhooks/stripe` | Signature | Stripe events |
@@ -120,7 +128,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | Status | Codes |
 | --- | --- |
 | 401 | `NOT_SIGNED_IN` |
-| 403 | `DEMO_LOCKED`, `BAD_ORIGIN` |
+| 403 | `OWNER_ONLY`, `NO_SHOP`, `DEMO_LOCKED`, `BAD_ORIGIN` |
 | 404 | `NOT_FOUND`, also used for another shop's data |
 | 405 | `METHOD_NOT_ALLOWED` |
 | 409 | `ORDER_NOT_PENDING`, `PAYMENT_LIVE`, `PAYMENTS_PENDING`, `REFUND_CHANGED`, `IDEMPOTENCY_CONFLICT` |

@@ -6,7 +6,7 @@ from app.dependencies import CurrentOwner, Db
 from app.domain.pricing import promo_status
 from app.domain.promo import PromoCode
 from app.errors import ErrorCode
-from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
+from app.routers.responses import OWNER_READ, OWNER_WRITE, errors
 from app.schemas.promos import PromoCreate, PromoOut, PromoUpdate
 from app.services import promos
 
@@ -29,19 +29,19 @@ def promo_out(saved: PromoCode) -> PromoOut:
     )
 
 
-@router.get("/promos", responses=errors(*SESSION_READ))
+@router.get("/promos", responses=errors(*OWNER_READ))
 async def list_promos(owner: CurrentOwner, db: Db) -> list[PromoOut]:
     return [promo_out(saved) for saved in await promos.list_promos(db, owner.id)]
 
 
-@router.post("/promos", status_code=201, responses=errors(*SESSION_WRITE, ErrorCode.VALIDATION))
+@router.post("/promos", status_code=201, responses=errors(*OWNER_WRITE, ErrorCode.VALIDATION))
 async def create_promo(body: PromoCreate, owner: CurrentOwner, db: Db) -> PromoOut:
     return promo_out(await promos.create_promo(db, owner.id, **body.model_dump()))
 
 
 @router.patch(
     "/promos/{promo_id}",
-    responses=errors(*SESSION_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION),
+    responses=errors(*OWNER_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION),
 )
 async def update_promo(promo_id: str, body: PromoUpdate, owner: CurrentOwner, db: Db) -> PromoOut:
     changes = body.model_dump(exclude_unset=True)
@@ -50,7 +50,7 @@ async def update_promo(promo_id: str, body: PromoUpdate, owner: CurrentOwner, db
 
 @router.delete(
     "/promos/{promo_id}",
-    responses=errors(*SESSION_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION),
+    responses=errors(*OWNER_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION),
 )
 async def deactivate_promo(promo_id: str, owner: CurrentOwner, db: Db) -> PromoOut:
     return promo_out(await promos.deactivate_promo(db, owner.id, promo_id))

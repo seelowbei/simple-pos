@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 
 class ErrorCode(StrEnum):
     NOT_SIGNED_IN = "NOT_SIGNED_IN"
+    OWNER_ONLY = "OWNER_ONLY"
+    NO_SHOP = "NO_SHOP"
     DEMO_LOCKED = "DEMO_LOCKED"
     BAD_ORIGIN = "BAD_ORIGIN"
     NOT_FOUND = "NOT_FOUND"
@@ -41,7 +43,12 @@ class ErrorCode(StrEnum):
 
 CODES_BY_STATUS = {
     401: (ErrorCode.NOT_SIGNED_IN,),
-    403: (ErrorCode.DEMO_LOCKED, ErrorCode.BAD_ORIGIN),
+    403: (
+        ErrorCode.OWNER_ONLY,
+        ErrorCode.NO_SHOP,
+        ErrorCode.DEMO_LOCKED,
+        ErrorCode.BAD_ORIGIN,
+    ),
     404: (ErrorCode.NOT_FOUND,),
     405: (ErrorCode.METHOD_NOT_ALLOWED,),
     409: (

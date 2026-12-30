@@ -68,7 +68,8 @@ api/
 - **Use `httpx2`, not `httpx`.** In local Workers tests on 29 Dec 2026, `httpx2` 2.18.4 made HTTPS requests, while `httpx` 0.29.0 failed with "SSL is not supported in Pyodide". Test upgrades on Workers, because pytest would not catch this. The Workers `fetch` function also works and is the fallback.
 - **Python version:** Cloudflare picks it from `compatibility_date`; `2026-12-28` runs Python 3.14. Keep `.python-version` the same, so tests match the live app.
 - **No threads.** Python Workers cannot start them, so avoid libraries that do.
-- **Dependencies** supply the settings, database, clients and signed-in owner. Declare them once as `Annotated` types, such as `CurrentOwner` and `Db`, and replace them with `app.dependency_overrides` in tests. `CurrentOwner` also checks the `Origin` of requests that change data, so every session route must use it. `UnlockedOwner` is the same, but returns `DEMO_LOCKED` for the demo shop.
+- **Dependencies** supply the settings, database, clients and signed-in owner. Declare them once as `Annotated` types, such as `CurrentOwner` and `Db`, and replace them with `app.dependency_overrides` in tests.
+- **Access:** every session route uses `CurrentUser`, `CurrentMember` or `CurrentOwner`, for the [levels in api.md](api.md). All three check the `Origin` of requests that change data. Use `CurrentOwner` unless a cashier needs the route. `UnlockedOwner` and `UnlockedUser` also return `DEMO_LOCKED` for the demo shop. `test_access.py` lists the level of every route, so add new ones there.
 - **Return types:** every route that returns JSON declares a schema as its return type, so FastAPI checks and filters what is sent. Never return a database row directly.
 - **Error docs:** each route lists its error codes with `errors()` from `routers/responses.py`, so they appear in `openapi.json`.
 - **Test data:** the `signed_in` and `open_shop` fixtures give test clients that are signed in to a shop, and `tests/rows.py` has the statements for test data.
@@ -78,8 +79,8 @@ api/
 
 ```python
 @router.post("/orders/{order_id}/pay/cash")
-async def pay_cash(order_id: str, body: CashPayment, owner: CurrentOwner, db: Db) -> OrderOut:
-    return await payments.pay_cash(db, owner.id, order_id, body.received_cents)
+async def pay_cash(order_id: str, body: CashPayment, member: CurrentMember, db: Db) -> OrderOut:
+    return await payments.pay_cash(db, member.shop.id, order_id, body.received_cents)
 ```
 
 ### Creating the backend
@@ -111,7 +112,7 @@ web/
 - API types are generated from `api/openapi.json`, never written by hand. CI fails if they are out of date.
 - Call the API with `request(api.GET(…))` from `lib/api.ts`. It returns the data or throws an `ApiError` with the API's error code, or `NETWORK` or `UNKNOWN` when there is none.
 - Until the backend is ready, pages use Mock Service Worker, with responses that match the generated types. `pnpm dev:mock`, or `make start-mock` from the repo root, turns it on; `pnpm dev` uses the real API. The mocks do not save changes, except that "Try the demo" switches to the demo shop until "Sign out". A build that includes them fails.
-- When a query or mutation on a cashier page fails with `NOT_SIGNED_IN`, the shared layout goes to `/login`, so pages do not handle it. Make every API call through React Query. The current sale is kept; pressing "Sign out" clears it.
+- When a query or mutation on a cashier page fails with `NOT_SIGNED_IN` or `NO_SHOP`, the shared layout goes to `/login`, so pages do not handle it. Make every API call through React Query. The current sale is kept; pressing "Sign out" clears it.
 - Every page in `router.tsx` loads on demand, so invoice customers do not download the cashier app.
 - The cart is kept in `sessionStorage`, so a refresh does not lose the sale. The server still sets every price.
 

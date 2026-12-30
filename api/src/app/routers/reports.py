@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query
 from app.dependencies import CurrentOwner, Db
 from app.domain.report import SalesFigures, every_day
 from app.errors import ErrorCode
-from app.routers.responses import SESSION_READ, errors
+from app.routers.responses import OWNER_READ, errors
 from app.schemas.reports import (
     DaySales,
     ItemSales,
@@ -65,7 +65,7 @@ def report_out(figures: SalesFigures, days: ReportRange) -> SalesReport:
     )
 
 
-@router.get("/reports/sales", responses=errors(*SESSION_READ, ErrorCode.VALIDATION))
+@router.get("/reports/sales", responses=errors(*OWNER_READ, ErrorCode.VALIDATION))
 async def get_sales_report(
     days: Annotated[ReportRange, Query()], owner: CurrentOwner, db: Db
 ) -> SalesReport:

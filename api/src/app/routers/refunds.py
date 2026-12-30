@@ -4,7 +4,7 @@ from app.dependencies import CurrentOwner, Db
 from app.domain.refunds import RefundRequestLine
 from app.errors import ErrorCode
 from app.routers.order_out import refund_out
-from app.routers.responses import SESSION_WRITE, errors
+from app.routers.responses import OWNER_WRITE, errors
 from app.schemas.common import IdempotencyKey
 from app.schemas.refunds import (
     RefundCreate,
@@ -25,7 +25,7 @@ def to_lines(body: RefundQuoteIn) -> list[RefundRequestLine]:
 @router.post(
     "/orders/{order_id}/refunds/quote",
     responses=errors(
-        *SESSION_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.NOTHING_TO_REFUND
+        *OWNER_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.NOTHING_TO_REFUND
     ),
 )
 async def quote_refund(
@@ -52,7 +52,7 @@ async def quote_refund(
     "/orders/{order_id}/refunds",
     status_code=201,
     responses=errors(
-        *SESSION_WRITE,
+        *OWNER_WRITE,
         ErrorCode.NOT_FOUND,
         ErrorCode.REFUND_CHANGED,
         ErrorCode.IDEMPOTENCY_CONFLICT,

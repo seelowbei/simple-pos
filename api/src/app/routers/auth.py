@@ -28,7 +28,7 @@ from app.dependencies import (
 )
 from app.domain.user import User
 from app.errors import ErrorCode
-from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
+from app.routers.responses import PERSON_READ, PERSON_WRITE, errors
 from app.schemas.shop import AccountDelete, MeOut, ShopMembershipOut, ShopOut
 from app.services import accounts, demo, sessions, shops
 from app.services import google_login as google_logins
@@ -122,7 +122,7 @@ async def start_demo(
     return me
 
 
-@router.post("/auth/logout", status_code=204, responses=errors(*SESSION_WRITE))
+@router.post("/auth/logout", status_code=204, responses=errors(*PERSON_WRITE))
 async def logout(
     response: Response,
     settings: CurrentSettings,
@@ -134,7 +134,7 @@ async def logout(
     clear_cookie(response, settings, SESSION)
 
 
-@router.get("/me", responses=errors(*SESSION_READ))
+@router.get("/me", responses=errors(*PERSON_READ))
 async def get_me(user: CurrentUser, db: Db) -> MeOut:
     return await me_out(db, user)
 
@@ -143,7 +143,7 @@ async def get_me(user: CurrentUser, db: Db) -> MeOut:
     "/me",
     status_code=204,
     responses=errors(
-        *SESSION_WRITE, ErrorCode.DEMO_LOCKED, ErrorCode.PAYMENTS_PENDING, ErrorCode.VALIDATION
+        *PERSON_WRITE, ErrorCode.DEMO_LOCKED, ErrorCode.PAYMENTS_PENDING, ErrorCode.VALIDATION
     ),
 )
 async def delete_account(

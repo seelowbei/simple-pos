@@ -1,9 +1,9 @@
 from fastapi import APIRouter
 
-from app.dependencies import CurrentOwner, CurrentSettings, Db, StripeClient
+from app.dependencies import CurrentMember, CurrentSettings, Db, StripeClient
 from app.errors import ErrorCode
 from app.routers.order_out import order_out
-from app.routers.responses import SESSION_WRITE, errors
+from app.routers.responses import MEMBER_WRITE, errors
 from app.schemas.orders import OrderOut
 from app.schemas.payments import CashPayment, PayNowQr, PayNowRequest, StripeQr, SystemQr
 from app.services import payments
@@ -14,7 +14,7 @@ router = APIRouter(tags=["payments"])
 @router.post(
     "/orders/{order_id}/pay/cash",
     responses=errors(
-        *SESSION_WRITE,
+        *MEMBER_WRITE,
         ErrorCode.NOT_FOUND,
         ErrorCode.ORDER_NOT_PENDING,
         ErrorCode.PAYMENT_LIVE,
@@ -26,19 +26,19 @@ router = APIRouter(tags=["payments"])
 async def pay_cash(
     order_id: str,
     body: CashPayment,
-    owner: CurrentOwner,
+    member: CurrentMember,
     db: Db,
     settings: CurrentSettings,
     stripe: StripeClient,
 ) -> OrderOut:
-    paid = await payments.pay_cash(db, stripe, owner.id, order_id, body.received_cents)
+    paid = await payments.pay_cash(db, stripe, member.shop.id, order_id, body.received_cents)
     return order_out(settings, paid)
 
 
 @router.post(
     "/orders/{order_id}/pay/paynow",
     responses=errors(
-        *SESSION_WRITE,
+        *MEMBER_WRITE,
         ErrorCode.NOT_FOUND,
         ErrorCode.ORDER_NOT_PENDING,
         ErrorCode.PAYMENT_LIVE,
@@ -51,20 +51,20 @@ async def pay_cash(
 async def pay_paynow(
     order_id: str,
     body: PayNowRequest,
-    owner: CurrentOwner,
+    member: CurrentMember,
     db: Db,
     settings: CurrentSettings,
     stripe: StripeClient,
 ) -> PayNowQr:
     if body.method == "system":
-        own = await payments.pay_paynow_system(db, stripe, settings, owner, order_id)
+        own = await payments.pay_paynow_system(db, stripe, settings, member.shop, order_id)
         return SystemQr(
             method="system",
             amount_cents=own.amount_cents,
             qr_data=own.qr_data,
             reference=own.reference,
         )
-    qr = await payments.pay_paynow_stripe(db, stripe, owner, order_id)
+    qr = await payments.pay_paynow_stripe(db, stripe, member.shop, order_id)
     return StripeQr(
         method="stripe",
         amount_cents=qr.amount_cents,
@@ -76,7 +76,7 @@ async def pay_paynow(
 @router.post(
     "/orders/{order_id}/pay/none",
     responses=errors(
-        *SESSION_WRITE,
+        *MEMBER_WRITE,
         ErrorCode.NOT_FOUND,
         ErrorCode.ORDER_NOT_PENDING,
         ErrorCode.PAYMENT_LIVE,
@@ -84,15 +84,15 @@ async def pay_paynow(
     ),
 )
 async def pay_none(
-    order_id: str, owner: CurrentOwner, db: Db, settings: CurrentSettings
+    order_id: str, member: CurrentMember, db: Db, settings: CurrentSettings
 ) -> OrderOut:
-    return order_out(settings, await payments.pay_none(db, owner.id, order_id))
+    return order_out(settings, await payments.pay_none(db, member.shop.id, order_id))
 
 
 @router.post(
     "/orders/{order_id}/confirm-paynow",
     responses=errors(
-        *SESSION_WRITE,
+        *MEMBER_WRITE,
         ErrorCode.NOT_FOUND,
         ErrorCode.ORDER_NOT_PENDING,
         ErrorCode.PAYMENT_LIVE,
@@ -101,15 +101,15 @@ async def pay_none(
     ),
 )
 async def confirm_paynow(
-    order_id: str, owner: CurrentOwner, db: Db, settings: CurrentSettings
+    order_id: str, member: CurrentMember, db: Db, settings: CurrentSettings
 ) -> OrderOut:
-    return order_out(settings, await payments.confirm_paynow(db, owner.id, order_id))
+    return order_out(settings, await payments.confirm_paynow(db, member.shop.id, order_id))
 
 
 @router.post(
     "/orders/{order_id}/payment-check",
     responses=errors(
-        *SESSION_WRITE,
+        *MEMBER_WRITE,
         ErrorCode.NOT_FOUND,
         ErrorCode.VALIDATION,
         ErrorCode.STRIPE_ERROR,
@@ -118,9 +118,9 @@ async def confirm_paynow(
 )
 async def check_payment(
     order_id: str,
-    owner: CurrentOwner,
+    member: CurrentMember,
     db: Db,
     settings: CurrentSettings,
     stripe: StripeClient,
 ) -> OrderOut:
-    return order_out(settings, await payments.check_payment(db, stripe, owner.id, order_id))
+    return order_out(settings, await payments.check_payment(db, stripe, member.shop.id, order_id))
