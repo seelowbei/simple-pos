@@ -96,7 +96,7 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 | Email, per invoice | 3 in total |
 | Invoice emails, per owner | 50 a day |
 | Email, demo shop | Not available |
-| Demo sign-in, per IP address | 50 a day |
+| Demo sign-in, per IPv4 address or IPv6 /64 network | 50 a day |
 | New orders in the demo shop | 500 a day |
 | New items in the demo shop | 100 a day, the same as the items a shop can have on sale |
 | New promo codes in the demo shop | 50 a day |
@@ -109,7 +109,7 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 - The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.
 - The limits per owner count by a SHA-256 hash of the Google account ID, not by the shop ID. Deleting the account and signing in again makes a new shop, but does not restart the day's count.
 - IP addresses are stored only as a keyed hash and deleted by the nightly job.
-- The address comes from `CF-Connecting-IP`, which Cloudflare sets. If that header or `IP_HASH_KEY` is missing, the demo sign-in returns `INTERNAL_ERROR` and the log says which one, so the limit is never skipped.
+- The address comes from `CF-Connecting-IP`, which Cloudflare sets. IPv6 addresses are counted by their /64 network, because one connection can use any address in it. If the header is missing or unreadable, or `IP_HASH_KEY` is missing, the demo sign-in returns `INTERNAL_ERROR` and the log says which one, so the limit is never skipped.
 - An email is counted before sending, and a failed send still counts. An invitation that is refused, or that does not exist, sends nothing and is not counted. An image upload is counted before its file is saved in the same way, so the limit also covers KV writes.
 - The demo shop never calls Mailjet. Its invoice page hides the email option, and the API returns `DEMO_LOCKED`.
 

@@ -7,6 +7,7 @@ from app.clients.stripe import Stripe
 from app.config import Settings
 from app.db import owners, payment_attempts, sessions, shop_data
 from app.db.database import ConstraintError, Database, Statement
+from app.domain.client_ip import limit_group
 from app.domain.demo_shop import DEMO_OWNER_ID, DEMO_SHOP
 from app.domain.errors import ErrorCode
 from app.domain.times import utc_text
@@ -100,8 +101,12 @@ def _limit_key(settings: Settings, client_ip: str | None) -> str:
         raise _unavailable("IP_HASH_KEY is not set")
     if not client_ip:
         raise _unavailable("the request has no client IP address")
+    try:
+        group = limit_group(client_ip)
+    except ValueError:
+        raise _unavailable("the client IP address could not be read") from None
     key = settings.ip_hash_key.get_secret_value().encode()
-    return f"demo-sign-in:{hmac.new(key, client_ip.encode(), hashlib.sha256).hexdigest()}"
+    return f"demo-sign-in:{hmac.new(key, group.encode(), hashlib.sha256).hexdigest()}"
 
 
 def _unavailable(reason: str) -> AppError:
