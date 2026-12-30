@@ -9,7 +9,7 @@
 - A failed or cancelled login returns to `/login?error=google`, which shows a message. The log says which check failed, without its value.
 - The session ID has 256 random bits and sits in a `__Host-session` cookie: `Secure`, `HttpOnly`, `SameSite=Lax`. D1 stores only its SHA-256 hash. Local development uses plain `session` and `google_login` cookies, because it runs over HTTP.
 - Sessions last 14 days, or 24 hours for the demo shop.
-- Every session request that changes data must have an `Origin` equal to `APP_ORIGIN`. `SameSite` alone does not protect against other `cellow.space` subdomains. `CurrentUser` checks this, and `CurrentMember` and `CurrentOwner` build on it, so every session route is covered.
+- Every session request that changes data must have an `Origin` equal to `APP_ORIGIN`. `SameSite` alone does not protect against other `cellow.space` subdomains. `CurrentUser` checks this, and `CurrentMember` and `CurrentOwner` build on it, so every session route is covered. `POST /auth/demo` checks it too, so another site cannot switch someone from their own shop to the demo shop.
 - A session is a person in a shop. The membership is read on every request, so access ends on the next request after it is removed, in every browser.
 
 ## Roles

@@ -72,7 +72,8 @@ def test_session_routes_document_the_session_errors() -> None:
         assert ("NOT_SIGNED_IN" in codes(operation)) == has_session, path
         assert ("NO_SHOP" in codes(operation)) == (level in ("M", "O")), path
         assert ("OWNER_ONLY" in codes(operation)) == (level == "O"), path
-        assert ("BAD_ORIGIN" in codes(operation)) == (has_session and method != "GET"), path
+        changes_session = has_session or path == "/auth/demo"
+        assert ("BAD_ORIGIN" in codes(operation)) == (changes_session and method != "GET"), path
 
 
 def test_every_error_uses_the_standard_shape() -> None:

@@ -80,7 +80,7 @@ def test_the_demo_shop_uses_the_configured_account(
 
     app.dependency_overrides[get_settings] = demo_settings
     stripe.add_account()
-    headers = {"CF-Connecting-IP": "203.0.113.7"}
+    headers = {"Origin": stripe_settings().app_origin, "CF-Connecting-IP": "203.0.113.7"}
 
     assert client.post("/api/auth/demo", headers=headers).status_code == 200
     assert link(db, "demo") == (ACCOUNT, 1, "incomplete")

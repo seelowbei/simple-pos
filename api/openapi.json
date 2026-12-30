@@ -149,6 +149,16 @@
               }
             }
           },
+          "403": {
+            "description": "`BAD_ORIGIN`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "422": {
             "description": "`VALIDATION`",
             "content": {

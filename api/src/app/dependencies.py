@@ -50,10 +50,15 @@ async def get_client_ip(request: Request) -> str | None:
     return request.headers.get("cf-connecting-ip")
 
 
-async def get_session_id(request: Request, settings: CurrentSettings) -> str:
-    """Check the `Origin` of a request that changes data, then read the session cookie."""
+async def check_origin(request: Request, settings: CurrentSettings) -> None:
+    """Refuse a request that changes data unless it comes from the app's own pages."""
     if request.method not in READ_METHODS and request.headers.get("origin") != settings.app_origin:
         raise AppError(ErrorCode.BAD_ORIGIN, "This request did not come from the app.")
+
+
+async def get_session_id(
+    request: Request, settings: CurrentSettings, _: Annotated[None, Depends(check_origin)]
+) -> str:
     session_id = read_cookie(request, settings, SESSION)
     if not session_id:
         raise AppError(ErrorCode.NOT_SIGNED_IN, "Sign in to continue.")
