@@ -1,5 +1,5 @@
 # Copy to .dev.vars and fill in the values from docs/setup.md. Keep that file local.
-# Local sends no email, so it needs no Mailjet keys and no EMAIL_ALLOWLIST.
+# Local emails only go to Mailpit, so it needs no Mailjet keys and no EMAIL_ALLOWLIST.
 
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=

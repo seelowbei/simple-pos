@@ -47,7 +47,7 @@ api/
       services/        use cases: create order, mark paid, cancel, refund, reports, demo
       domain/          pure functions: pricing, gst, refunds, paynow_qr, money; rule errors
       db/              queries, the statements for each batch, and image files in KV
-      clients/         http, google, stripe, mailjet
+      clients/         http, google, stripe, mailjet, mailpit
   tests/
 ```
 
@@ -186,6 +186,8 @@ Cloudflare's adapter loads the whole request body into memory before FastAPI run
 The app refuses to use a Stripe key that is not a test key.
 
 `STRIPE_API_URL` points the app at a stand-in for Stripe. Only the end-to-end check sets it, and staging and production ignore it.
+
+`MAILPIT_URL` is the local inbox for emails. `make start` sets it when Mailpit is running, or starts Mailpit if it is installed. Staging and production ignore it, and local never uses Mailjet.
 
 ## Scheduled jobs
 

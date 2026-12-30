@@ -102,7 +102,7 @@ The staging and production workflows shipped during step 1. Production is first 
 - [ ] A total of $500.00 is accepted and $500.01 is rejected.
 - [ ] The demo shop cannot change its settings or send email, and it returns to its seed data overnight.
 - [ ] A fourth email for the same invoice is refused, even when requests arrive together.
-- [ ] Staging emails only allowed addresses, and local sends none.
+- [ ] Staging emails only allowed addresses, and local emails go only to Mailpit.
 - [ ] A sale, session or secret in one environment does not work in another.
 - [ ] Production refuses a commit that has not passed staging.
 - [ ] A shop cannot open another shop's item image, and the demo shop cannot upload one.

@@ -35,6 +35,7 @@ class Settings(BaseModel):
     stripe_secret_key: SecretStr | None = None
     stripe_webhook_secret: SecretStr | None = None
     stripe_api_url: str = STRIPE_API_URL
+    mailpit_url: str | None = None
     mailjet_api_key: SecretStr | None = None
     mailjet_secret_key: SecretStr | None = None
     ip_hash_key: SecretStr | None = None
@@ -57,6 +58,8 @@ class Settings(BaseModel):
         if self.environment == "local":
             self.mailjet_api_key = None
             self.mailjet_secret_key = None
+        else:
+            self.mailpit_url = None
         if self.environment != "staging":
             self.email_allowlist = frozenset()
         return self

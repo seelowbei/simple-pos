@@ -3,10 +3,23 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 state=tmp/dev
-names=(api web)
+names=(api web mailpit)
+mailpit_url=http://localhost:8025
 
-port() { [[ $1 == api ]] && echo 8787 || echo 5173; }
-url() { [[ $1 == api ]] && echo http://localhost:8787/api/health || echo http://localhost:5173/; }
+port() {
+  case $1 in
+    api) echo 8787 ;;
+    web) echo 5173 ;;
+  esac
+}
+
+url() {
+  case $1 in
+    api) echo http://localhost:8787/api/health ;;
+    web) echo http://localhost:5173/ ;;
+    mailpit) echo "$mailpit_url/api/v1/info" ;;
+  esac
+}
 
 group() {
   local pid
@@ -25,7 +38,7 @@ stop() {
       done
       kill -KILL -- "-$pid" 2>/dev/null || true
       echo "Stopped $name"
-    else
+    elif [[ $name != mailpit ]]; then
       echo "$name is not running"
     fi
     rm -f "$state/$name.pid"
@@ -34,10 +47,11 @@ stop() {
 
 # Job control gives each server its own process group, so stop also reaches workerd.
 launch() {
-  local name=$1
+  local name=$1 dir=$1
   shift
+  [[ -d $dir ]] || dir=.
   set -m
-  (cd "$name" && exec bash -c '"$@"; exit $?' "dev-server-$name" "$@") \
+  (cd "$dir" && exec bash -c '"$@"; exit $?' "dev-server-$name" "$@") \
     </dev/null >"$state/$name.log" 2>&1 &
   echo $! >"$state/$name.pid"
   set +m
@@ -75,20 +89,51 @@ prepare() {
   rm -f "$state"/*.log
 }
 
+mailpit_answers() {
+  curl --fail --silent --max-time 2 "$(url mailpit)" 2>/dev/null | grep -q '"Version"'
+}
+
+start_mailpit() {
+  if mailpit_answers; then
+    echo "Using the Mailpit that is already running"
+  elif ! command -v mailpit >/dev/null; then
+    echo "Mailpit is not installed, so emails are only logged. To see them: brew install mailpit"
+    return 1
+  elif lsof -nP -iTCP:8025 -sTCP:LISTEN >/dev/null; then
+    echo "Port 8025 is in use, so Mailpit cannot start and emails are only logged."
+    return 1
+  else
+    launch mailpit mailpit --listen localhost:8025 --smtp localhost:0 --disable-version-check
+    for _ in {1..20}; do
+      mailpit_answers && return
+      sleep 0.25
+    done
+    echo "Mailpit did not start, so emails are only logged. See $state/mailpit.log."
+    return 1
+  fi
+}
+
 start() {
+  local api_options=() inbox=
   prepare api web
   (cd api && uv sync --quiet && pnpm install --silent)
   (cd web && pnpm install --silent)
   [[ -d web/dist ]] || (cd web && pnpm build)
   (cd api && CI=true pnpm exec wrangler d1 migrations apply DB --local)
 
-  launch api uv run pywrangler dev
+  if start_mailpit; then
+    inbox=$mailpit_url
+    api_options=(--var "MAILPIT_URL:$mailpit_url")
+  fi
+  # macOS has Bash 3.2, where an empty array counts as unset.
+  launch api uv run pywrangler dev ${api_options[@]+"${api_options[@]}"}
   launch web pnpm dev
   wait_for api
   wait_for web
   echo "App: http://localhost:5173"
   echo "API: http://localhost:8787/api/docs"
-  echo "Follow the logs with make logs. Stop both with make stop."
+  [[ -z $inbox ]] || echo "Emails: $inbox"
+  echo "Follow the logs with make logs. Stop everything with make stop."
 }
 
 start_mock() {
