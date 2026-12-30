@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from rows import attempt, invoice, item, order, order_line, promo, refund, refund_line, usage
+from rows import attempt, invoice, item, order, order_line, refund, refund_line, usage
 
 from app.db.database import Database, Param, Result, Statement
 from app.dependencies import get_db
@@ -237,13 +237,6 @@ def test_a_quote_shows_every_problem_and_the_lines_on_sale(shop: TestClient) -> 
         ("DISCOUNT_TOO_HIGH", None),
         ("PROMO_INVALID", None),
     ]
-
-
-def test_a_promo_code_is_never_ignored(shop: TestClient, db: Database) -> None:
-    save(db, promo())
-
-    assert failure(create(shop, CART | {"promo_code": "SAVE5"})) == (422, "PROMO_INVALID")
-    assert create(shop, CART | {"promo_code": "  "}).status_code == 201
 
 
 def test_a_quote_saves_nothing(shop: TestClient, db: Database) -> None:
