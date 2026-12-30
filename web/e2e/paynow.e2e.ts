@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { SHOPS } from "./settings.ts";
-import { addItem, signIn, startPayment } from "./shop.ts";
+import { addItem, signIn, startPayNow } from "./shop.ts";
 
 /** Do what makes a PayNow QR, and return the text in the QR. */
 async function qrFrom(page: Page, action: Promise<void>): Promise<string> {
@@ -30,7 +30,7 @@ test("a shop saves its PayNow details and takes a payment with its own QR", asyn
   await expect(page.getByRole("img", { name: /^Preview/ })).toBeVisible();
   await expect(page.getByText("Demo: do not pay")).toBeHidden();
 
-  const qr = await qrFrom(page, startPayment(page, "Rental deposit"));
+  const qr = await qrFrom(page, startPayNow(page, "Rental deposit"));
   expect(qr).toContain("SG.PAYNOW");
   expect(qr).toContain("540540.00");
   expect(qr).toContain("ORD-000001");
@@ -50,19 +50,19 @@ test("a shop connects Stripe, and Stripe payments complete orders", async ({ pag
   await expect(page.getByText("Ready", { exact: true })).toBeVisible();
 
   await test.step("the webhook marks an order paid", async () => {
-    await scan(page, await qrFrom(page, startPayment(page, "Kaya jam")), "result=paid");
+    await scan(page, await qrFrom(page, startPayNow(page, "Kaya jam")), "result=paid");
     await expect(invoiceLink(page)).toBeVisible();
   });
 
   await test.step("Check payment marks an order paid without the webhook", async () => {
-    const qr = await qrFrom(page, startPayment(page, "Kaya jam"));
+    const qr = await qrFrom(page, startPayNow(page, "Kaya jam"));
     await scan(page, qr, "result=paid&webhook=off");
     await page.getByRole("button", { name: "Check payment" }).click();
     await expect(invoiceLink(page)).toBeVisible();
   });
 
   await test.step("a failed payment can be tried again with a new QR", async () => {
-    await scan(page, await qrFrom(page, startPayment(page, "Kaya jam")), "result=failed");
+    await scan(page, await qrFrom(page, startPayNow(page, "Kaya jam")), "result=failed");
     await expect(page.getByText("The payment didn’t go through")).toBeVisible();
     const newQr = await qrFrom(page, page.getByRole("button", { name: "New QR" }).click());
     await scan(page, newQr, "result=paid");
@@ -70,7 +70,7 @@ test("a shop connects Stripe, and Stripe payments complete orders", async ({ pag
   });
 
   await test.step("taking cash closes the Stripe payment first", async () => {
-    const qr = await qrFrom(page, startPayment(page, "Kaya jam"));
+    const qr = await qrFrom(page, startPayNow(page, "Kaya jam"));
     await expect(page.getByText("Waiting for payment")).toBeVisible();
     await page.getByRole("tab", { name: "Cash" }).click();
     await page.getByLabel("Cash received").fill("10");

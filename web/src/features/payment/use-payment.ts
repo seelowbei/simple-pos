@@ -36,14 +36,13 @@ type Ask = { method: Schemas["PayNowRequest"]["method"]; count: number };
 export function usePayment(order: Order, orderReadAt: number, canPayNow: boolean) {
   const { id } = order;
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"paynow" | "cash">(canPayNow ? "paynow" : "cash");
-  const [ask, setAsk] = useState<Ask | null>(canPayNow ? { method: "auto", count: 1 } : null);
+  const [tab, setTab] = useState<"paynow" | "cash" | null>(canPayNow ? null : "cash");
+  const [ask, setAsk] = useState<Ask | null>(null);
   const [uncertain, setUncertain] = useState(false);
   const [resting, setResting] = useState(false);
   const watch = useWatch(id, () => setUncertain(true));
   const saveOrder = useSaveOrder(id);
 
-  // A query, because StrictMode would run a mutation started on opening the page twice.
   const qr = useQuery({
     queryKey: ["paynow-qr", id, ask],
     queryFn: async () => {
@@ -110,6 +109,7 @@ export function usePayment(order: Order, orderReadAt: number, canPayNow: boolean
   };
 
   return {
+    /** Null until the cashier chooses. A QR is made only after they choose PayNow. */
     tab,
     openTab: (next: "paynow" | "cash") => {
       setTab(next);
