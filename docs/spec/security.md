@@ -94,6 +94,7 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 | Action | Limit |
 | --- | --- |
 | Email, per invoice | 3 in total |
+| Invoice emails, per owner | 50 a day |
 | Email, demo shop | Not available |
 | Demo sign-in, per IP address | 50 a day |
 | New orders in the demo shop | 500 a day |
@@ -103,7 +104,8 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 | Invitation emails, per owner | 20 a day, including sending again |
 | Members and invitations, per shop | 20 in total, including the owner and expired invitations |
 
-- The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes.
+- The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes. The same batch counts it towards the owner's daily limit first, only if the invoice has emails left.
+- The daily limit on invoice emails stops an owner from sending spam by creating many invoices. The customer sees a message to try again tomorrow or download the PDF, and the invoice keeps its emails.
 - The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.
 - The limits per owner count by a SHA-256 hash of the Google account ID, not by the shop ID. Deleting the account and signing in again makes a new shop, but does not restart the day's count.
 - IP addresses are stored only as a keyed hash and deleted by the nightly job.

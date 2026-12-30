@@ -54,7 +54,7 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 | `DELETE /team/invitations/{id}` | O | Cancel an invitation |
 | `DELETE /team/members/{user_id}` | O | Remove a cashier |
 | `GET /public/invoice` | P | Invoice data |
-| `POST /public/invoice/email` | P | Send a copy, at most 3 per invoice; not available for the demo shop |
+| `POST /public/invoice/email` | P | Send a copy, at most 3 per invoice and 50 a day per owner; not available for the demo shop |
 | `POST /webhooks/stripe` | Signature | Stripe events |
 
 - **Invoice token:** sent in the `X-Invoice-Token` header, never in the API path, so it stays out of request logs.

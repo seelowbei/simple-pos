@@ -8,8 +8,9 @@ async def find_public(db: Database, token: str) -> PublicInvoice | None:
         [
             Statement(
                 """
-                SELECT i.invoice_no, i.issued_at, i.email_count, w.is_demo AS is_demo_shop,
-                  o.shop_name, o.shop_address, o.gst_registered, o.gst_reg_no, o.payment_method,
+                SELECT i.owner_id, i.invoice_no, i.issued_at, i.email_count,
+                  w.is_demo AS is_demo_shop, o.shop_name, o.shop_address, o.gst_registered,
+                  o.gst_reg_no, o.payment_method,
                   o.subtotal_cents, o.discount_percent, o.discount_cents, o.promo_code,
                   o.promo_cents, o.total_cents, o.gst_rate_bp, o.gst_cents
                 FROM invoices i
@@ -45,6 +46,12 @@ async def find_public(db: Database, token: str) -> PublicInvoice | None:
         **row | flags,
         lines=tuple(InvoiceLine(**line) for line in lines.rows),
         refunds=tuple(InvoiceRefund(**refund) for refund in refunds.rows),
+    )
+
+
+def select_with_emails_left(*, token: str, max_count: int) -> Statement:
+    return Statement(
+        "SELECT 1 FROM invoices WHERE token = ? AND email_count < ?", (token, max_count)
     )
 
 

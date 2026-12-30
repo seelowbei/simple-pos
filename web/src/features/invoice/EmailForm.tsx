@@ -94,7 +94,7 @@ export function EmailForm({ token, emailsLeft }: EmailFormProps) {
 
 function sendProblem(error: Error, limitReached: boolean): string {
   const code = error instanceof ApiError ? error.code : "UNKNOWN";
-  if (code === "LIMIT_REACHED") return notSent;
+  if (code === "LIMIT_REACHED") return limitReached ? notSent : `${notSent} ${error.message}`;
   if (code === "NETWORK" || code === "UNKNOWN") {
     return "We can’t tell if the email was sent. Check your inbox before you send it again.";
   }

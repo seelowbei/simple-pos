@@ -177,17 +177,36 @@ test("no answer does not claim that the email was not sent", async () => {
 });
 
 test("reaching the limit replaces the form", async () => {
+  open("#mock-token");
+  await loaded();
   server.use(
+    http.get("/api/public/invoice", ({ response }) =>
+      response(200).json({ ...invoice, emails_left: 0 }),
+    ),
     http.post("/api/public/invoice/email", ({ response }) =>
       response(429).json({ error: { code: "LIMIT_REACHED", message: "Limit reached." } }),
+    ),
+  );
+  await send("customer@example.com");
+  expect(await screen.findByText(/All 3 emails for this invoice have been used/)).toBeDefined();
+  expect(screen.getByRole("alert").textContent).toBe("The email wasn’t sent.");
+  expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+test("the shop's daily limit keeps the form and says to try tomorrow", async () => {
+  server.use(
+    http.post("/api/public/invoice/email", ({ response }) =>
+      response(429).json({ error: { code: "LIMIT_REACHED", message: "Try again tomorrow." } }),
     ),
   );
   open("#mock-token");
   await loaded();
   await send("customer@example.com");
-  expect(await screen.findByText(/All 3 emails for this invoice have been used/)).toBeDefined();
-  expect(screen.getByRole("alert").textContent).toBe("The email wasn’t sent.");
-  expect(screen.queryByRole("textbox")).toBeNull();
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "The email wasn’t sent. Try again tomorrow.",
+  );
+  expect(emailField().value).toBe("customer@example.com");
+  expect(screen.getByText(/3 emails left for this invoice/)).toBeDefined();
 });
 
 test("an invoice with no emails left has no email form", async () => {
