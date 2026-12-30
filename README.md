@@ -2,7 +2,7 @@
 
 A web point-of-sale app for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, with a React frontend. It will run at `pos.cellow.space`, with separate local and staging environments.
 
-> **Status:** the [hosting test](docs/spec/delivery.md#step-1-hosting-test) is in progress. The backend scaffold runs locally and on staging; production is not deployed yet.
+> **Status:** the [hosting test](docs/spec/delivery.md#step-1-hosting-test) is done. The backend scaffold runs locally and on staging; production is not deployed yet.
 
 ## What it will do
 
