@@ -90,7 +90,7 @@ All need F3 and use mocks until integration. Merge F4 before the first page, so 
 - [ ] **W2 Login:** login page, session handling, sign out, demo and environment banners
 - [ ] **W3 Settings:** shop details, GST, discount limit; read-only for the demo shop
 - [ ] **W4 Items:** list, edit form, photo crop and upload
-- [ ] **W5 Sale page:** item tiles, search, cart, discount and promo fields
+- [x] **W5 Sale page:** item tiles, search, cart, discount and promo fields
 - [ ] **W6 Payment and done:** cash, PayNow with status checks, shop's own QR, change, invoice QR
 - [ ] **W7 Orders and refunds:** search, details, payment warnings, refund form
 - [ ] **W8 Promo codes:** list and edit form
