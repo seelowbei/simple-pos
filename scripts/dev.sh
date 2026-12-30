@@ -80,6 +80,7 @@ start() {
   (cd api && uv sync --quiet && pnpm install --silent)
   (cd web && pnpm install --silent)
   [[ -d web/dist ]] || (cd web && pnpm build)
+  (cd api && CI=true pnpm exec wrangler d1 migrations apply DB --local)
 
   launch api uv run pywrangler dev
   launch web pnpm dev
