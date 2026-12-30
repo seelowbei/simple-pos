@@ -68,7 +68,7 @@ async def finish_login(
                 google_sub=claims["sub"],
                 email=claims["email"],
                 shop_name=default_shop_name(claims["email"]),
-                created_at=utc_text(datetime.now(UTC)),
+                signed_in_at=utc_text(datetime.now(UTC)),
             ),
             sessions.insert_for_google(
                 id_hash=session.id_hash,
