@@ -15,6 +15,7 @@ class ErrorCode(StrEnum):
     BAD_ORIGIN = "BAD_ORIGIN"
     NOT_FOUND = "NOT_FOUND"
     METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
+    REQUEST_TOO_LARGE = "REQUEST_TOO_LARGE"
     ORDER_NOT_PENDING = "ORDER_NOT_PENDING"
     PAYMENT_LIVE = "PAYMENT_LIVE"
     PAYMENTS_PENDING = "PAYMENTS_PENDING"
@@ -51,6 +52,7 @@ CODES_BY_STATUS = {
         ErrorCode.REFUND_CHANGED,
         ErrorCode.IDEMPOTENCY_CONFLICT,
     ),
+    413: (ErrorCode.REQUEST_TOO_LARGE,),
     422: (
         ErrorCode.VALIDATION,
         ErrorCode.ITEM_UNAVAILABLE,
@@ -93,6 +95,11 @@ class NotBuiltYet(AppError):
 
 def error_response(status: int, code: str, message: str) -> JSONResponse:
     return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
+
+
+def body_too_large() -> JSONResponse:
+    code = ErrorCode.REQUEST_TOO_LARGE
+    return error_response(STATUS_BY_CODE[code], code, "The request is too large.")
 
 
 async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
