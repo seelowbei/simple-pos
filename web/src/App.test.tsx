@@ -35,7 +35,7 @@ test.each([
 });
 
 test.each([
-  ["/login", "Sign in"],
+  ["/login", "Simple POS"],
   ["/invoice#token", "Invoice"],
 ])("%s has no cashier menu", async (path, title) => {
   open(path);
@@ -75,6 +75,6 @@ test("the menu still works when the shop does not load", async () => {
 test("signing out goes to the login page", async () => {
   const router = open("/pos");
   await userEvent.click((await topMenu()).getByRole("button", { name: "Sign out" }));
-  expect(await screen.findByRole("heading", { name: "Sign in" })).toBeDefined();
+  expect(await screen.findByRole("heading", { name: "Simple POS" })).toBeDefined();
   expect(router.state.location.pathname).toBe("/login");
 });

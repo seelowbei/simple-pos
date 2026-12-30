@@ -2,11 +2,10 @@ import { expect, test } from "vitest";
 import contract from "../../../api/openapi.json";
 import { handlers } from "./handlers/index.ts";
 
-/** Google sign-in is a page visit, Stripe calls the webhook, and smoke tests use the health check. */
+/** Google sign-in is a page visit, and Stripe calls the webhook. */
 const notMocked = [
   "GET /api/auth/google/callback",
   "GET /api/auth/google/login",
-  "GET /api/health",
   "POST /api/webhooks/stripe",
 ];
 

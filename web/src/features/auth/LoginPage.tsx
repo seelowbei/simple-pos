@@ -1,8 +1,64 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { AppBanner } from "../../components/layout/AppBanner.tsx";
+import { Button } from "../../components/ui/Button.tsx";
+import { buttonVariants } from "../../components/ui/button-variants.ts";
+import { Notice } from "../../components/ui/Notice.tsx";
+import { api, ApiError, request } from "../../lib/api.ts";
+import { shopQuery } from "../../lib/shop.ts";
+
+function demoProblem(error: Error) {
+  const code = error instanceof ApiError ? error.code : "UNKNOWN";
+  if (code === "LIMIT_REACHED") {
+    return "You’ve reached today’s limit for the demo. Try again tomorrow, or sign in with Google.";
+  }
+  if (code === "NETWORK") return "Check your connection and try again.";
+  return "Something went wrong. Try again in a moment.";
+}
+
 export default function LoginPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [search] = useSearchParams();
+  const { state } = useLocation() as { state: { signedOut?: boolean } | null };
+
+  const demo = useMutation({
+    mutationFn: () => request(api.POST("/api/auth/demo")),
+    onSuccess: async (shop) => {
+      queryClient.setQueryData(shopQuery.queryKey, shop);
+      await navigate("/pos", { replace: true });
+    },
+  });
+
   return (
-    <main className="p-6">
-      <h1 className="text-3xl font-semibold">Sign in</h1>
-      <p className="mt-2 text-muted-foreground">This page is not built yet.</p>
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <AppBanner />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-6">
+        <h1 className="text-[42px] leading-tight font-semibold">Simple POS</h1>
+        {demo.isError ? (
+          <Notice tone="problem">
+            <strong className="font-semibold">The demo didn’t open.</strong>{" "}
+            {demoProblem(demo.error)}
+          </Notice>
+        ) : search.has("error") ? (
+          <Notice tone="problem">
+            <strong className="font-semibold">Google sign-in didn’t work.</strong> Try again.
+          </Notice>
+        ) : (
+          state?.signedOut && (
+            <Notice tone="warning" alert>
+              <strong className="font-semibold">You’ve been signed out.</strong> Sign in again to
+              carry on.
+            </Notice>
+          )
+        )}
+        <a href="/api/auth/google/login" className={buttonVariants({ size: "large" })}>
+          Sign in with Google
+        </a>
+        <Button variant="outline" size="large" busy={demo.isPending} onClick={() => demo.mutate()}>
+          {demo.isPending ? "Opening the demo…" : "Try the demo"}
+        </Button>
+      </main>
+    </div>
   );
 }
