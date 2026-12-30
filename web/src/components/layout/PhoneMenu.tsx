@@ -6,10 +6,23 @@ import { cn } from "../../lib/cn.ts";
 import { Button } from "../ui/Button.tsx";
 import { BottomBar } from "./BottomBar.tsx";
 import { navItems } from "./nav-items.ts";
+import { SignOutFailed } from "./SignOutFailed.tsx";
 
-type PhoneMenuProps = { shopName: string; banner?: ReactNode; onSignOut: () => void };
+type PhoneMenuProps = {
+  shopName: string;
+  banner?: ReactNode;
+  onSignOut: () => void;
+  signingOut?: boolean;
+  signOutFailed?: boolean;
+};
 
-export function PhoneMenu({ shopName, banner, onSignOut }: PhoneMenuProps) {
+export function PhoneMenu({
+  shopName,
+  banner,
+  onSignOut,
+  signingOut,
+  signOutFailed,
+}: PhoneMenuProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -64,7 +77,8 @@ export function PhoneMenu({ shopName, banner, onSignOut }: PhoneMenuProps) {
             ))}
           </nav>
           <BottomBar>
-            <Button variant="outline" className="w-full" onClick={onSignOut}>
+            {signOutFailed && <SignOutFailed className="mb-3" />}
+            <Button variant="outline" className="w-full" busy={signingOut} onClick={onSignOut}>
               Sign out
             </Button>
           </BottomBar>
