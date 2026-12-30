@@ -105,7 +105,7 @@ test("an SVG photo with no width or height keeps the part chosen in the crop", a
 
 test("a visitor opens the demo shop and takes a cash sale", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Try the demo" }).click();
+  await page.getByRole("button", { name: "Try it as the owner" }).click();
   await expect(page).toHaveURL("/pos");
   await page.getByRole("main").getByRole("listitem").first().getByRole("button").click();
   await page.getByRole("button", { name: /^Pay \$/ }).click();

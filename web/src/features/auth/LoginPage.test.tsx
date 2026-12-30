@@ -17,7 +17,7 @@ function open(path = "/login") {
 }
 
 const tryDemo = async () =>
-  userEvent.click(await screen.findByRole("button", { name: "Try the demo" }));
+  userEvent.click(await screen.findByRole("button", { name: "Try it as the owner" }));
 
 test("signs in with Google through the API", async () => {
   open();
@@ -72,6 +72,22 @@ test("the demo opens the sale page and cannot be started twice", async () => {
   expect(calls).toBe(1);
 });
 
+test("says what each demo role can do", async () => {
+  open();
+  expect(
+    await screen.findByRole("button", {
+      name: "Try it as the owner",
+      description: "Sell, manage items and see reports",
+    }),
+  ).toBeDefined();
+  expect(
+    screen.getByRole("button", {
+      name: "Try it as a cashier",
+      description: "Take orders and payments",
+    }),
+  ).toBeDefined();
+});
+
 test("the demo can be tried as a cashier", async () => {
   const router = open();
   await userEvent.click(await screen.findByRole("button", { name: "Try it as a cashier" }));
@@ -104,7 +120,8 @@ test("says when the demo's daily limit is reached", async () => {
   );
   open();
   await tryDemo();
-  expect((await screen.findByRole("alert")).textContent).toContain("today’s limit");
+  const demo = screen.getByRole("region", { name: "The demo shop" });
+  expect((await within(demo).findByRole("alert")).textContent).toContain("today’s limit");
 });
 
 test("says when the demo cannot reach the server, and can be tried again", async () => {
