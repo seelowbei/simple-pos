@@ -14,6 +14,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | [payments.md](payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
 | [api.md](api.md) | Endpoints, errors, pages |
 | [security.md](security.md) | Login, sessions, tenancy, abuse limits |
+| [membership.md](membership.md) | Planned: cashiers, invitations and people with several shops |
 | [design.md](design.md) | Themes, layout, status colours |
 | [delivery.md](delivery.md) | Hosting test, build order, acceptance checks |
 
@@ -35,6 +36,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 12 | Theme | Black and white in light mode, graphite and lime in dark mode, with one shared layout |
 | 13 | Item images | An item can have one image, stored in Workers KV |
 | 14 | Stripe PayNow | Demo shop only, because Stripe is in test mode and moves no money. Other shops take cash or use their own PayNow QR, and have no Stripe settings. |
+| 15 | Shop membership | Planned. The owner invites cashiers by email and can remove them. Cashiers can only sell and take payment. A person can belong to several shops. See [membership.md](membership.md). |
 
 ## Smaller choices to review
 
@@ -56,7 +58,7 @@ These fill gaps in the product spec. Change any of them before the related build
 ## Known limits
 
 - **Credit notes:** IRAS guidance appears to require one when goods are returned after a tax invoice. A real GST-registered shop would need this added.
-- **Shared login:** there are no staff accounts, so the maximum discount prevents mistakes, not misuse.
+- **Shared login:** there are no staff accounts, so the maximum discount prevents mistakes, not misuse. [Shop membership](membership.md) will add cashiers.
 - **Shared demo data:** demo visitors see each other's items and orders until the nightly reset.
 - **Demo invoice links:** they stop working at the nightly reset. Links from other shops work until the owner deletes the account.
 - **Email volume:** a signed-in owner can create any number of invoices and send 3 emails for each, so the limit does not stop deliberate spam.

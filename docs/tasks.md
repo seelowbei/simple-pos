@@ -115,6 +115,16 @@ At each milestone, one agent turns off the mocks, runs the real app locally, fix
 
 Production's services can be set up, and production first deployed, after M1.
 
+## 6. Shop membership
+
+The design is in [membership.md](spec/membership.md). Do these in order, one PR each. Each moves its part of that file into the main spec files.
+
+- [ ] **T1 Accounts and memberships:** the migration, users, memberships and the new sessions, the new `/me` with the web app reading it, and account deletion. Owners notice only that they sign in again once. The end-to-end checks start from the new session table.
+- [ ] **T2 Cashier access:** the three access levels, `OWNER_ONLY` and `NO_SHOP`, `sold_by`, and the demo cashier session. Needs T1.
+- [ ] **T3 Invitations and team:** team, invitation, switching and leaving routes, the invitation email, limits and the nightly clean-up. Needs T2.
+- [ ] **T4 Web pages:** Team tab, invitations and start pages, shop switcher, cashier menu and wording, "Try it as a cashier", and an end-to-end check of a cashier's sale. Needs T3.
+- [ ] **Privacy policy** (maintainer): before T3 reaches production, say that the app stores the addresses of invited people and shows members' addresses to the shop owner. The policy is on `cellow.space`, not in this repo.
+
 ## Suggested first round
 
 1. The maintainer does S2 to S5 and S7. An agent does S1 and its part of S6.
