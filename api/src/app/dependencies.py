@@ -1,6 +1,7 @@
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Security
+from fastapi.security import APIKeyCookie
 
 from app.clients.google import Google
 from app.clients.mailjet import Mailjet
@@ -16,6 +17,14 @@ from app.errors import AppError
 from app.services import sessions
 
 READ_METHODS = ("GET", "HEAD", "OPTIONS")
+
+# Only marks the routes in the API docs. `read_cookie` reads it, because its name differs locally.
+session_cookie = APIKeyCookie(
+    name="__Host-session",
+    scheme_name="Session",
+    description="Set by signing in with Google or starting the demo. Locally it is `session`.",
+    auto_error=False,
+)
 
 
 async def get_settings(request: Request) -> Settings:
@@ -58,7 +67,10 @@ async def check_origin(request: Request, settings: CurrentSettings) -> None:
 
 
 async def get_session_id(
-    request: Request, settings: CurrentSettings, _: Annotated[None, Depends(check_origin)]
+    request: Request,
+    settings: CurrentSettings,
+    _origin: Annotated[None, Depends(check_origin)],
+    _cookie: Annotated[str | None, Security(session_cookie)],
 ) -> str:
     session_id = read_cookie(request, settings, SESSION)
     if not session_id:

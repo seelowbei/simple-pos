@@ -66,7 +66,7 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 
 ## Contract
 
-`api/openapi.json` has every request and response. It is generated from `api/src/app/schemas/`, and the frontend's types come from it. A test compares its routes and error codes with the tables on this page.
+`api/openapi.json` has every request and response. It is generated from `api/src/app/schemas/`, and the frontend's types come from it. A test compares its routes, error codes and sign-in marks with the tables on this page.
 
 - **Requests:** unknown fields are refused, so a price sent by mistake is an error. Amounts and quantities must be whole JSON numbers.
 - **PATCH:** a field that is left out stays the same. `null` clears an optional field and is refused for a required one.

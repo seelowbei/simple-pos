@@ -213,7 +213,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/me": {
@@ -244,7 +249,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -306,7 +316,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/me/invitations/{invitation_id}/accept": {
@@ -316,6 +331,11 @@
         ],
         "summary": "Accept Invitation",
         "operationId": "accept_invitation",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "invitation_id",
@@ -388,6 +408,11 @@
         ],
         "summary": "Decline Invitation",
         "operationId": "decline_invitation",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "invitation_id",
@@ -521,7 +546,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/me/shops/{shop_id}": {
@@ -531,6 +561,11 @@
         ],
         "summary": "Leave Shop",
         "operationId": "leave_shop",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "shop_id",
@@ -644,7 +679,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/items": {
@@ -689,7 +729,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -758,7 +803,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/items/{item_id}": {
@@ -768,6 +818,11 @@
         ],
         "summary": "Update Item",
         "operationId": "update_item",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "item_id",
@@ -858,6 +913,11 @@
         ],
         "summary": "Hide Item",
         "operationId": "hide_item",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "item_id",
@@ -930,6 +990,11 @@
         ],
         "summary": "Upload Item Image",
         "operationId": "upload_item_image",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "item_id",
@@ -1031,6 +1096,11 @@
         ],
         "summary": "Remove Item Image",
         "operationId": "remove_item_image",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "item_id",
@@ -1113,6 +1183,11 @@
         ],
         "summary": "Get Image",
         "operationId": "get_image",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "image_id",
@@ -1233,7 +1308,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1302,7 +1382,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/promos/{promo_id}": {
@@ -1312,6 +1397,11 @@
         ],
         "summary": "Update Promo",
         "operationId": "update_promo",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "promo_id",
@@ -1392,6 +1482,11 @@
         ],
         "summary": "Deactivate Promo",
         "operationId": "deactivate_promo",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "promo_id",
@@ -1515,7 +1610,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/orders": {
@@ -1525,6 +1625,11 @@
         ],
         "summary": "Create Order",
         "operationId": "create_order",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1617,6 +1722,11 @@
         ],
         "summary": "List Orders",
         "operationId": "list_orders",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "from",
@@ -1738,6 +1848,11 @@
         ],
         "summary": "Get Order",
         "operationId": "get_order",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -1810,6 +1925,11 @@
         ],
         "summary": "Cancel Order",
         "operationId": "cancel_order",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -1902,6 +2022,11 @@
         ],
         "summary": "Pay Cash",
         "operationId": "pay_cash",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -2004,6 +2129,11 @@
         ],
         "summary": "Pay Paynow",
         "operationId": "pay_paynow",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -2121,6 +2251,11 @@
         ],
         "summary": "Pay None",
         "operationId": "pay_none",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -2203,6 +2338,11 @@
         ],
         "summary": "Confirm Paynow",
         "operationId": "confirm_paynow",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -2285,6 +2425,11 @@
         ],
         "summary": "Check Payment",
         "operationId": "check_payment",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -2367,6 +2512,11 @@
         ],
         "summary": "Quote Refund",
         "operationId": "quote_refund",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -2449,6 +2599,11 @@
         ],
         "summary": "Create Refund",
         "operationId": "create_refund",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "order_id",
@@ -2583,7 +2738,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       },
       "patch": {
         "tags": [
@@ -2642,7 +2802,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/settings/payments": {
@@ -2683,7 +2848,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/settings/paynow": {
@@ -2744,7 +2914,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/team": {
@@ -2785,7 +2960,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/team/invitations": {
@@ -2856,7 +3036,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Session": []
+          }
+        ]
       }
     },
     "/api/team/invitations/{invitation_id}/resend": {
@@ -2866,6 +3051,11 @@
         ],
         "summary": "Resend Invitation",
         "operationId": "resend_invitation",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "invitation_id",
@@ -2948,6 +3138,11 @@
         ],
         "summary": "Cancel Invitation",
         "operationId": "cancel_invitation",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "invitation_id",
@@ -3013,6 +3208,11 @@
         ],
         "summary": "Remove Cashier",
         "operationId": "remove_cashier",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "user_id",
@@ -3078,6 +3278,11 @@
         ],
         "summary": "Get Sales Report",
         "operationId": "get_sales_report",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
         "parameters": [
           {
             "name": "from",
@@ -5595,6 +5800,14 @@
           "received"
         ],
         "title": "WebhookOut"
+      }
+    },
+    "securitySchemes": {
+      "Session": {
+        "type": "apiKey",
+        "description": "Set by signing in with Google or starting the demo. Locally it is `session`.",
+        "in": "cookie",
+        "name": "__Host-session"
       }
     }
   }

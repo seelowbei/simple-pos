@@ -71,6 +71,7 @@ def test_session_routes_document_the_session_errors() -> None:
         level = access[method, without_names(path)]
         has_session = level in ("S", "M", "O")
         assert ("NOT_SIGNED_IN" in codes(operation)) == has_session, path
+        assert (operation.get("security") == [{"Session": []}]) == has_session, path
         assert ("NO_SHOP" in codes(operation)) == (level in ("M", "O")), path
         assert ("OWNER_ONLY" in codes(operation)) == (level == "O"), path
         changes_session = has_session or path == "/auth/demo"
