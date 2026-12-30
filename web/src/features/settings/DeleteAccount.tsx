@@ -22,7 +22,7 @@ export function DeleteAccount() {
         Deletes your shop and everything in it. This can’t be undone.
       </p>
       <Button ref={opener} variant="outline" size="large" onClick={() => setOpen(true)}>
-        Delete account…
+        Delete account
       </Button>
       {open && (
         <DeleteDialog onCancel={() => setOpen(false)} onClosed={() => opener.current?.focus()} />

@@ -19,7 +19,7 @@ function openPage() {
   return router;
 }
 
-const opener = () => screen.findByRole("button", { name: "Delete account…" });
+const opener = () => screen.findByRole("button", { name: "Delete account" });
 
 async function openDialog() {
   await userEvent.click(await opener());
