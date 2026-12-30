@@ -58,6 +58,7 @@ const pending: Order = {
   change_cents: null,
   created_at: today("16:10"),
   paid_at: null,
+  sold_by: "owner@example.com",
   invoice: null,
   refunds: [],
   stripe_payment: null,
@@ -199,6 +200,7 @@ const summary = (order: Order): Schemas["OrderSummary"] => ({
   refunded_cents: order.refunded_cents,
   created_at: order.created_at,
   paid_at: order.paid_at,
+  sold_by: order.sold_by,
 });
 
 // Set mock-paynow in sessionStorage. Check payment reveals waiting, failed, and uncertain outcomes.

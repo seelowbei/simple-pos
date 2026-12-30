@@ -94,6 +94,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 
 - `GET /orders` returns the newest first, 50 at a time, with `next_cursor` for the next page. Its filters combine.
 - `payment_warnings` lists what the owner must check in Stripe. The reason is `late_payment` when a payment arrived after the order was cancelled or paid another way, and `access_lost` when the order was cancelled after [access to the account was lost](payments.md#lost-access). In the list it covers every order that matches the filters, not only the current page.
+- `sold_by` is the email address of the person who pressed Pay, on an order and in the list. It is `null` when a cashier asks, when it is not known, and in the demo shop. It is never on an invoice.
 - `stripe_payment` on an order is the status of its latest Stripe attempt, so the payment page can show a failed or expired QR.
 
 ### Field limits

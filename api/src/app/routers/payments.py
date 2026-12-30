@@ -32,7 +32,7 @@ async def pay_cash(
     stripe: StripeClient,
 ) -> OrderOut:
     paid = await payments.pay_cash(db, stripe, member.shop.id, order_id, body.received_cents)
-    return order_out(settings, paid)
+    return order_out(settings, member, paid)
 
 
 @router.post(
@@ -86,7 +86,7 @@ async def pay_paynow(
 async def pay_none(
     order_id: str, member: CurrentMember, db: Db, settings: CurrentSettings
 ) -> OrderOut:
-    return order_out(settings, await payments.pay_none(db, member.shop.id, order_id))
+    return order_out(settings, member, await payments.pay_none(db, member.shop.id, order_id))
 
 
 @router.post(
@@ -103,7 +103,7 @@ async def pay_none(
 async def confirm_paynow(
     order_id: str, member: CurrentMember, db: Db, settings: CurrentSettings
 ) -> OrderOut:
-    return order_out(settings, await payments.confirm_paynow(db, member.shop.id, order_id))
+    return order_out(settings, member, await payments.confirm_paynow(db, member.shop.id, order_id))
 
 
 @router.post(
@@ -123,4 +123,6 @@ async def check_payment(
     settings: CurrentSettings,
     stripe: StripeClient,
 ) -> OrderOut:
-    return order_out(settings, await payments.check_payment(db, stripe, member.shop.id, order_id))
+    return order_out(
+        settings, member, await payments.check_payment(db, stripe, member.shop.id, order_id)
+    )

@@ -3431,6 +3431,17 @@
             ],
             "title": "Paid At"
           },
+          "sold_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sold By"
+          },
           "invoice": {
             "anyOf": [
               {
@@ -3480,13 +3491,14 @@
           "change_cents",
           "created_at",
           "paid_at",
+          "sold_by",
           "invoice",
           "refunds",
           "stripe_payment",
           "payment_warnings"
         ],
         "title": "OrderOut",
-        "description": "`stripe_payment` is the latest Stripe attempt."
+        "description": "`stripe_payment` is the latest Stripe attempt.\n\n`sold_by` is the email address of who pressed Pay. It is null when unknown and for cashiers."
       },
       "OrderPage": {
         "properties": {
@@ -3596,6 +3608,17 @@
               }
             ],
             "title": "Paid At"
+          },
+          "sold_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sold By"
           }
         },
         "type": "object",
@@ -3608,7 +3631,8 @@
           "total_cents",
           "refunded_cents",
           "created_at",
-          "paid_at"
+          "paid_at",
+          "sold_by"
         ],
         "title": "OrderSummary"
       },

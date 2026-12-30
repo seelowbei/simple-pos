@@ -783,6 +783,8 @@ export interface components {
         /**
          * OrderOut
          * @description `stripe_payment` is the latest Stripe attempt.
+         *
+         *     `sold_by` is the email address of who pressed Pay. It is null when unknown and for cashiers.
          */
         OrderOut: {
             /** Id */
@@ -814,6 +816,8 @@ export interface components {
             created_at: string;
             /** Paid At */
             paid_at: string | null;
+            /** Sold By */
+            sold_by: string | null;
             invoice: components["schemas"]["InvoiceLink"] | null;
             /** Refunds */
             refunds: components["schemas"]["RefundOut"][];
@@ -859,6 +863,8 @@ export interface components {
             created_at: string;
             /** Paid At */
             paid_at: string | null;
+            /** Sold By */
+            sold_by: string | null;
         };
         /** PayNowDetailsIn */
         PayNowDetailsIn: {

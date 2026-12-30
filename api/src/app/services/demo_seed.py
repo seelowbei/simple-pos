@@ -170,6 +170,7 @@ def _insert_order(
         discount_percent=past.discount_percent,
         cart=priced,
         lines=lines,
+        sold_by_user_id=None,
         created_at=utc_text(created_at),
     )
     if past.payment is None:

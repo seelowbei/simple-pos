@@ -50,6 +50,7 @@ def insert(
     discount_percent: int,
     cart: PricedCart,
     lines: Sequence[NewLine],
+    sold_by_user_id: str | None,
     created_at: str,
 ) -> list[Statement]:
     """Take the next order number, then save the order with the shop's details and its lines.
@@ -72,6 +73,7 @@ def insert(
         "gst_reg_no": shop.gst_reg_no if shop.gst_registered else None,
         "gst_rate_bp": shop.gst_rate_bp if shop.gst_registered else None,
         "gst_cents": cart.gst_cents,
+        "sold_by_user_id": sold_by_user_id,
         "created_at": created_at,
     }
     rows = [
@@ -148,8 +150,10 @@ def select(*, owner_id: str, order_id: str) -> list[Statement]:
             SELECT o.id, o.order_no, o.status, o.payment_method, o.subtotal_cents,
               o.discount_percent, o.discount_cents, o.promo_code, o.promo_cents, o.total_cents,
               o.gst_rate_bp, o.gst_cents, o.refunded_cents, o.refunded_gst_cents,
-              o.cash_received_cents, o.change_cents, o.system_qr_shown_at, o.created_at, o.paid_at
-            FROM orders o WHERE o.id = ? AND o.owner_id = ?
+              o.cash_received_cents, o.change_cents, o.system_qr_shown_at, o.created_at, o.paid_at,
+              u.email AS sold_by
+            FROM orders o LEFT JOIN users u ON u.id = o.sold_by_user_id
+            WHERE o.id = ? AND o.owner_id = ?
             """,
             this_order,
         ),
@@ -244,8 +248,10 @@ async def list_page(
             Statement(
                 f"""
                 SELECT o.id, o.order_no, i.invoice_no, o.status, o.payment_method, o.total_cents,
-                  o.refunded_cents, o.created_at, o.paid_at
-                FROM orders o LEFT JOIN invoices i ON i.order_id = o.id
+                  o.refunded_cents, o.created_at, o.paid_at, u.email AS sold_by
+                FROM orders o
+                LEFT JOIN invoices i ON i.order_id = o.id
+                LEFT JOIN users u ON u.id = o.sold_by_user_id
                 WHERE {page_where} ORDER BY o.created_at DESC, o.order_no DESC LIMIT ?
                 """,
                 (*page_params, limit),

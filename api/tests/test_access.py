@@ -258,3 +258,66 @@ def test_a_cashier_cancels_an_unpaid_order(cashier: TestClient) -> None:
     order = new_order(cashier)
 
     assert cashier.post(f"{order}/cancel").json()["status"] == "cancelled"
+
+
+def sold_by(client: TestClient, order: str) -> str | None:
+    return client.get(order).json()["sold_by"]
+
+
+def test_only_the_owner_sees_who_sold(
+    cashier: TestClient, sign_in_as: Callable[..., TestClient], db: Database
+) -> None:
+    owner = sign_in_as("owner", user_id="user-shop", shop_id="shop")
+    order = new_order(cashier)
+    paid = cashier.post(f"{order}/pay/cash", json={"received_cents": 2000}).json()
+
+    assert paid["sold_by"] is None
+    assert sold_by(cashier, order) is None
+    assert sold_by(owner, order) == "helper@example.test"
+    [listed] = owner.get("/api/orders").json()["orders"]
+    assert listed["sold_by"] == "helper@example.test"
+
+
+def test_the_seller_is_who_created_the_order_not_who_took_payment(
+    cashier: TestClient, sign_in_as: Callable[..., TestClient], db: Database
+) -> None:
+    owner = sign_in_as("owner", user_id="user-shop", shop_id="shop")
+    order = new_order(cashier)
+
+    paid = owner.post(f"{order}/pay/cash", json={"received_cents": 2000}).json()
+
+    assert (paid["status"], paid["sold_by"]) == ("paid", "helper@example.test")
+
+
+def test_a_removed_cashiers_sales_keep_their_name(
+    cashier: TestClient, sign_in_as: Callable[..., TestClient], db: Database
+) -> None:
+    owner = sign_in_as("owner", user_id="user-shop", shop_id="shop")
+    order = new_order(cashier)
+
+    save(db, Statement("DELETE FROM memberships WHERE user_id = 'helper'"))
+    assert sold_by(owner, order) == "helper@example.test"
+
+    save(db, Statement("DELETE FROM users WHERE id = 'helper'"))
+    assert sold_by(owner, order) is None
+
+
+def test_an_invoice_never_shows_who_sold(cashier: TestClient) -> None:
+    order = new_order(cashier)
+    paid = cashier.post(f"{order}/pay/cash", json={"received_cents": 2000}).json()
+    token = paid["invoice"]["url"].split("#")[1]
+
+    invoice = cashier.get("/api/public/invoice", headers={"X-Invoice-Token": token})
+
+    assert invoice.status_code == 200
+    assert "sold_by" not in invoice.text
+    assert "helper" not in invoice.text
+
+
+def test_a_demo_sale_has_no_seller(demo_cashier: TestClient, db: Database) -> None:
+    save(db, item(owner_id="demo", price_cents=1000))
+    order = new_order(demo_cashier, {"lines": CART["lines"]})
+
+    [saved] = asyncio.run(db.fetch_all(Statement("SELECT sold_by_user_id FROM orders")))
+    assert saved["sold_by_user_id"] is None
+    assert sold_by(demo_cashier, order) is None

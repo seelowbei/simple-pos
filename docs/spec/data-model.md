@@ -224,7 +224,7 @@ CREATE TABLE usage_counters (
 );
 ```
 
-`owners` is the shop table, and `owner_id` in other tables means the shop. A person is in `users`, and `memberships` links people to shops. A shop has one owner, and a person owns at most one shop. `invitations` and `orders.sold_by_user_id` are for [shop membership](membership.md) and not used yet.
+`owners` is the shop table, and `owner_id` in other tables means the shop. A person is in `users`, and `memberships` links people to shops. A shop has one owner, and a person owns at most one shop. `invitations` is for [shop membership](membership.md) and not used yet.
 
 A session is in `member_sessions`. A demo session has no user, and its role comes from `demo_role`.
 
@@ -241,6 +241,8 @@ The migration that added memberships only made empty tables and one column. Noth
 ### Orders and invoices
 
 Order rows hold the shop and GST details used at the time of sale. Invoices read them from the order, so they are not copied twice. Display numbers are formatted as `ORD-000123` and `INV-000123`.
+
+`sold_by_user_id` is the person who pressed Pay, even if someone else took the payment. It is empty for older orders, the demo shop, and people who deleted their account.
 
 ## Item images
 
@@ -282,7 +284,7 @@ D1 receives Python integers as `REAL`, because they pass through JavaScript numb
 **Create order**
 1. `UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ? AND owner_id = ? AND active = 1`. The `CHECK` fails if the limit is reached.
 2. Increase `owners.next_order_no`.
-3. Insert the order with `order_no = next_order_no - 1`. Set `promo_code_id` with a subquery that only finds an active code; a missing code breaks the promo `CHECK`.
+3. Insert the order with `order_no = next_order_no - 1`. Set `promo_code_id` with a subquery that only finds an active code; a missing code breaks the promo `CHECK`. Set `sold_by_user_id` to the signed-in person.
 4. Insert the lines.
 5. In the demo shop, count the order towards the daily limit. This is last, so a repeated request fails on its idempotency key and not on the limit.
 

@@ -76,6 +76,7 @@ def summary_out(order: OrderSummary) -> OrderSummaryOut:
         refunded_cents=order.refunded_cents,
         created_at=order.created_at,
         paid_at=order.paid_at,
+        sold_by=order.sold_by,
     )
 
 
@@ -106,7 +107,9 @@ async def create_order(
     db: Db,
     settings: CurrentSettings,
 ) -> OrderOut:
-    return order_out(settings, await orders.create(db, member.shop, to_cart(body), idempotency_key))
+    return order_out(
+        settings, member, await orders.create(db, member, to_cart(body), idempotency_key)
+    )
 
 
 @router.get("/orders", responses=errors(*OWNER_READ, ErrorCode.VALIDATION))
@@ -134,7 +137,7 @@ async def list_orders(
 async def get_order(
     order_id: str, member: CurrentMember, db: Db, settings: CurrentSettings
 ) -> OrderOut:
-    return order_out(settings, await orders.get(db, member.shop.id, order_id))
+    return order_out(settings, member, await orders.get(db, member.shop.id, order_id))
 
 
 @router.post(
@@ -155,4 +158,6 @@ async def cancel_order(
     settings: CurrentSettings,
     stripe: StripeClient,
 ) -> OrderOut:
-    return order_out(settings, await payments.cancel_order(db, stripe, member.shop.id, order_id))
+    return order_out(
+        settings, member, await payments.cancel_order(db, stripe, member.shop.id, order_id)
+    )

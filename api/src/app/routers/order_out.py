@@ -6,6 +6,7 @@ from app.domain.order import (
     format_invoice_no,
     format_order_no,
 )
+from app.domain.user import Member
 from app.schemas.common import Totals
 from app.schemas.orders import InvoiceLink, OrderLineOut, OrderOut, StripePaymentOut
 from app.schemas.orders import PaymentWarning as PaymentWarningOut
@@ -13,7 +14,7 @@ from app.schemas.refunds import RefundLineOut, RefundOut
 from app.services import invoices
 
 
-def order_out(settings: Settings, order: Order) -> OrderOut:
+def order_out(settings: Settings, member: Member, order: Order) -> OrderOut:
     invoice, attempt = order.invoice, order.stripe_attempt
     return OrderOut(
         id=order.id,
@@ -49,6 +50,7 @@ def order_out(settings: Settings, order: Order) -> OrderOut:
         change_cents=order.change_cents,
         created_at=order.created_at,
         paid_at=order.paid_at,
+        sold_by=order.sold_by if member.role == "owner" else None,
         invoice=InvoiceLink(
             invoice_no=format_invoice_no(invoice.invoice_no),
             issued_at=invoice.issued_at,
