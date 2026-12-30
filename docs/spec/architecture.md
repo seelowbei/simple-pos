@@ -55,7 +55,8 @@ api/
 
 | Layer | May use | Must not |
 | --- | --- | --- |
-| `routers/` | `schemas/`, `services/`, `dependencies.py` | Contain business rules or SQL |
+| `routers/` | `schemas/`, `services/`, `dependencies.py`; types and functions from `domain/`; client error types | Contain business rules or SQL, or call `db/` or `clients/` |
+| `schemas/` | Types and limits from `domain/` | Contain business rules beyond checking input |
 | `services/` | `domain/`, `db/`, `clients/` | Know about HTTP requests |
 | `domain/` | Standard library | Import FastAPI, Cloudflare, `db/` or `clients/` |
 | `db/` | D1 and KV | Contain business rules |
