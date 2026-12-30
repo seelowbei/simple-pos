@@ -1,6 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
 
+from app import hosting_test
+from app.dependencies import CurrentSettings
 from app.errors import ErrorCode, NotBuiltYet
 from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
 from app.schemas.shop import ShopOut
@@ -20,8 +22,14 @@ async def google_login() -> RedirectResponse:
     responses=errors(ErrorCode.VALIDATION),
 )
 async def google_callback(
-    code: str | None = None, state: str | None = None, error: str | None = None
-) -> RedirectResponse:
+    request: Request,
+    settings: CurrentSettings,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+) -> Response:
+    if hosting_test.is_on(settings):
+        return await hosting_test.finish_google(request, settings, code, state)
     raise NotBuiltYet
 
 
