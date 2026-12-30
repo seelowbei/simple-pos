@@ -124,7 +124,7 @@ Local and staging share one sandbox. Stripe's docs allow [up to five](https://do
 
 **Not confirmed:** the exact questions in step 1, which the docs do not show.
 
-**PayNow in a sandbox:** [Stripe supports it](https://docs.stripe.com/payments/paynow/accept-a-payment?payment-ui=direct-api#testing). A phone's normal QR scanner opens a Stripe test page, where the payment can be approved or failed. No money moves. S8 did this on staging with the demo shop's account.
+**PayNow in a sandbox:** [Stripe supports it](https://docs.stripe.com/payments/paynow/accept-a-payment?payment-ui=direct-api#testing). A phone's normal QR scanner opens a Stripe test page, where the payment can be authorized or expired. No money moves. S8 did this on staging with the demo shop's account.
 
 ### C. Add the demo shop's account
 
