@@ -90,4 +90,5 @@ def warning_out(warning: PaymentWarning) -> PaymentWarningOut:
         order_no=format_order_no(warning.order_no),
         order_status=warning.order_status,
         amount_cents=warning.amount_cents,
+        reason=warning.reason,
     )

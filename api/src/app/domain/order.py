@@ -6,6 +6,7 @@ from app.domain.times import from_utc_text, utc_text
 
 type OrderStatus = Literal["pending", "paid", "cancelled"]
 type PaymentMethod = Literal["cash", "paynow_stripe", "paynow_manual", "none"]
+type WarningReason = Literal["late_payment", "access_lost"]
 type AttemptStatus = Literal["creating", "open", "failed", "cancelled", "succeeded"]
 
 STRIPE_QR_LIFETIME = timedelta(hours=1)
@@ -60,12 +61,17 @@ class StripeAttempt:
 
 @dataclass(frozen=True, slots=True)
 class PaymentWarning:
-    """A Stripe payment that arrived after the order was cancelled or paid another way."""
+    """Something about an order that its owner must check in Stripe.
+
+    `late_payment`: a payment arrived after the order was cancelled or paid another way.
+    `access_lost`: the order was cancelled without knowing whether its QR was paid.
+    """
 
     order_id: str
     order_no: int
     order_status: Literal["paid", "cancelled"]
     amount_cents: int
+    reason: WarningReason
 
 
 @dataclass(frozen=True, slots=True)

@@ -98,12 +98,18 @@ class StripePaymentOut(BaseModel):
 
 
 class PaymentWarning(BaseModel):
-    """A Stripe payment that arrived after the order was cancelled or paid another way."""
+    """Something about an order that its owner must check in Stripe.
+
+    `late_payment`: a payment arrived after the order was cancelled or paid another way.
+    `access_lost`: the order was cancelled after the shop removed this app from Stripe, so a
+    customer may have paid.
+    """
 
     order_id: str
     order_no: str
     order_status: Literal["paid", "cancelled"]
     amount_cents: int
+    reason: Literal["late_payment", "access_lost"]
 
 
 class OrderSummary(BaseModel):

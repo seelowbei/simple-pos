@@ -101,6 +101,7 @@ CREATE TABLE orders (
 CREATE INDEX orders_owner_created ON orders(owner_id, created_at);
 CREATE INDEX orders_owner_paid ON orders(owner_id, paid_at);
 CREATE INDEX orders_pending ON orders(created_at) WHERE status = 'pending';
+CREATE INDEX orders_promo ON orders(promo_code_id) WHERE promo_code_id IS NOT NULL;
 
 CREATE TABLE order_lines (
   id TEXT PRIMARY KEY,
@@ -115,6 +116,7 @@ CREATE TABLE order_lines (
   UNIQUE (order_id, line_no),
   CHECK (refunded_qty BETWEEN 0 AND qty)
 );
+CREATE INDEX order_lines_item ON order_lines(item_id);
 
 CREATE TABLE payment_attempts (
   id TEXT PRIMARY KEY,
@@ -123,10 +125,12 @@ CREATE TABLE payment_attempts (
   payment_intent_id TEXT UNIQUE,
   amount_cents INTEGER NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('creating', 'open', 'failed', 'cancelled', 'succeeded')),
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  access_lost INTEGER NOT NULL DEFAULT 0 CHECK (access_lost IN (0, 1))
 );
 CREATE UNIQUE INDEX one_live_attempt ON payment_attempts(order_id)
   WHERE status IN ('creating', 'open', 'failed');
+CREATE INDEX payment_attempts_order ON payment_attempts(order_id);
 
 CREATE TABLE invoices (
   id TEXT PRIMARY KEY,
@@ -162,6 +166,8 @@ CREATE TABLE refund_lines (
   qty INTEGER NOT NULL CHECK (qty > 0),
   amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0)
 );
+CREATE INDEX refund_lines_refund ON refund_lines(refund_id);
+CREATE INDEX refund_lines_order_line ON refund_lines(order_line_id);
 
 CREATE TABLE usage_counters (
   key TEXT NOT NULL,
@@ -223,6 +229,13 @@ For Stripe, the guard ignores the attempt being paid by its ID. A repeat matches
 **Cancel**
 1. Decrease the promo code's `used_count` if the order is `pending` with no live attempt.
 2. Set the order to `cancelled` under the same guard.
+
+After [lost access](payments.md#lost-access), the same batch first sets the attempt to `cancelled` with `access_lost = 1`.
+
+**Reset the demo shop**
+1. Create the shop if it is missing.
+2. Delete its data, children first, but only attempts that are not live. An order with a live attempt then breaks a foreign key, which rolls everything back. Each delete also requires `is_demo = 1`.
+3. Insert the seed data with the same statements as real sales, so its numbers follow the shop's counters.
 
 **Refund**
 1. Insert the refund with `refund_no` = the number of refunds just read, plus 1. Two simultaneous refunds clash on the unique key, and the loser gets `REFUND_CHANGED`.

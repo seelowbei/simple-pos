@@ -23,6 +23,8 @@ class StripeRefused(StripeError):
         super().__init__(message)
         self.code = code
         self.no_access = status in (401, 403)
+        # The shop may have removed this app, but Stripe can answer a bad platform key the same way.
+        self.account_refused = status == 403 and code == "account_invalid"
 
 
 @dataclass(frozen=True)

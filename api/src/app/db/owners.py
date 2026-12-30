@@ -22,7 +22,12 @@ def save_google_owner(
 
 
 def create_demo_owner(
-    *, owner_id: str, shop_name: str, shop_address: str, gst_reg_no: str, created_at: str
+    *,
+    owner_id: str,
+    shop_name: str,
+    shop_address: str | None,
+    gst_reg_no: str | None,
+    created_at: str,
 ) -> Statement:
     """Create the demo shop, or leave an existing one unchanged."""
     return Statement(
@@ -33,6 +38,12 @@ def create_demo_owner(
         ON CONFLICT (id) DO NOTHING
         """,
         (owner_id, shop_name, shop_address, gst_reg_no, created_at),
+    )
+
+
+async def exists(db: Database, owner_id: str) -> bool:
+    return (
+        await db.fetch_one(Statement("SELECT 1 FROM owners WHERE id = ?", (owner_id,))) is not None
     )
 
 

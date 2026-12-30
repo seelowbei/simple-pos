@@ -3,11 +3,11 @@ import logging
 from app.config import Settings
 from app.db import owners
 from app.db.database import Database
+from app.domain.demo_shop import DEMO_SHOP
 from app.domain.errors import DomainError
 from app.domain.owner import Owner
 from app.domain.paynow_qr import PayNowDetails, PayNowType, read_details
 from app.errors import AppError, ErrorCode
-from app.services.demo import DEMO_SHOP_NAME
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ def _demo_details(settings: Settings) -> PayNowDetails | None:
         return None
     value = settings.demo_paynow_value.get_secret_value()
     try:
-        return read_details(settings.demo_paynow_type, value, DEMO_SHOP_NAME)
+        return read_details(settings.demo_paynow_type, value, DEMO_SHOP.shop_name)
     except DomainError:
         logger.error("DEMO_PAYNOW_VALUE does not match DEMO_PAYNOW_TYPE")
         return None

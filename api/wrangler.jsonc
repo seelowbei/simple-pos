@@ -31,7 +31,7 @@
         }
       ],
       "kv_namespaces": [{ "binding": "IMAGES", "id": "337a34328c35481e916d25e0cafa25ba" }],
-      "triggers": { "crons": [] }
+      "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
     },
     "production": {
       "vars": {
@@ -46,7 +46,8 @@
           "database_id": "f8a3b817-721d-4af5-a196-09efd4a6f328"
         }
       ],
-      "kv_namespaces": [{ "binding": "IMAGES", "id": "e29f303056604956b8e9ea79a2c983ab" }]
+      "kv_namespaces": [{ "binding": "IMAGES", "id": "e29f303056604956b8e9ea79a2c983ab" }],
+      "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
     }
   }
 }

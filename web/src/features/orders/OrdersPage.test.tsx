@@ -98,6 +98,7 @@ test("a warning on an order paid another way says so", async () => {
     order_no: "ORD-001047",
     order_status: "paid",
     amount_cents: 1285,
+    reason: "late_payment",
   };
   server.use(
     http.get("/api/orders/{order_id}", ({ response }) =>

@@ -447,6 +447,7 @@ def test_a_stripe_payment_that_came_too_late_is_a_warning(
         "order_no": "ORD-000001",
         "order_status": status,
         "amount_cents": 1000,
+        "reason": "late_payment",
     }
 
     assert signed_in.get("/api/orders/order").json()["payment_warnings"] == [warning]

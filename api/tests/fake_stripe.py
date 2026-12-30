@@ -52,7 +52,8 @@ class FakeStripe:
     """Keeps payments and accounts, and repeats an answer for a repeated idempotency key.
 
     `answers` replaces the answer of a call, by its name in `calls`. `before` runs just before the
-    call reaches Stripe, and `lost` does the work but drops the answer.
+    call reaches Stripe, and `lost` does the work but drops the answer. `revoked` holds accounts
+    that no longer give this app access.
     """
 
     def __init__(self) -> None:
@@ -64,6 +65,7 @@ class FakeStripe:
         self.answers: dict[str, httpx2.Response | Exception] = {}
         self.before: dict[str, Callable[[], None]] = {}
         self.lost: set[str] = set()
+        self.revoked: set[str] = set()
 
     def add_account(self, account_id: str = ACCOUNT, **values: Any) -> dict[str, Any]:
         self.accounts[account_id] = {
@@ -110,6 +112,8 @@ class FakeStripe:
             raise answer
         if answer is not None:
             return answer
+        if headers.get("Stripe-Account") in self.revoked:
+            return refusal(403, "account_invalid")
         response = self._answer(name, parts, headers, data or {})
         if name in self.lost:
             self.lost.remove(name)
