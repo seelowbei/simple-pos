@@ -34,12 +34,21 @@ test("an owner deletes the account, with its orders, invoices and photos", async
   expect((await context.cookies()).map((cookie) => cookie.name)).not.toContain("session");
   const [left] = query(`
     SELECT (SELECT COUNT(*) FROM owners WHERE id = 'account') AS owners,
-      (SELECT COUNT(*) FROM sessions WHERE owner_id = 'account') AS sessions,
+      (SELECT COUNT(*) FROM users WHERE id = 'user-account') AS users,
+      (SELECT COUNT(*) FROM member_sessions WHERE user_id = 'user-account') AS sessions,
       (SELECT COUNT(*) FROM items WHERE owner_id = 'account') AS items,
       (SELECT COUNT(*) FROM orders WHERE owner_id = 'account') AS orders,
       (SELECT COUNT(*) FROM order_lines WHERE order_id = '${order.id}') AS lines,
       (SELECT COUNT(*) FROM invoices WHERE owner_id = 'account') AS invoices`);
-  expect(left).toEqual({ owners: 0, sessions: 0, items: 0, orders: 0, lines: 0, invoices: 0 });
+  expect(left).toEqual({
+    owners: 0,
+    users: 0,
+    sessions: 0,
+    items: 0,
+    orders: 0,
+    lines: 0,
+    invoices: 0,
+  });
 
   await page.goto(invoice!);
   await page.reload();

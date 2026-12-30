@@ -10,6 +10,7 @@ from app.cookies import SESSION, read_cookie
 from app.db.database import Database
 from app.db.images import ImageFiles
 from app.domain.owner import Owner
+from app.domain.user import User
 from app.errors import AppError, ErrorCode
 from app.services import sessions
 
@@ -66,11 +67,29 @@ ClientIp = Annotated[str | None, Depends(get_client_ip)]
 SessionId = Annotated[str, Depends(get_session_id)]
 
 
-async def get_current_owner(session_id: SessionId, db: Db) -> Owner:
-    owner = await sessions.find_owner(db, session_id)
-    if owner is None:
+async def get_current_user(session_id: SessionId, db: Db) -> User:
+    user = await sessions.find_user(db, session_id)
+    if user is None:
         raise AppError(ErrorCode.NOT_SIGNED_IN, "Sign in to continue.")
-    return owner
+    return user
+
+
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_unlocked_user(user: CurrentUser) -> User:
+    if user.id is None:
+        raise AppError(ErrorCode.DEMO_LOCKED, "This cannot be changed in the demo shop.")
+    return user
+
+
+UnlockedUser = Annotated[User, Depends(get_unlocked_user)]
+
+
+async def get_current_owner(user: CurrentUser) -> Owner:
+    if user.shop is None or user.role != "owner":
+        raise AppError(ErrorCode.NOT_SIGNED_IN, "Sign in to continue.")
+    return user.shop
 
 
 CurrentOwner = Annotated[Owner, Depends(get_current_owner)]

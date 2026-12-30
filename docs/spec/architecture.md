@@ -39,7 +39,7 @@ api/
       __init__.py      every folder below has one too
       main.py          creates the FastAPI app and adds the routers
       config.py        typed settings, built from the Worker's variables and secrets
-      dependencies.py  shared dependencies: settings, database, clients, current owner
+      dependencies.py  shared dependencies: settings, database, clients, current user and owner
       cookies.py       names and attributes of the login cookies
       errors.py        app errors and their handlers
       routers/         one file per area in api.md

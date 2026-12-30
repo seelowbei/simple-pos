@@ -5,7 +5,7 @@ import { createMemoryRouter } from "react-router";
 import { beforeEach, expect, test, vi } from "vitest";
 import App from "../../App.tsx";
 import { items } from "../../mocks/handlers/items.ts";
-import { shop } from "../../mocks/handlers/shop.ts";
+import { shop, signedInTo } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import ItemsPage from "./ItemsPage.tsx";
@@ -287,7 +287,11 @@ test("asks for another file when the browser cannot open the photo", async () =>
 });
 
 test("photos cannot be changed in the demo shop", async () => {
-  server.use(http.get("/api/me", ({ response }) => response(200).json({ ...shop, is_demo: true })));
+  server.use(
+    http.get("/api/me", ({ response }) =>
+      response(200).json(signedInTo({ ...shop, is_demo: true })),
+    ),
+  );
   open("/items?item=item-kopi-o");
   await editor();
   expect(await screen.findByLabelText("Price, including GST")).toBeDefined();
@@ -296,7 +300,9 @@ test("photos cannot be changed in the demo shop", async () => {
 
 test("the price does not mention GST when the shop is not registered", async () => {
   server.use(
-    http.get("/api/me", ({ response }) => response(200).json({ ...shop, gst_registered: false })),
+    http.get("/api/me", ({ response }) =>
+      response(200).json(signedInTo({ ...shop, gst_registered: false })),
+    ),
   );
   open("/items?item=item-kopi-o");
   await screen.findByRole("button", { name: "Replace photo" });

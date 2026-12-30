@@ -9,7 +9,7 @@ from rows import attempt, item, order, session
 from test_demo_reset import TABLES, sale, save, table
 
 from app.db.database import Database
-from app.db.shop_data import delete_account
+from app.db.shop_data import delete_shop
 
 type OpenShop = Callable[..., TestClient]
 
@@ -41,7 +41,7 @@ def test_deleting_removes_the_shop_and_leaves_others(
         *sale("mine", "mine"),
         item(id="mine-photo", owner_id="mine", image_id="photo"),
         item(id="mine-hidden", owner_id="mine", image_id="hidden", active=0),
-        session(id_hash="mine-other-device", owner_id="mine"),
+        session(id_hash="mine-other-device", user_id="user-mine", shop_id="mine"),
     )
     kv.files |= {"mine/photo": b"photo", "mine/hidden": b"photo"}
 
@@ -117,5 +117,5 @@ def test_the_demo_shop_cannot_be_deleted(open_shop: OpenShop, db: Database) -> N
     before = everything(db)
 
     assert error_code(delete(demo)) == "DEMO_LOCKED"
-    asyncio.run(db.batch(delete_account("demo")))
+    asyncio.run(db.batch(delete_shop("demo")))
     assert everything(db) == before

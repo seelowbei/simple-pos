@@ -10,7 +10,7 @@ from uuid import uuid4
 from app.clients.google import Google, GoogleError
 from app.clients.mailjet import Mailjet, MailjetError
 from app.config import Settings
-from app.db import owners, sessions
+from app.db import memberships, owners, sessions, users
 from app.db.database import Database
 from app.domain.google_login import default_shop_name, failed_check
 from app.domain.times import utc_text
@@ -75,15 +75,23 @@ async def finish_login(
 
     session = new_session(SESSION_LIFETIME)
     owner_id = str(uuid4())
-    [saved, _] = await db.batch(
+    signed_in_at = utc_text(datetime.now(UTC))
+    [_, saved, *_] = await db.batch(
         [
+            users.save_google_user(
+                user_id=str(uuid4()),
+                google_sub=claims["sub"],
+                email=claims["email"],
+                signed_in_at=signed_in_at,
+            ),
             owners.save_google_owner(
                 owner_id=owner_id,
                 google_sub=claims["sub"],
                 email=claims["email"],
                 shop_name=default_shop_name(claims["email"]),
-                signed_in_at=utc_text(datetime.now(UTC)),
+                signed_in_at=signed_in_at,
             ),
+            memberships.add_missing_owner(claims["sub"]),
             sessions.insert_for_google(
                 id_hash=session.id_hash,
                 google_sub=claims["sub"],

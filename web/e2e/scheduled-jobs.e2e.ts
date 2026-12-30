@@ -76,10 +76,10 @@ test("the demo shop returns to its seed data overnight", async ({ page }) => {
 
 test("the nightly job deletes expired sessions and past usage counts", async ({ page }) => {
   query(`
-    INSERT INTO sessions (id_hash, owner_id, expires_at)
-      VALUES ('expired', 'report', '${minutesAgo(1)}');
+    INSERT INTO member_sessions (id_hash, user_id, shop_id, expires_at)
+      VALUES ('expired', 'user-report', 'report', '${minutesAgo(1)}');
     INSERT INTO usage_counters (key, day, count, max_count) VALUES ('old', '2026-01-01', 1, 1);`);
   await runSchedule(page, NIGHTLY);
-  expect(query("SELECT id_hash FROM sessions WHERE id_hash = 'expired'")).toEqual([]);
+  expect(query("SELECT id_hash FROM member_sessions WHERE id_hash = 'expired'")).toEqual([]);
   expect(query("SELECT key FROM usage_counters WHERE key = 'old'")).toEqual([]);
 });

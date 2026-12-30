@@ -7,7 +7,7 @@ import { buttonVariants } from "../../components/ui/button-variants.ts";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { api, ApiError, request } from "../../lib/api.ts";
 import { useEnvironment } from "../../lib/environment.ts";
-import { shopQuery } from "../../lib/shop.ts";
+import { meQuery } from "../../lib/shop.ts";
 
 const legalLink = "font-semibold text-foreground underline";
 
@@ -32,8 +32,8 @@ export default function LoginPage() {
 
   const demo = useMutation({
     mutationFn: () => request(api.POST("/api/auth/demo")),
-    onSuccess: async (shop) => {
-      queryClient.setQueryData(shopQuery.queryKey, shop);
+    onSuccess: async (me) => {
+      queryClient.setQueryData(meQuery.queryKey, me);
       await navigate("/pos", { replace: true });
     },
   });

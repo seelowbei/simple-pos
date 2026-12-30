@@ -1,6 +1,6 @@
 # Shop membership
 
-**Planned, not built.** The other spec files describe the app as it is today. Each [task](../tasks.md#6-shop-membership) moves its part of this file into them when it ships, because a test compares the tables in [api.md](api.md) with the real routes.
+**Partly built.** T1, accounts and memberships, is done and described in the other spec files, which show the app as it is today. The rest of this file is planned. Each [task](../tasks.md#6-shop-membership) moves its part of this file into them when it ships, because a test compares the tables in [api.md](api.md) with the real routes.
 
 An owner invites cashiers by email and removes them at any time. A person has one account and can belong to several shops.
 
@@ -63,75 +63,13 @@ The welcome email is sent when a person's own shop is created, whichever way tha
 
 ## Data model
 
-```sql
-CREATE TABLE users (
-  id TEXT PRIMARY KEY,
-  google_sub TEXT NOT NULL UNIQUE,
-  email TEXT NOT NULL,
-  legal_accepted_at TEXT NOT NULL,
-  created_at TEXT NOT NULL
-);
-
-CREATE TABLE memberships (
-  shop_id TEXT NOT NULL REFERENCES owners(id) ON DELETE CASCADE,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  role TEXT NOT NULL CHECK (role IN ('owner', 'cashier')),
-  joined_at TEXT NOT NULL,
-  PRIMARY KEY (shop_id, user_id)
-);
-CREATE UNIQUE INDEX one_owner_per_shop ON memberships(shop_id) WHERE role = 'owner';
-CREATE UNIQUE INDEX one_owned_shop ON memberships(user_id) WHERE role = 'owner';
-CREATE INDEX memberships_user ON memberships(user_id);
-
-CREATE TABLE invitations (
-  id TEXT PRIMARY KEY,
-  shop_id TEXT NOT NULL REFERENCES owners(id) ON DELETE CASCADE,
-  email TEXT NOT NULL CHECK (email = lower(email)),
-  created_at TEXT NOT NULL,
-  sent_at TEXT NOT NULL,
-  expires_at TEXT NOT NULL,
-  UNIQUE (shop_id, email)
-);
-CREATE INDEX invitations_email ON invitations(email);
-
-CREATE TABLE member_sessions (
-  id_hash TEXT PRIMARY KEY,
-  user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
-  shop_id TEXT REFERENCES owners(id) ON DELETE SET NULL,
-  demo_role TEXT CHECK (demo_role IN ('owner', 'cashier')),
-  expires_at TEXT NOT NULL,
-  CHECK ((user_id IS NULL) = (demo_role IS NOT NULL))
-);
-CREATE INDEX member_sessions_user ON member_sessions(user_id);
-CREATE INDEX member_sessions_shop ON member_sessions(shop_id);
-
-ALTER TABLE orders ADD COLUMN sold_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL;
-CREATE INDEX orders_sold_by ON orders(sold_by_user_id) WHERE sold_by_user_id IS NOT NULL;
-```
-
-- `owners` stays as the shop table, and `owner_id` in other tables still means the shop. Renaming them would change almost every query for no new behaviour.
-- `sold_by_user_id` is the person who pressed Pay. It is empty for older orders, the demo shop, and people who deleted their account.
-- A demo session has no user. Its role comes from `demo_role`.
-
-### Moving existing owners
-
-The migration only adds empty tables and one column. Nothing is copied:
-
-- **Accounts:** every Google login saves the user, then adds an owner membership for the shop in `owners` with the same `google_sub`, if there is one without a membership. This also covers a shop created by the old code during a deploy or after a rollback.
-- **Sessions:** the new code reads only `member_sessions`, so everyone signs in again once.
-- **Rollback:** the old code reads only `sessions`, so it never sees a cashier's session. If cashier sessions were kept there, the old code would treat every cashier as the owner. A cashier who signs in during a rollback gets their own empty shop.
-- New shops still fill in `google_sub`, `email` and `legal_accepted_at` in `owners`, because the old code and a `CHECK` need them.
-- `sessions` can be dropped in a later release, once a rollback past this change is no longer needed. Until then, deleting an account also deletes its rows there.
+The tables are in [data-model.md](data-model.md#schema), and nothing uses `invitations` or `orders.sold_by_user_id` yet. `sold_by_user_id` will hold the person who pressed Pay. It stays empty for older orders, the demo shop, and people who deleted their account.
 
 ### Atomic writes
 
 Each is one `batch()`, with the guards described in [data-model.md](data-model.md#atomic-writes).
 
-**Sign in**
-1. Insert the user, or update the email and agreement time of an existing one.
-2. For a new user with no open invitation, insert a shop. Do nothing if one with that `google_sub` exists.
-3. Insert the missing owner membership, selected from `owners`.
-4. Insert the session, choosing its shop with a subquery.
+**Sign in** follows [data-model.md](data-model.md#atomic-writes), except that the shop is created only for a new user with no open invitation.
 
 **Invite**
 1. Count the email towards the shop's daily limit.
@@ -147,29 +85,9 @@ If step 1 matches nothing, return `NOT_FOUND`. An invitation cancelled at the sa
 
 **Remove or leave:** delete the membership, only if its role is `cashier`.
 
-**Delete an account:** delete the person's own shop and its data as today, if they own one, then the user. The foreign keys remove the memberships, invitations and sessions, and clear `sold_by_user_id` on orders in other shops. Cashiers of a deleted shop keep their accounts.
-
 ## API
 
-`/me` describes the person and the current shop, instead of only the shop:
-
-```json
-{
-  "email": "cashier@example.test",
-  "shop": {
-    "id": "…",
-    "shop_name": "Kopi Corner",
-    "role": "cashier",
-    "is_demo": false,
-    "gst_registered": true,
-    "max_discount_percent": 20
-  },
-  "shops": [{ "id": "…", "shop_name": "Kopi Corner", "role": "cashier" }],
-  "invitations": [{ "id": "…", "shop_name": "Teh House", "expires_at": "2027-01-06T04:00:00Z" }]
-}
-```
-
-`shop` is `null` when the person has no current shop, including after they were removed from it. `email` is `null` in the demo shop.
+[`GET /me`](api.md#me) adds `invitations`, a list of `id`, `shop_name` and `expires_at`. Its `shop` is then `null` for someone without a shop, including after they were removed from it.
 
 ### Access
 
@@ -179,7 +97,7 @@ If step 1 matches nothing, return `NOT_FOUND`. An invitation cancelled at the sa
 | Member | `CurrentMember` | Owner or cashier of the current shop |
 | Owner | `CurrentOwner` | Owner of the current shop |
 
-`CurrentOwner` keeps its name and becomes stricter, so a route is closed to cashiers unless it is changed on purpose. All three check the `Origin`. `UnlockedOwner` builds on `CurrentOwner`, as now.
+`CurrentUser` and `CurrentOwner` exist. `CurrentOwner` already refuses a cashier, with `NOT_SIGNED_IN` until T2 adds `OWNER_ONLY`, so a route is closed to cashiers unless it is changed on purpose. All three check the `Origin`. `UnlockedOwner` builds on `CurrentOwner`, as now.
 
 **Member routes:** `GET /items`, `GET /images/{image_id}`, `POST /cart/quote`, `POST /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel`, the three `POST /orders/{id}/pay/…` routes, `POST /orders/{id}/confirm-paynow`, `POST /orders/{id}/payment-check` and `GET /settings/payments`, which the payment page needs to know if PayNow is set up.
 

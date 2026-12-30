@@ -737,6 +737,17 @@ export interface components {
             /** Active */
             active?: boolean;
         };
+        /**
+         * MeOut
+         * @description `shop` is the current one. `email` is null for a visitor of the demo shop.
+         */
+        MeOut: {
+            /** Email */
+            email: string | null;
+            shop: components["schemas"]["ShopOut"] | null;
+            /** Shops */
+            shops: components["schemas"]["ShopMembershipOut"][];
+        };
         /** MethodSales */
         MethodSales: {
             /**
@@ -1079,6 +1090,8 @@ export interface components {
             /** Gst Cents */
             gst_cents: number;
         };
+        /** @enum {string} */
+        Role: "owner" | "cashier";
         /**
          * SaleLine
          * @description `amount_cents` is unit price times quantity, before discounts.
@@ -1163,10 +1176,21 @@ export interface components {
             /** Max Discount Percent */
             max_discount_percent?: number;
         };
-        /** ShopOut */
-        ShopOut: {
+        /** ShopMembershipOut */
+        ShopMembershipOut: {
+            /** Id */
+            id: string;
             /** Shop Name */
             shop_name: string;
+            role: components["schemas"]["Role"];
+        };
+        /** ShopOut */
+        ShopOut: {
+            /** Id */
+            id: string;
+            /** Shop Name */
+            shop_name: string;
+            role: components["schemas"]["Role"];
             /** Is Demo */
             is_demo: boolean;
             /** Gst Registered */
@@ -1344,7 +1368,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ShopOut"];
+                    "application/json": components["schemas"]["MeOut"];
                 };
             };
             /** @description `LIMIT_REACHED` */
@@ -1409,7 +1433,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ShopOut"];
+                    "application/json": components["schemas"]["MeOut"];
                 };
             };
             /** @description `NOT_SIGNED_IN` */

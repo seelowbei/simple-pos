@@ -10,7 +10,7 @@ import type { Schemas } from "../../lib/api.ts";
 import { addItem, linkOrder, readCart } from "../../lib/cart.ts";
 import { orders } from "../../mocks/handlers/orders.ts";
 import { demoPaymentSettings } from "../../mocks/handlers/settings.ts";
-import { demoShop } from "../../mocks/handlers/shop.ts";
+import { demoShop, signedInTo } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
@@ -279,7 +279,9 @@ test.each([
   [true, "This QR moves real money. In a real shop, check your bank app for"],
   [false, "This QR moves real money. Check your bank app for"],
 ])("with the shop’s own QR, the reminder fits the shop (demo: %s)", async (is_demo, start) => {
-  server.use(http.get("/api/me", ({ response }) => response(200).json({ ...demoShop, is_demo })));
+  server.use(
+    http.get("/api/me", ({ response }) => response(200).json(signedInTo({ ...demoShop, is_demo }))),
+  );
   open();
   await openTab(is_demo ? "SG PayNow" : "PayNow");
   const reminder = await screen.findByText(/bank app for/);

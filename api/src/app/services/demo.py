@@ -34,9 +34,10 @@ async def start_session(db: Database, settings: Settings, client_ip: str | None)
             [
                 count_today(limit_key, SIGN_INS_PER_DAY),
                 *_link_stripe(settings),
-                sessions.insert(
+                sessions.insert_for_demo(
                     id_hash=session.id_hash,
-                    owner_id=DEMO_OWNER_ID,
+                    shop_id=DEMO_OWNER_ID,
+                    role="owner",
                     expires_at=session.expires_at,
                 ),
             ]

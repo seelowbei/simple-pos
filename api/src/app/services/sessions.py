@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 
 from app.db import sessions
 from app.db.database import Database
-from app.domain.owner import Owner
 from app.domain.times import utc_text
+from app.domain.user import User
 
 
 @dataclass(frozen=True)
@@ -33,15 +33,15 @@ def new_session(lifetime: timedelta) -> NewSession:
     )
 
 
-async def find_owner(db: Database, session_id: str) -> Owner | None:
-    return await sessions.find_owner(
+async def find_user(db: Database, session_id: str) -> User | None:
+    return await sessions.find_user(
         db, id_hash=hash_session_id(session_id), now=utc_text(datetime.now(UTC))
     )
 
 
-async def end_session(db: Database, owner_id: str, session_id: str) -> None:
-    await db.batch([sessions.delete(id_hash=hash_session_id(session_id), owner_id=owner_id)])
+async def end_session(db: Database, session_id: str) -> None:
+    await db.batch([sessions.delete(hash_session_id(session_id))])
 
 
 async def delete_expired(db: Database) -> None:
-    await db.batch([sessions.delete_expired(utc_text(datetime.now(UTC)))])
+    await db.batch(sessions.delete_expired(utc_text(datetime.now(UTC))))

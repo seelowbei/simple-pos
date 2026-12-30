@@ -28,7 +28,9 @@ from app.services import demo, demo_seed
 DRAWINGS = Path(__file__).parents[2] / "web/public/demo-items"
 TABLES = (
     "owners",
-    "sessions",
+    "users",
+    "memberships",
+    "member_sessions",
     "items",
     "promo_codes",
     "orders",
