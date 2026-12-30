@@ -1,6 +1,5 @@
 import type { Schemas } from "../../lib/api.ts";
 import { http } from "../http.ts";
-import { shop, signedInTo } from "./shop.ts";
 
 const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 
@@ -11,7 +10,7 @@ const invitation: Schemas["InvitationOut"] = {
   expires_at: daysFromNow(6),
 };
 
-const team: Schemas["TeamOut"] = {
+export const team: Schemas["TeamOut"] = {
   members: [
     {
       user_id: "user-1",
@@ -60,15 +59,4 @@ export const teamHandlers = [
   }),
   http.delete("/api/team/invitations/{invitation_id}", ({ response }) => response(204).empty()),
   http.delete("/api/team/members/{user_id}", ({ response }) => response(204).empty()),
-  http.post("/api/me/invitations/{invitation_id}/accept", ({ response }) =>
-    response(200).json(signedInTo(shop)),
-  ),
-  http.post("/api/me/invitations/{invitation_id}/decline", ({ response }) =>
-    response(200).json(signedInTo(shop)),
-  ),
-  http.put("/api/me/shop", ({ response }) => response(200).json(signedInTo(shop))),
-  http.post("/api/me/shops", ({ response }) => response(201).json(signedInTo(shop))),
-  http.delete("/api/me/shops/{shop_id}", ({ response }) =>
-    response(200).json({ ...signedInTo(shop), shop: null, shops: [] }),
-  ),
 ];

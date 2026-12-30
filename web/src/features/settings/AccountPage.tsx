@@ -4,18 +4,22 @@ import { StateMessage } from "../../components/StateMessage.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { ApiError } from "../../lib/api.ts";
-import { useShop } from "../../lib/shop.ts";
+import { cn } from "../../lib/cn.ts";
+import { useMe, useShop } from "../../lib/shop.ts";
 import { DeleteAccount } from "./DeleteAccount.tsx";
+import { LeaveShop } from "./LeaveShop.tsx";
 import { SettingsTabs } from "./SettingsTabs.tsx";
 
 export default function AccountPage() {
+  const isOwner = useShop().data?.role === "owner";
+  const title = isOwner ? "Settings" : "Account";
   return (
     <>
-      <PhoneMenuHeader title="Settings" />
+      <PhoneMenuHeader title={title} />
       <main className="flex flex-1 flex-col p-4 wide:min-h-0 wide:overflow-y-auto wide:p-6">
-        <h1 className="mb-4 hidden text-3xl font-semibold wide:block">Settings</h1>
-        <SettingsTabs />
-        <div className="flex flex-1 flex-col pt-5 wide:max-w-170">
+        <h1 className="mb-4 hidden text-3xl font-semibold wide:block">{title}</h1>
+        {isOwner && <SettingsTabs />}
+        <div className={cn("flex flex-1 flex-col wide:max-w-170", isOwner && "pt-5")}>
           <Account />
         </div>
       </main>
@@ -24,21 +28,25 @@ export default function AccountPage() {
 }
 
 function Account() {
-  const shop = useShop();
+  const me = useMe();
+  const shop = me.data?.shop;
 
-  if (shop.data) {
-    return shop.data.is_demo ? (
+  if (me.data && shop) {
+    return shop.is_demo ? (
       <Notice tone="warning">
         <strong>This account can’t be changed.</strong> Everyone who tries the demo shares this
         shop.
       </Notice>
     ) : (
-      <DeleteAccount />
+      <div className="space-y-8">
+        {shop.role === "cashier" && <LeaveShop shop={shop} />}
+        <DeleteAccount me={me.data} />
+      </div>
     );
   }
 
-  if (shop.isError) {
-    const offline = shop.error instanceof ApiError && shop.error.code === "NETWORK";
+  if (me.isError) {
+    const offline = me.error instanceof ApiError && me.error.code === "NETWORK";
     return (
       <StateMessage
         tone="problem"
@@ -49,7 +57,7 @@ function Account() {
             : "Something went wrong on our side."
         }
         action={
-          <Button size="large" onClick={() => void shop.refetch()}>
+          <Button size="large" onClick={() => void me.refetch()}>
             Try again
           </Button>
         }

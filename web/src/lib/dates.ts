@@ -33,8 +33,7 @@ export function formatDateTime(iso: string) {
 }
 
 export function formatDay(date: string) {
-  const { day, year } = read(`${date}T12:00:00+08:00`);
-  return `${day} ${year}`;
+  return formatDate(`${date}T12:00:00+08:00`);
 }
 
 export function singaporeDay(moment: Date) {
@@ -55,4 +54,9 @@ export function describeDates(from: string, to: string) {
   if (from) return `since ${formatDay(from)}`;
   if (to) return `up to ${formatDay(to)}`;
   return null;
+}
+
+export function formatDate(iso: string) {
+  const { day, year } = read(iso);
+  return `${day} ${year}`;
 }

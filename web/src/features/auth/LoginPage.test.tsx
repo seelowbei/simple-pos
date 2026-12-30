@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, HttpResponse } from "msw";
 import { createMemoryRouter } from "react-router";
 import { expect, test } from "vitest";
 import App from "../../App.tsx";
-import { demoShop, signedInTo } from "../../mocks/handlers/shop.ts";
+import { answerInvitationsLater, homePath } from "../../lib/shop.ts";
+import { demoShop, sessions, signedInTo } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
@@ -69,6 +70,30 @@ test("the demo opens the sale page and cannot be started twice", async () => {
   expect(await screen.findAllByText("Demo shop")).not.toHaveLength(0);
   expect(router.state.location.pathname).toBe("/pos");
   expect(calls).toBe(1);
+});
+
+test("the demo can be tried as a cashier", async () => {
+  const router = open();
+  await userEvent.click(await screen.findByRole("button", { name: "Try it as a cashier" }));
+  const menu = await screen.findByRole("navigation", { name: "Main" });
+  await waitFor(() =>
+    expect(
+      within(menu)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Sell", "Account"]),
+  );
+  expect(router.state.location.pathname).toBe("/pos");
+});
+
+test("signing in asks about invitations again after “Not now”", async () => {
+  answerInvitationsLater();
+  open();
+  const link = await screen.findByRole("link", { name: "Sign in with Google" });
+  expect(homePath(sessions.invited)).toBe("/pos");
+  link.addEventListener("click", (event) => event.preventDefault());
+  await userEvent.click(link);
+  expect(homePath(sessions.invited)).toBe("/invitations");
 });
 
 test("says when the demo's daily limit is reached", async () => {

@@ -5,19 +5,17 @@ import { NavLink } from "react-router";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../ui/Button.tsx";
 import { BottomBar } from "./BottomBar.tsx";
-import { navItems } from "./nav-items.ts";
+import { ShopSwitcher } from "./ShopSwitcher.tsx";
 import { SignOutFailed } from "./SignOutFailed.tsx";
+import type { MenuProps } from "./use-menu.ts";
 
-type PhoneMenuProps = {
-  shopName: string;
-  banner?: ReactNode;
-  onSignOut: () => void;
-  signingOut?: boolean;
-  signOutFailed?: boolean;
-};
+type PhoneMenuProps = MenuProps & { banner?: ReactNode };
 
 export function PhoneMenu({
   shopName,
+  shopId,
+  shops,
+  navItems,
   banner,
   onSignOut,
   signingOut,
@@ -49,9 +47,21 @@ export function PhoneMenu({
         >
           {banner}
           <div className="flex h-14.25 shrink-0 items-center border-b border-nav-border bg-nav px-4 text-nav-foreground">
-            <Dialog.Title className="min-w-0 flex-1 truncate text-xl font-semibold">
-              {shopName}
-            </Dialog.Title>
+            {shops.length > 1 ? (
+              <div className="min-w-0 flex-1 text-xl">
+                <Dialog.Title className="sr-only">{shopName}</Dialog.Title>
+                <ShopSwitcher
+                  shopName={shopName}
+                  shopId={shopId}
+                  shops={shops}
+                  onSwitch={() => setOpen(false)}
+                />
+              </div>
+            ) : (
+              <Dialog.Title className="min-w-0 flex-1 truncate text-xl font-semibold">
+                {shopName}
+              </Dialog.Title>
+            )}
             <Dialog.Close
               aria-label="Close menu"
               className="-mr-2.5 flex size-11 shrink-0 items-center justify-center"

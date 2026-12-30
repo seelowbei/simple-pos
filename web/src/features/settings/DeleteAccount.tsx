@@ -2,16 +2,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertDialog } from "radix-ui";
 import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { signOutKey } from "../../components/layout/use-menu.ts";
+import { signOutKey } from "../../components/layout/use-sign-out.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { Input } from "../../components/ui/controls.tsx";
 import { Field } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { api, ApiError, request } from "../../lib/api.ts";
+import { ownsShop, type Me } from "../../lib/shop.ts";
 
 const CONFIRMATION = "DELETE";
 
-export function DeleteAccount() {
+export function DeleteAccount({ me }: { me: Me }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
 
@@ -19,21 +20,27 @@ export function DeleteAccount() {
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Delete account</h2>
       <p className="text-muted-foreground">
-        Deletes your shop and everything in it. This can’t be undone.
+        {ownsShop(me)
+          ? "Deletes your own shop and everything in it. This can’t be undone."
+          : "Deletes your account and takes you out of every shop. This can’t be undone."}
       </p>
       <Button ref={opener} variant="outline" size="large" onClick={() => setOpen(true)}>
         Delete account
       </Button>
       {open && (
-        <DeleteDialog onCancel={() => setOpen(false)} onClosed={() => opener.current?.focus()} />
+        <DeleteDialog
+          me={me}
+          onCancel={() => setOpen(false)}
+          onClosed={() => opener.current?.focus()}
+        />
       )}
     </section>
   );
 }
 
-type DeleteDialogProps = { onCancel: () => void; onClosed: () => void };
+type DeleteDialogProps = { me: Me; onCancel: () => void; onClosed: () => void };
 
-function DeleteDialog({ onCancel, onClosed }: DeleteDialogProps) {
+function DeleteDialog({ me, onCancel, onClosed }: DeleteDialogProps) {
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string>();
   const input = useRef<HTMLInputElement>(null);
@@ -77,8 +84,9 @@ function DeleteDialog({ onCancel, onClosed }: DeleteDialogProps) {
             Delete your account?
           </AlertDialog.Title>
           <AlertDialog.Description className="mt-1 text-muted-foreground">
-            This permanently deletes your shop, items, promo codes, orders, refunds and invoices.
-            Invoice links your customers have will stop working. Save any records you need first.
+            {ownsShop(me)
+              ? "This permanently deletes your own shop, items, promo codes, orders, refunds and invoices. Invoice links your customers have will stop working. Save any records you need first."
+              : "You lose access to every shop at once. The shops keep the orders you took, without your email address."}
           </AlertDialog.Description>
           <form noValidate onSubmit={submit} className="mt-5 space-y-5">
             <Field label={`Type ${CONFIRMATION} to confirm`} error={error}>

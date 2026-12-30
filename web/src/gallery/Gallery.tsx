@@ -14,6 +14,7 @@ import { AmountList, AmountRow } from "../components/AmountList.tsx";
 import { ItemImage } from "../components/ItemImage.tsx";
 import { Banner } from "../components/layout/Banner.tsx";
 import { BottomBar } from "../components/layout/BottomBar.tsx";
+import { ownerNavItems } from "../components/layout/nav-items.ts";
 import { PhoneHeader, PhoneHeaderAction } from "../components/layout/PhoneHeader.tsx";
 import { PhoneMenu } from "../components/layout/PhoneMenu.tsx";
 import { SidePanel, SplitLayout } from "../components/layout/SplitLayout.tsx";
@@ -287,10 +288,16 @@ export function Gallery() {
   return (
     <div className="flex min-h-dvh flex-col wide:h-dvh">
       {shortBanner}
-      <TopMenu shopName="Demo shop" onSignOut={signOut} />
+      <TopMenu shopName="Demo shop" shops={[]} navItems={ownerNavItems} onSignOut={signOut} />
       {screen === "list" ? (
         <PhoneHeader title="Demo shop">
-          <PhoneMenu shopName="Demo shop" banner={shortBanner} onSignOut={signOut} />
+          <PhoneMenu
+            shopName="Demo shop"
+            shops={[]}
+            navItems={ownerNavItems}
+            banner={shortBanner}
+            onSignOut={signOut}
+          />
         </PhoneHeader>
       ) : (
         <PhoneHeader title="Current sale" onBack={() => setScreen("list")}>

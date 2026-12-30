@@ -27,7 +27,9 @@ function currentPaymentSettings(): Schemas["PaymentSettingsOut"] {
   if (sessionStorage.getItem("mock-paynow") === "unavailable") {
     return { stripe_ready: false, paynow: null };
   }
-  return sessionStorage.getItem("mock-session") === "demo" ? demoPaymentSettings : paymentSettings;
+  return sessionStorage.getItem("mock-session")?.startsWith("demo")
+    ? demoPaymentSettings
+    : paymentSettings;
 }
 
 export const settingsHandlers = [
