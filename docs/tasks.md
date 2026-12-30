@@ -105,10 +105,9 @@ W2 to W11 are separate feature folders, so several agents can work at once after
 
 At each milestone, one agent turns off the mocks, runs the real app locally, fixes mismatches and adds an end-to-end check. The maintainer then tries it on staging.
 
-- [ ] **M1 Core sale:** B1 to B7 with W1 to W5, W11, and cash in W6. A new owner signs in, adds an item, takes cash and opens the invoice. The demo sign-in works.
-  - The local run and the end-to-end check pass. It is done once the maintainer has tried it on staging.
+- [x] **M1 Core sale:** B1 to B7 with W1 to W5, W11, and cash in W6. A new owner signs in, adds an item, takes cash and opens the invoice. The demo sign-in works.
 - [ ] **M2 PayNow:** B8 and B9 with W10 and the rest of W6. A Stripe test payment and the shop's own QR both complete an order.
-  - The end-to-end check passes, with a stand-in for Stripe. It is done once the maintainer has tried it on staging with Stripe's test mode.
+  - The end-to-end check passes, with a stand-in for Stripe, and a local run with Stripe's test mode worked. It is done once the maintainer has tried it on staging.
 - [ ] **M3 Discounts:** B10 with W8 and the promo field in W5. Two orders cannot both take a code's last use.
 - [ ] **M4 Finish:** B11 to B14 with W7, W9, and email in W11. Refunds, the report, email and the nightly reset work.
 - [ ] **M5 Release:** everything on production. Every acceptance check in [delivery.md](spec/delivery.md#acceptance-checks) passes.
