@@ -69,7 +69,7 @@ test("the menu still works when the shop does not load", async () => {
     ),
   );
   open("/pos");
-  expect(await screen.findByText("Simple POS")).toBeDefined();
+  expect(await screen.findByText("POS Demo")).toBeDefined();
 });
 
 test("signing out goes to the login page", async () => {
