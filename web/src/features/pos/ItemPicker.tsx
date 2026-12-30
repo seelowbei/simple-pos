@@ -5,15 +5,23 @@ import { ItemImage } from "../../components/ItemImage.tsx";
 import { Loading, Skeleton, SkeletonList } from "../../components/Loading.tsx";
 import { QuantityStepper } from "../../components/QuantityStepper.tsx";
 import { StateMessage } from "../../components/StateMessage.tsx";
-import { Button } from "../../components/ui/Button.tsx";
 import { buttonVariants } from "../../components/ui/button-variants.ts";
+import { Button } from "../../components/ui/Button.tsx";
 import { Input } from "../../components/ui/controls.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import type { Schemas } from "../../lib/api.ts";
+import {
+  addItem,
+  MAX_ITEMS,
+  MAX_QUANTITY,
+  quantityOf,
+  setQuantity,
+  useCart,
+} from "../../lib/cart.ts";
 import { cn } from "../../lib/cn.ts";
 import { formatCents } from "../../lib/money.ts";
-import { addItem, MAX_ITEMS, MAX_QUANTITY, quantityOf, setQuantity, useCart } from "./cart.ts";
-import { useOnline, type ItemsQuery } from "./use-sale.ts";
+import { useOnline } from "../../lib/online.ts";
+import type { ItemsQuery } from "./use-sale.ts";
 
 type Item = Schemas["ItemOut"];
 

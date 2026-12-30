@@ -3,9 +3,10 @@ import {
   addItem,
   CART_KEY,
   clearCart,
-  forgetOrderKey,
+  clearPaidCart,
   getOrderKey,
   itemCount,
+  linkOrder,
   MAX_ITEMS,
   parseDiscount,
   readCart,
@@ -41,7 +42,13 @@ test("removing the last item also drops the discount and promo code", () => {
   setDiscount("10");
   setPromoCode("SAVE5");
   setQuantity("kopi", 0);
-  expect(readCart()).toEqual({ lines: [], discount: "", promoCode: "", orderKey: null });
+  expect(readCart()).toEqual({
+    lines: [],
+    discount: "",
+    promoCode: "",
+    orderKey: null,
+    orderId: null,
+  });
 });
 
 test("quantities stop at 999 and a sale at 50 different items", () => {
@@ -60,6 +67,7 @@ test("the cart is saved in the tab without names or prices", () => {
     discount: "",
     promoCode: "save5",
     orderKey: null,
+    orderId: null,
   });
 });
 
@@ -67,9 +75,9 @@ test.each([
   "not json",
   "null",
   "{}",
-  '{"lines":[{"item_id":"kopi","qty":1.5}],"discount":"","promoCode":"","orderKey":null}',
-  '{"lines":[{"item_id":"kopi","qty":0}],"discount":"","promoCode":"","orderKey":null}',
-  '{"lines":[null],"discount":"","promoCode":"","orderKey":null}',
+  '{"lines":[{"item_id":"kopi","qty":1.5}],"discount":"","promoCode":"","orderKey":null,"orderId":null}',
+  '{"lines":[{"item_id":"kopi","qty":0}],"discount":"","promoCode":"","orderKey":null,"orderId":null}',
+  '{"lines":[null],"discount":"","promoCode":"","orderKey":null,"orderId":null}',
 ])("a saved cart that cannot be used is an empty one: %s", (saved) => {
   sessionStorage.setItem(CART_KEY, saved);
   expect(readCart().lines).toEqual([]);
@@ -91,7 +99,7 @@ describe("the order key", () => {
     ["an item", () => addItem("kopi")],
     ["the discount", () => setDiscount("5")],
     ["the promo code", () => setPromoCode("SAVE5")],
-    ["nothing, once the order exists", forgetOrderKey],
+    ["nothing, once the order exists", () => linkOrder("order-1")],
   ])("changes with %s", (_, change) => {
     addItem("kopi");
     const key = getOrderKey();
@@ -104,6 +112,25 @@ test("clearing removes everything from the tab", () => {
   addItem("kopi");
   clearCart();
   expect(sessionStorage.getItem(CART_KEY)).toBeNull();
+});
+
+describe("a paid order", () => {
+  test("clears the cart it was made from", () => {
+    addItem("kopi");
+    linkOrder("order-1");
+    clearPaidCart("order-1");
+    expect(readCart().lines).toEqual([]);
+  });
+
+  test("keeps a cart that changed since, or belongs to another order", () => {
+    addItem("kopi");
+    linkOrder("order-1");
+    clearPaidCart("order-2");
+    expect(readCart().lines).toHaveLength(1);
+    addItem("toast");
+    clearPaidCart("order-1");
+    expect(readCart().lines).toHaveLength(2);
+  });
 });
 
 test.each([

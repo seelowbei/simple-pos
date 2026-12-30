@@ -1,23 +1,18 @@
-import {
-  keepPreviousData,
-  onlineManager,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiError, request, type Schemas } from "../../lib/api.ts";
-import { useShop } from "../../lib/shop.ts";
 import {
-  forgetOrderKey,
   getOrderKey,
   itemCount,
+  linkOrder,
   parseDiscount,
   readCart,
   toRequest,
   useCart,
-} from "./cart.ts";
+} from "../../lib/cart.ts";
+import { useOnline } from "../../lib/online.ts";
+import { useShop } from "../../lib/shop.ts";
 
 const QUOTE_DELAY_MS = 300;
 
@@ -32,12 +27,6 @@ export type SaleLine = {
 };
 
 export type SaleStatus = "ready" | "updating" | "problems" | "offline" | "failed";
-
-export const useOnline = () =>
-  useSyncExternalStore(
-    (listener) => onlineManager.subscribe(listener),
-    () => onlineManager.isOnline(),
-  );
 
 /** Call once per page: a component that mounts with this after an error refetches, which can loop. */
 export function useItems() {
@@ -176,7 +165,7 @@ export function usePay() {
     pay: () =>
       createOrder.mutate(JSON.stringify(toRequest(readCart())), {
         onSuccess: (order) => {
-          forgetOrderKey();
+          linkOrder(order.id);
           void navigate(`/pay/${order.id}`);
         },
       }),

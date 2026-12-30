@@ -122,6 +122,19 @@ const summary = (order: Order): Schemas["OrderSummary"] => ({
   paid_at: order.paid_at,
 });
 
+/**
+ * What PayNow does, set by hand in `sessionStorage["mock-paynow"]`: "system", "unavailable",
+ * "stripe-error", "expired" (after 5 seconds), "waiting", "failed" or "uncertain". The last three
+ * show after "Check payment".
+ */
+const paynowMock = () => sessionStorage.getItem("mock-paynow");
+
+const inMinutes = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+
+const uncertain = {
+  error: { code: "PAYMENT_UNCERTAIN", message: "Stripe has not confirmed this payment." },
+} as const;
+
 const find = (id: string) => orders.find((order) => order.id === id);
 
 export const orderHandlers = [
@@ -163,11 +176,13 @@ export const orderHandlers = [
   http.post("/api/orders/{order_id}/cancel", ({ params, response }) => {
     const order = find(params.order_id);
     if (!order) return response(404).json(notFound);
+    if (paynowMock() === "uncertain") return response(502).json(uncertain);
     return response(200).json({ ...order, status: "cancelled" });
   }),
   http.post("/api/orders/{order_id}/pay/cash", async ({ params, request, response }) => {
     const order = find(params.order_id);
     if (!order) return response(404).json(notFound);
+    if (paynowMock() === "uncertain") return response(502).json(uncertain);
     const { received_cents } = await request.json();
     return response(200).json(paidCash(order, received_cents));
   }),
@@ -175,14 +190,23 @@ export const orderHandlers = [
     const order = find(params.order_id);
     if (!order) return response(404).json(notFound);
     const { method } = await request.json();
+    const mock = paynowMock();
+    if (mock === "unavailable") {
+      const message = "PayNow is not set up.";
+      return response(422).json({ error: { code: "PAYNOW_UNAVAILABLE", message } });
+    }
+    if (mock === "stripe-error" && method === "auto") {
+      const message = "Stripe did not answer.";
+      return response(502).json({ error: { code: "STRIPE_ERROR", message } });
+    }
     const qr = { amount_cents: order.totals.total_cents, qr_data: "Mock QR: do not pay" };
     return response(200).json(
-      method === "system"
+      method === "system" || mock === "system"
         ? { ...qr, method: "system", reference: order.order_no }
         : {
             ...qr,
             method: "stripe",
-            expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+            expires_at: inMinutes(mock === "expired" ? 5 / 60 : 60),
           },
     );
   }),
@@ -199,6 +223,15 @@ export const orderHandlers = [
   http.post("/api/orders/{order_id}/payment-check", ({ params, response }) => {
     const order = find(params.order_id);
     if (!order) return response(404).json(notFound);
+    const mock = paynowMock();
+    if (mock === "uncertain") return response(502).json(uncertain);
+    if (mock === "failed" || mock === "waiting") {
+      const status = mock === "failed" ? "failed" : "open";
+      return response(200).json({
+        ...order,
+        stripe_payment: { status, expires_at: inMinutes(60) },
+      });
+    }
     return response(200).json(paid(order, "paynow_stripe"));
   }),
   http.post("/api/orders/{order_id}/refunds/quote", ({ params, response }) => {
