@@ -1,12 +1,11 @@
 from datetime import date
-from typing import Annotated, Literal, Self
+from typing import Annotated, Self
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
+from app.domain.pricing import PromoStatus, PromoType
 from app.schemas.common import Money, RequestBody, omitted
 
-PromoType = Literal["percent", "fixed"]
-PromoStatus = Literal["active", "scheduled", "used_up", "ended", "inactive"]
 NewCode = Annotated[
     str,
     StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z0-9]{3,20}$"),

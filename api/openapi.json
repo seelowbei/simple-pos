@@ -3350,6 +3350,16 @@
         ],
         "title": "AccountDelete"
       },
+      "AttemptStatus": {
+        "type": "string",
+        "enum": [
+          "creating",
+          "open",
+          "failed",
+          "cancelled",
+          "succeeded"
+        ]
+      },
       "CartIn": {
         "properties": {
           "lines": {
@@ -3766,14 +3776,7 @@
             "$ref": "#/components/schemas/Totals"
           },
           "payment_method": {
-            "type": "string",
-            "enum": [
-              "cash",
-              "paynow_stripe",
-              "paynow_manual",
-              "none"
-            ],
-            "title": "Payment Method"
+            "$ref": "#/components/schemas/PaymentMethod"
           },
           "refunds": {
             "items": {
@@ -4032,14 +4035,7 @@
       "MethodSales": {
         "properties": {
           "method": {
-            "type": "string",
-            "enum": [
-              "cash",
-              "paynow_stripe",
-              "paynow_manual",
-              "none"
-            ],
-            "title": "Method"
+            "$ref": "#/components/schemas/PaymentMethod"
           },
           "total_cents": {
             "type": "integer",
@@ -4113,30 +4109,17 @@
             "title": "Order No"
           },
           "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "paid",
-              "cancelled"
-            ],
-            "title": "Status"
+            "$ref": "#/components/schemas/OrderStatus"
           },
           "payment_method": {
             "anyOf": [
               {
-                "type": "string",
-                "enum": [
-                  "cash",
-                  "paynow_stripe",
-                  "paynow_manual",
-                  "none"
-                ]
+                "$ref": "#/components/schemas/PaymentMethod"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Payment Method"
+            ]
           },
           "lines": {
             "items": {
@@ -4301,6 +4284,14 @@
         "title": "OrderPage",
         "description": "Newest first. `payment_warnings` covers every order that matches, not only this page."
       },
+      "OrderStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "paid",
+          "cancelled"
+        ]
+      },
       "OrderSummary": {
         "properties": {
           "id": {
@@ -4323,30 +4314,17 @@
             "title": "Invoice No"
           },
           "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "paid",
-              "cancelled"
-            ],
-            "title": "Status"
+            "$ref": "#/components/schemas/OrderStatus"
           },
           "payment_method": {
             "anyOf": [
               {
-                "type": "string",
-                "enum": [
-                  "cash",
-                  "paynow_stripe",
-                  "paynow_manual",
-                  "none"
-                ]
+                "$ref": "#/components/schemas/PaymentMethod"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Payment Method"
+            ]
           },
           "total_cents": {
             "type": "integer",
@@ -4403,12 +4381,7 @@
       "PayNowDetailsIn": {
         "properties": {
           "type": {
-            "type": "string",
-            "enum": [
-              "mobile",
-              "uen"
-            ],
-            "title": "Type"
+            "$ref": "#/components/schemas/PayNowType"
           },
           "value": {
             "type": "string",
@@ -4441,12 +4414,7 @@
       "PayNowDetailsOut": {
         "properties": {
           "type": {
-            "type": "string",
-            "enum": [
-              "mobile",
-              "uen"
-            ],
-            "title": "Type"
+            "$ref": "#/components/schemas/PayNowType"
           },
           "value": {
             "type": "string",
@@ -4489,6 +4457,22 @@
         ],
         "title": "PayNowRequest",
         "description": "`stripe` works only in the demo shop. `system` is the shop's own QR."
+      },
+      "PayNowType": {
+        "type": "string",
+        "enum": [
+          "mobile",
+          "uen"
+        ]
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "cash",
+          "paynow_stripe",
+          "paynow_manual",
+          "none"
+        ]
       },
       "PaymentSettingsOut": {
         "properties": {
@@ -4538,12 +4522,7 @@
             "title": "Amount Cents"
           },
           "reason": {
-            "type": "string",
-            "enum": [
-              "late_payment",
-              "access_lost"
-            ],
-            "title": "Reason"
+            "$ref": "#/components/schemas/WarningReason"
           }
         },
         "type": "object",
@@ -4572,12 +4551,7 @@
             "title": "Code"
           },
           "type": {
-            "type": "string",
-            "enum": [
-              "percent",
-              "fixed"
-            ],
-            "title": "Type"
+            "$ref": "#/components/schemas/PromoType"
           },
           "value": {
             "type": "integer",
@@ -4650,12 +4624,7 @@
             "title": "Code"
           },
           "type": {
-            "type": "string",
-            "enum": [
-              "percent",
-              "fixed"
-            ],
-            "title": "Type"
+            "$ref": "#/components/schemas/PromoType"
           },
           "value": {
             "type": "integer",
@@ -4705,15 +4674,7 @@
             "title": "Min Spend Cents"
           },
           "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "scheduled",
-              "used_up",
-              "ended",
-              "inactive"
-            ],
-            "title": "Status"
+            "$ref": "#/components/schemas/PromoStatus"
           }
         },
         "type": "object",
@@ -4753,6 +4714,23 @@
           "discount_cents"
         ],
         "title": "PromoSales"
+      },
+      "PromoStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "scheduled",
+          "used_up",
+          "ended",
+          "inactive"
+        ]
+      },
+      "PromoType": {
+        "type": "string",
+        "enum": [
+          "percent",
+          "fixed"
+        ]
       },
       "PromoUpdate": {
         "properties": {
@@ -5396,15 +5374,7 @@
       "StripePaymentOut": {
         "properties": {
           "status": {
-            "type": "string",
-            "enum": [
-              "creating",
-              "open",
-              "failed",
-              "cancelled",
-              "succeeded"
-            ],
-            "title": "Status"
+            "$ref": "#/components/schemas/AttemptStatus"
           },
           "expires_at": {
             "type": "string",
@@ -5594,6 +5564,13 @@
         ],
         "title": "Totals",
         "description": "Discounts are positive amounts. `gst_rate_bp` is null if the shop is not registered."
+      },
+      "WarningReason": {
+        "type": "string",
+        "enum": [
+          "late_payment",
+          "access_lost"
+        ]
       },
       "WebhookOut": {
         "properties": {

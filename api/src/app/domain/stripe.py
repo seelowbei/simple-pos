@@ -3,6 +3,8 @@ import hmac
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from app.domain.order import AttemptStatus
+
 type StripeStatus = Literal["not_connected", "incomplete", "under_review", "ready"]
 
 MIN_STRIPE_CENTS = 50
@@ -57,7 +59,7 @@ class PaymentAttempt:
     stripe_account_id: str
     payment_intent_id: str | None
     amount_cents: int
-    status: Literal["creating", "open", "failed", "cancelled", "succeeded"]
+    status: AttemptStatus
     created_at: str
 
 

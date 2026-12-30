@@ -3,7 +3,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.schemas.common import PaymentMethod
+from app.domain.order import PaymentMethod
 
 MAX_REPORT_DAYS = 366
 

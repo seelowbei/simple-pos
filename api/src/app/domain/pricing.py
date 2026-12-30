@@ -1,17 +1,16 @@
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime
 from typing import Literal
 
 from app.domain.errors import DomainError, ErrorCode
 from app.domain.gst import included_gst
 from app.domain.money import div_round, format_cents
+from app.domain.times import SINGAPORE
 
 MAX_LINES = 50
 MAX_QTY = 999
 MAX_TOTAL_CENTS = 50_000
-
-SINGAPORE = timezone(timedelta(hours=8))
 
 type PromoType = Literal["percent", "fixed"]
 type PromoStatus = Literal["active", "scheduled", "used_up", "ended", "inactive"]

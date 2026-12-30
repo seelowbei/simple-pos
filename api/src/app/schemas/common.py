@@ -1,14 +1,15 @@
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 from fastapi import Header
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.domain.errors import ErrorCode
+from app.domain.pricing import MAX_QTY
 
 Money = Annotated[int, Field(strict=True, ge=0, le=1_000_000)]
 Percent = Annotated[int, Field(strict=True, ge=0, le=100)]
 BasisPoints = Annotated[int, Field(strict=True, ge=0, le=10_000)]
-Quantity = Annotated[int, Field(strict=True, ge=1, le=999)]
+Quantity = Annotated[int, Field(strict=True, ge=1, le=MAX_QTY)]
 RecordId = Annotated[str, StringConstraints(min_length=1, max_length=64)]
 IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=100)]
 
@@ -16,8 +17,6 @@ EmailAddress = Annotated[
     str,
     StringConstraints(strip_whitespace=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"),
 ]
-
-PaymentMethod = Literal["cash", "paynow_stripe", "paynow_manual", "none"]
 
 Timestamp = AwareDatetime
 
