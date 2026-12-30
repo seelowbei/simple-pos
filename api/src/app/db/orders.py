@@ -15,6 +15,7 @@ from app.domain.order import (
     StripeAttempt,
 )
 from app.domain.pricing import PricedCart
+from app.domain.promo import PromoCode
 from app.domain.shop_settings import ShopSettings
 
 
@@ -45,12 +46,16 @@ def insert(
     idempotency_key: str,
     request_hash: str,
     shop: ShopSettings,
+    promo: PromoCode | None,
     discount_percent: int,
     cart: PricedCart,
     lines: Sequence[NewLine],
     created_at: str,
 ) -> list[Statement]:
-    """Take the next order number, then save the order with the shop's details and its lines."""
+    """Take the next order number, then save the order with the shop's details and its lines.
+
+    A promo code that is no longer active breaks a constraint. Claim its use in the same batch.
+    """
     values: dict[str, Param] = {
         "id": order_id,
         "idempotency_key": idempotency_key,
@@ -58,6 +63,7 @@ def insert(
         "subtotal_cents": cart.subtotal_cents,
         "discount_percent": discount_percent,
         "discount_cents": cart.discount_cents,
+        "promo_code": promo.code if promo else None,
         "promo_cents": cart.promo_cents,
         "total_cents": cart.total_cents,
         "shop_name": shop.shop_name,
@@ -77,10 +83,16 @@ def insert(
         Statement("UPDATE owners SET next_order_no = next_order_no + 1 WHERE id = ?", (owner_id,)),
         Statement(
             f"""
-            INSERT INTO orders (owner_id, order_no, {", ".join(values)})
-            SELECT id, next_order_no - 1, {", ".join("?" * len(values))} FROM owners WHERE id = ?
+            INSERT INTO orders (owner_id, order_no, promo_code_id, {", ".join(values)})
+            SELECT w.id, w.next_order_no - 1,
+              (
+                SELECT p.id FROM promo_codes p
+                WHERE p.id = ? AND p.owner_id = w.id AND p.active = 1
+              ),
+              {", ".join("?" * len(values))}
+            FROM owners w WHERE w.id = ?
             """,
-            (*values.values(), owner_id),
+            (promo.id if promo else None, *values.values(), owner_id),
         ),
         # One JSON parameter, because 50 lines need more than D1's 100 parameters.
         Statement(
@@ -96,8 +108,8 @@ def insert(
     ]
 
 
-def is_repeated_key(error: ConstraintError) -> bool:
-    return error.kind == "UNIQUE" and "orders.idempotency_key" in error.detail
+def is_promo_missing(error: ConstraintError) -> bool:
+    return error.kind == "CHECK" and "promo_code_id IS NULL" in error.detail
 
 
 async def find_by_key(db: Database, *, owner_id: str, idempotency_key: str) -> Row | None:
