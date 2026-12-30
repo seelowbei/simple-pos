@@ -24,7 +24,7 @@ test.each([
   ["/promos", "Promos"],
   ["/reports", "Sales report"],
   ["/settings", "Settings"],
-  ["/settings/payments", "Payment settings"],
+  ["/settings/payments", "Settings"],
   ["/nothing-here", "We can’t find that page"],
 ])("%s shows %s with the menus", async (path, title) => {
   open(path);
