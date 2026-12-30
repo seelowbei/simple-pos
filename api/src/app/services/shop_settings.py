@@ -13,8 +13,6 @@ async def get_settings(db: Database, owner: Owner) -> ShopSettings:
 
 
 async def update_settings(db: Database, owner: Owner, changes: dict[str, Any]) -> ShopSettings:
-    if owner.is_demo:
-        raise AppError(ErrorCode.DEMO_LOCKED, "The demo shop's settings can't be changed.")
     saved = await owners.get_settings(db, owner.id)
     if not changes:
         return saved

@@ -2,7 +2,7 @@ from dataclasses import asdict
 
 from fastapi import APIRouter
 
-from app.dependencies import CurrentOwner, Db
+from app.dependencies import CurrentOwner, Db, UnlockedOwner
 from app.errors import ErrorCode
 from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
 from app.schemas.settings import SettingsOut, SettingsUpdate
@@ -19,6 +19,6 @@ async def get_shop_settings(owner: CurrentOwner, db: Db) -> SettingsOut:
 @router.patch(
     "/settings", responses=errors(*SESSION_WRITE, ErrorCode.DEMO_LOCKED, ErrorCode.VALIDATION)
 )
-async def update_shop_settings(body: SettingsUpdate, owner: CurrentOwner, db: Db) -> SettingsOut:
+async def update_shop_settings(body: SettingsUpdate, owner: UnlockedOwner, db: Db) -> SettingsOut:
     changes = body.model_dump(exclude_unset=True)
     return SettingsOut(**asdict(await shop_settings.update_settings(db, owner, changes)))
