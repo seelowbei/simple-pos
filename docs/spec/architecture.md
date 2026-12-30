@@ -71,7 +71,7 @@ api/
 - **Dependencies** supply the settings, database, clients and signed-in owner. Declare them once as `Annotated` types, such as `CurrentOwner` and `Db`, and replace them with `app.dependency_overrides` in tests. `CurrentOwner` also checks the `Origin` of requests that change data, so every session route must use it.
 - **Return types:** every route that returns JSON declares a schema as its return type, so FastAPI checks and filters what is sent. Never return a database row directly.
 - **Error docs:** each route lists its error codes with `errors()` from `routers/responses.py`, so they appear in `openapi.json`.
-- **Unbuilt routes** raise `NotBuiltYet`, which returns 501. When building one, remove it from the list in `tests/test_contract.py` and add its own tests.
+- **Unbuilt routes** raise `NotBuiltYet`, which returns 501. When building one, remove it from the list in `tests/test_contract.py` and add its own tests. The `signed_in` and `open_shop` fixtures give test clients that are signed in to a shop, and `tests/rows.py` has the statements for test data.
 - **Settings** come from the Worker environment on each request, not from process environment variables, so `pydantic-settings` is not used. Services receive settings as arguments.
 - **Errors:** services raise app errors with a code from [api.md](api.md). `errors.py` turns them, and FastAPI's own validation and HTTP errors, into the standard error shape.
 - **Operation IDs** use the function name through `generate_unique_id_function`, so generated frontend types have clear names. Route function names must be unique; a test checks this.

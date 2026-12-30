@@ -1,18 +1,23 @@
-from collections.abc import Iterator
+import asyncio
+from collections.abc import Callable, Iterator
 
 import pytest
 from fake_d1 import FakeD1
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from rows import owner, session
 
 from app.config import Settings
-from app.db.database import Database
+from app.db.database import Database, Param
 from app.dependencies import get_db, get_settings
 from app.main import create_app
+from app.services.sessions import hash_session_id
+
+ORIGIN = "http://localhost:5173"
 
 
 async def local_settings() -> Settings:
-    return Settings(environment="local", app_origin="http://localhost:5173")
+    return Settings(environment="local", app_origin=ORIGIN)
 
 
 @pytest.fixture
@@ -37,3 +42,28 @@ def app(db: Database) -> FastAPI:
 def client(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(app, raise_server_exceptions=False) as client:
         yield client
+
+
+@pytest.fixture
+def open_shop(app: FastAPI, db: Database) -> Callable[..., TestClient]:
+    """Create a shop and return a client signed in to it. A second shop needs its own `id`."""
+
+    def open_shop(**values: Param) -> TestClient:
+        shop = {"id": "owner", **values}
+        shop.setdefault("google_sub", f"sub-{shop['id']}")
+        session_id = f"session-{shop['id']}"
+        saved = session(id_hash=hash_session_id(session_id), owner_id=shop["id"])
+        asyncio.run(db.batch([owner(**shop), saved]))
+        return TestClient(
+            app,
+            raise_server_exceptions=False,
+            headers={"Origin": ORIGIN},
+            cookies={"session": session_id},
+        )
+
+    return open_shop
+
+
+@pytest.fixture
+def signed_in(open_shop: Callable[..., TestClient]) -> TestClient:
+    return open_shop()

@@ -1,0 +1,25 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+
+from app.db import usage_counters
+from app.db.database import ConstraintError, Statement
+from app.domain.times import singapore_day
+from app.errors import AppError, ErrorCode
+
+
+def count_today(key: str, max_count: int) -> Statement:
+    """Put this in the batch it limits, so a refused use saves nothing."""
+    day = singapore_day(datetime.now(UTC))
+    return usage_counters.count_use(key=key, day=day, max_count=max_count)
+
+
+@contextmanager
+def refuse_over_limit(message: str) -> Iterator[None]:
+    """Wrap a batch that holds `count_today`, to return `LIMIT_REACHED` with this message."""
+    try:
+        yield
+    except ConstraintError as error:
+        if usage_counters.is_limit_reached(error):
+            raise AppError(ErrorCode.LIMIT_REACHED, message) from error
+        raise
