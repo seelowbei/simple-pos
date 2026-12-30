@@ -13,7 +13,7 @@
 
 ## Account deletion
 
-- An owner deletes their account at the end of the shop settings, after typing DELETE. It removes the shop, items, photos, promo codes, orders, refunds, invoices and sessions, on every device. There is no undo or grace period.
+- An owner deletes their account in the Account tab of the settings, after typing DELETE. It removes the shop, items, photos, promo codes, orders, refunds, invoices and sessions, on every device. There is no undo or grace period.
 - Invoice links that customers already have stop working. The page says to save any records first.
 - It is refused while a Stripe payment is open, so money cannot arrive for an order that no longer exists.
 - The owner's Stripe account and its payments stay in Stripe. Signing in with the same Google account later creates a new, empty shop, which does not reuse that Stripe account.

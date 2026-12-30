@@ -127,8 +127,9 @@ A sale can have several problems at once, and the page marks each one. The quote
 | `/orders` | Search by number, refunds, payment warnings |
 | `/promos` | |
 | `/reports` | |
-| `/settings` | Read-only in the demo shop. "Delete account" is at the end, hidden in the demo shop |
+| `/settings` | Read-only in the demo shop |
 | `/settings/payments` | Read-only in the demo shop |
+| `/settings/account` | "Delete account". The demo shop shows a notice instead |
 | `/invoice#token` | Public. View, PDF and email. Demo shop invoices have no email option. |
 
 Every other page needs a session. `/` goes to `/pos`, or to `/login` without a session.
