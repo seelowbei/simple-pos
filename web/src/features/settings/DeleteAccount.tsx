@@ -16,13 +16,13 @@ export function DeleteAccount() {
   const opener = useRef<HTMLButtonElement>(null);
 
   return (
-    <section className="mt-8 space-y-4 border-t py-5">
+    <section className="space-y-4">
       <h2 className="text-xl font-semibold">Delete account</h2>
       <p className="text-muted-foreground">
         Deletes your shop and everything in it. This can’t be undone.
       </p>
       <Button ref={opener} variant="outline" size="large" onClick={() => setOpen(true)}>
-        Delete account…
+        Delete account
       </Button>
       {open && (
         <DeleteDialog onCancel={() => setOpen(false)} onClosed={() => opener.current?.focus()} />
