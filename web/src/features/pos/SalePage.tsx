@@ -4,14 +4,14 @@ import { BottomBar } from "../../components/layout/BottomBar.tsx";
 import { PhoneHeader, PhoneHeaderAction } from "../../components/layout/PhoneHeader.tsx";
 import { PhoneMenuHeader } from "../../components/layout/PhoneMenuHeader.tsx";
 import { SidePanel, SplitLayout } from "../../components/layout/SplitLayout.tsx";
-import { Button } from "../../components/ui/Button.tsx";
 import { buttonVariants } from "../../components/ui/button-variants.ts";
+import { Button } from "../../components/ui/Button.tsx";
+import { clearCart } from "../../lib/cart.ts";
 import { cn } from "../../lib/cn.ts";
 import { formatCents } from "../../lib/money.ts";
-import { clearCart } from "./cart.ts";
+import { useIsWide } from "../../lib/use-is-wide.ts";
 import { SaleBreakdown, SaleDetails, SaleTotal } from "./CurrentSale.tsx";
 import { ItemPicker } from "./ItemPicker.tsx";
-import { useIsWide } from "./use-is-wide.ts";
 import { useItems, usePay, useSale, type ItemsQuery, type Payment, type Sale } from "./use-sale.ts";
 
 export default function SalePage() {

@@ -9,7 +9,7 @@ One Worker serves the React files and the API, so there is no CORS setup.
 | Database | D1, accessed only through `db/` |
 | Item images | Workers KV, accessed only through `db/` |
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query, Tailwind, shadcn/ui |
-| QR and PDF | A browser QR library; `pdfmake`, loaded on tap |
+| QR and PDF | `lean-qr`, loaded on demand; `pdfmake`, loaded on tap |
 | Tooling | `uv`, `pywrangler`, pytest, Ruff, pnpm, Vitest, Pulumi |
 
 Google, Stripe and Mailjet are called over HTTPS, without their Python libraries.
@@ -168,7 +168,7 @@ Items without an image, and images that fail to load, show the first letter of t
 
 The top level is for local development only, and custom domains are managed by Pulumi. See [environments.md](environments.md) and [infrastructure.md](infrastructure.md).
 
-In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test must confirm that one entrypoint can serve both.
+In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test confirmed that one entrypoint can serve both, by subclassing it: `class Default(asgi.entrypoint(app))`.
 
 **Secrets**, set separately in each environment: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE`, `DEMO_STRIPE_ACCOUNT_ID`.
 

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { Schemas } from "../../lib/api.ts";
+import type { Schemas } from "./api.ts";
 
 export const CART_KEY = "simple-pos.cart";
 export const MAX_ITEMS = 50;
@@ -11,9 +11,11 @@ export type Cart = {
   promoCode: string;
   /** Reset only when the cart changes or its order exists, or a retried Pay creates a second order. */
   orderKey: string | null;
+  /** The order last made from this cart, until the cart changes. */
+  orderId: string | null;
 };
 
-const emptyCart: Cart = { lines: [], discount: "", promoCode: "", orderKey: null };
+const emptyCart: Cart = { lines: [], discount: "", promoCode: "", orderKey: null, orderId: null };
 
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; cart: Cart } = { raw: null, cart: emptyCart };
@@ -47,7 +49,8 @@ function isCart(value: unknown): value is Cart {
     ) &&
     typeof cart.discount === "string" &&
     typeof cart.promoCode === "string" &&
-    (cart.orderKey === null || typeof cart.orderKey === "string")
+    (cart.orderKey === null || typeof cart.orderKey === "string") &&
+    (cart.orderId === null || typeof cart.orderId === "string")
   );
 }
 
@@ -56,7 +59,8 @@ function save(cart: Cart) {
   listeners.forEach((listener) => listener());
 }
 
-const edit = (changes: Partial<Cart>) => save({ ...readCart(), ...changes, orderKey: null });
+const edit = (changes: Partial<Cart>) =>
+  save({ ...readCart(), ...changes, orderKey: null, orderId: null });
 
 export function useCart(): Cart {
   return useSyncExternalStore(subscribe, readCart);
@@ -104,7 +108,12 @@ export function getOrderKey(): string {
   return orderKey;
 }
 
-export const forgetOrderKey = () => save({ ...readCart(), orderKey: null });
+export const linkOrder = (orderId: string) => save({ ...readCart(), orderKey: null, orderId });
+
+/** Keeps a cart that belongs to another sale, such as one started while this order was unpaid. */
+export function clearPaidCart(orderId: string) {
+  if (readCart().orderId === orderId) clearCart();
+}
 
 export function parseDiscount(discount: string): number | null {
   const text = discount.trim();

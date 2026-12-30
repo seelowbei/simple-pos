@@ -14,23 +14,38 @@ On 29 Dec 2026, `cellow.space` already used Cloudflare nameservers and its SPF r
 
 ## Step 1: hosting test
 
-Build a small Worker and run it locally. Build `infra/`, set up staging in the order in [infrastructure.md](infrastructure.md), and deploy there on the Free plan. Production waits until the core sale works. Prove each of these before building features:
+Done on 30 Dec 2026 with temporary routes, since removed. They ran locally and on staging, on the Free plan. Two points are still open:
 
-- [ ] FastAPI with Pydantic starts, and `httpx2` reaches Google, Stripe and Mailjet. If it fails, use the Workers `fetch` function inside `clients/http`.
-- [ ] Code in the `app` package imports correctly from `worker.py`, both locally and deployed.
-- [ ] Python Workers are stable enough to use. Check whether Cloudflare still calls them beta.
-- [ ] Google login completes.
-- [ ] A D1 batch rolls back when a `CHECK` fails.
-- [ ] The server creates and confirms a PayNow payment on a connected account and gets the QR data.
-- [ ] The webhook receives the raw body and verifies the signature.
-- [ ] The Worker stores a 100 KB JPEG in KV and returns the same bytes, within the CPU limit. Cloudflare's Python examples do not cover this.
-- [ ] One entrypoint handles both HTTP requests and cron.
-- [ ] Mailjet delivers one email.
-- [ ] Stripe Connect works in one sandbox shared by all environments, because the account allows only one. Each environment's webhook ignores orders it does not know.
-- [ ] Local and staging use different databases and secrets.
-- [ ] CPU time is recorded for each route above, both cold and warm.
+- [x] FastAPI with Pydantic starts, and `httpx2` reaches Google, Stripe and Mailjet.
+- [x] Code in the `app` package imports correctly from `worker.py`, both locally and deployed.
+- [x] Python Workers are stable enough to use. There were no crashes. Cloudflare's [Python page](https://developers.cloudflare.com/workers/languages/python/) did not say whether they are beta.
+- [x] Google login completes, using PKCE and a client secret.
+- [x] A D1 batch rolls back when a `CHECK` fails.
+- [x] The server creates and confirms a PayNow payment on a connected account and gets the QR data, without Stripe.js.
+- [x] The webhook receives the raw body and verifies the signature of a real event.
+- [x] The Worker stores a 100 KB JPEG in KV and returns the same bytes. It used more than 10 ms of CPU.
+- [x] One entrypoint handles both HTTP requests and cron.
+- [x] Mailjet delivers one email.
+- [ ] Each environment's webhook ignores orders it does not know, because all environments share one Stripe sandbox. Only a unit test covered this; check it on staging in B8.
+- [x] Local and staging use different databases and secrets.
+- [ ] CPU time is recorded for each route, both cold and warm. The table shows what is missing; measure those when the real routes are built.
 
-**Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run. If any route or job goes over it or fails with a CPU error, move to Workers Paid. Check again after steps 2 and 5, because real pages do more work than the test. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
+| Test on staging | CPU, cold (ms) | CPU, warm (ms) |
+| --- | --- | --- |
+| D1 batch and read | 52 | 13 to 15 |
+| KV write, read and delete, 100 KB | | 14 to 29 |
+| Stripe create and confirm | 143 | |
+| Stripe create, refused by Stripe | | 12 to 18 |
+| Stripe webhook | 86 | |
+| Email | | 13 |
+| Cron, one KV write | 11 | |
+| Google login, payment check | | |
+
+**Result: over the limit.** Almost every test used more than the 10 ms that Workers Free allows. Cloudflare completed every request anyway, with no CPU errors. The maintainer will therefore move to Workers Paid after the backend and frontend tasks and before integration. Until then, staging may fail some requests with a CPU limit error (1102).
+
+**Measuring CPU time:** `wrangler tail --env staging --format json` gives `cpuTime` in milliseconds for each request. It missed some requests. Leave out query strings and headers when saving its output, because the Google callback address holds a login code.
+
+**Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run. The hosting test went over it, so integration needs Workers Paid. If staging fails too often to test the backend tasks before then, move earlier. Check CPU time again after steps 2 and 5, because real pages do more work than the test. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
 
 **Size:** on 29 Dec 2026 the scaffold's upload was 9.8 MiB uncompressed, almost all Python packages. The [limit](https://developers.cloudflare.com/workers/platform/limits/) is 64 MiB uncompressed on both plans, with no compressed limit.
 

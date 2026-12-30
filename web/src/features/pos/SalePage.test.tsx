@@ -6,11 +6,11 @@ import { createMemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
 import App from "../../App.tsx";
 import type { Schemas } from "../../lib/api.ts";
+import { addItem, readCart, setDiscount, setPromoCode, setQuantity } from "../../lib/cart.ts";
 import { items } from "../../mocks/handlers/items.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
-import { addItem, readCart, setDiscount, setPromoCode, setQuantity } from "./cart.ts";
 
 afterEach(() => {
   sessionStorage.clear();

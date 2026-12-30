@@ -38,13 +38,13 @@ Agents write the code and exact steps. They never see secrets or apply changes.
   - Maintainer: fill in the local file and set the staging Worker secrets, including the IP hash key, demo PayNow number and email allowlist.
 - [x] **S7 HTTPS redirect**
   - Maintainer: add the rule for both addresses in the `cellow-space` project, which owns it.
-- [ ] **S8 Hosting test**
+- [x] **S8 Hosting test**
   - Agent: add small test routes for Google, Stripe PayNow, the webhook, Mailjet, KV, D1 rollback and cron. Record CPU time, then remove the routes.
   - Maintainer: run the logins and payments on staging.
 
 S1 to S5 and S7 can run in any order. S6 collects the values from S3 to S5. S8 needs everything except S7. Production's Google, Stripe and Mailjet setup waits until milestone M1 works on staging.
 
-**Gate:** S8 shows whether Workers Free is enough, whether the server can confirm a PayNow payment without Stripe.js, and whether Python Workers are stable enough. The foundation and B5 can start before it finishes, at the risk of rework in `db/` if Python Workers fail. Other backend tasks wait for it.
+**Gate:** S8 showed that the server can confirm a PayNow payment without Stripe.js and that Python Workers are stable enough, but that Workers Free is not enough. The results are in [delivery.md](spec/delivery.md#step-1-hosting-test). The maintainer moves to Workers Paid after sections 3 and 4 and before section 5.
 
 ## 2. Foundation
 
@@ -91,9 +91,9 @@ All need F3 and use mocks until integration. Merge F4 before the first page, so 
 - [x] **W3 Settings:** shop details, GST, discount limit; read-only for the demo shop
 - [x] **W4 Items:** list, edit form, photo crop and upload
 - [x] **W5 Sale page:** item tiles, search, cart, discount and promo fields
-- [ ] **W6 Payment and done:** cash, PayNow with status checks, shop's own QR, change, invoice QR
+- [x] **W6 Payment and done:** cash, PayNow with status checks, shop's own QR, change, invoice QR
 - [x] **W7 Orders and refunds:** search, details, payment warnings, refund form
-- [ ] **W8 Promo codes:** list and edit form
+- [x] **W8 Promo codes:** list and edit form
 - [ ] **W9 Reports:** totals, daily chart, top items and breakdowns
 - [ ] **W10 Payment settings:** Stripe connection, PayNow details and QR preview
 - [x] **W11 Invoice page:** public page, PDF and email form; loads separately from the cashier app
@@ -101,6 +101,8 @@ All need F3 and use mocks until integration. Merge F4 before the first page, so 
 W2 to W11 are separate feature folders, so several agents can work at once after W1.
 
 ## 5. Integration
+
+- [ ] **Workers Paid** (maintainer): upgrade the Cloudflare account before M1. It covers staging and production.
 
 At each milestone, one agent turns off the mocks, runs the real app locally, fixes mismatches and adds an end-to-end check. The maintainer then tries it on staging.
 

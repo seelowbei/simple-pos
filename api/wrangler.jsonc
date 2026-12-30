@@ -26,7 +26,8 @@
           "database_id": "4974560c-57c9-4996-8b3a-f09924d5e299"
         }
       ],
-      "kv_namespaces": [{ "binding": "IMAGES", "id": "337a34328c35481e916d25e0cafa25ba" }]
+      "kv_namespaces": [{ "binding": "IMAGES", "id": "337a34328c35481e916d25e0cafa25ba" }],
+      "triggers": { "crons": [] }
     },
     "production": {
       "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" },
