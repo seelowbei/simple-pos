@@ -33,13 +33,15 @@ export function Breakdowns({ report }: { report: SalesReport }) {
           <NetRow label="Net cash" cents={cash.net_cents} />
         </AmountList>
       </Breakdown>
-      <Breakdown title="GST">
-        <AmountList>
-          <AmountRow label="On sales" cents={gst.sales_cents} />
-          <AmountRow label="On refunds" cents={-gst.refunds_cents} />
-          <NetRow label="Net GST" cents={gst.net_cents} />
-        </AmountList>
-      </Breakdown>
+      {(gst.sales_cents !== 0 || gst.refunds_cents !== 0) && (
+        <Breakdown title="GST">
+          <AmountList>
+            <AmountRow label="On sales" cents={gst.sales_cents} />
+            <AmountRow label="On refunds" cents={-gst.refunds_cents} />
+            <NetRow label="Net GST" cents={gst.net_cents} />
+          </AmountList>
+        </Breakdown>
+      )}
       <Breakdown title="Promo codes">
         {by_promo_code.length > 0 ? (
           <AmountList>
