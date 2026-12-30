@@ -2294,7 +2294,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `ORDER_NOT_PENDING` */
+            /** @description `ORDER_NOT_PENDING`, `PAYMENT_LIVE` */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2374,7 +2374,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `ORDER_NOT_PENDING` */
+            /** @description `ORDER_NOT_PENDING`, `PAYMENT_LIVE` */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2530,7 +2530,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `ORDER_NOT_PENDING` */
+            /** @description `ORDER_NOT_PENDING`, `PAYMENT_LIVE` */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -34,14 +34,7 @@ NOT_BUILT = {
     },
     ("PATCH", "/promos/{promo_id}"): {"json": {"max_uses": None, "ends_on": "2027-01-31"}},
     ("DELETE", "/promos/{promo_id}"): {},
-    ("POST", "/cart/quote"): {"json": CART},
-    ("POST", "/orders"): {"json": CART, "headers": KEY},
-    ("GET", "/orders"): {"params": {"from": "2026-12-29", "to": "2026-12-29", "q": "ORD-000123"}},
-    ("GET", "/orders/{order_id}"): {},
-    ("POST", "/orders/{order_id}/cancel"): {},
-    ("POST", "/orders/{order_id}/pay/cash"): {"json": {"received_cents": 2000}},
     ("POST", "/orders/{order_id}/pay/paynow"): {"json": {"method": "auto"}},
-    ("POST", "/orders/{order_id}/pay/none"): {},
     ("POST", "/orders/{order_id}/confirm-paynow"): {},
     ("POST", "/orders/{order_id}/payment-check"): {},
     ("POST", "/orders/{order_id}/refunds/quote"): {"json": REFUND_LINES},
@@ -229,7 +222,7 @@ def test_bad_bodies_are_refused(signed_in: TestClient, method: str, path: str, b
     ],
 )
 def test_carts_at_the_limits_are_accepted(signed_in: TestClient, body: dict) -> None:
-    assert signed_in.post("/api/cart/quote", json=body).status_code == 501
+    assert signed_in.post("/api/cart/quote", json=body).status_code == 200
 
 
 @pytest.mark.parametrize(

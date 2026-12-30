@@ -34,10 +34,12 @@ def create_demo_owner(
     )
 
 
+def select_settings(owner_id: str) -> Statement:
+    return Statement(f"SELECT {', '.join(SETTINGS_COLUMNS)} FROM owners WHERE id = ?", (owner_id,))
+
+
 async def get_settings(db: Database, owner_id: str) -> ShopSettings:
-    row = await db.fetch_one(
-        Statement(f"SELECT {', '.join(SETTINGS_COLUMNS)} FROM owners WHERE id = ?", (owner_id,))
-    )
+    row = await db.fetch_one(select_settings(owner_id))
     if row is None:
         raise LookupError("The owner does not exist.")
     return to_settings(row)
