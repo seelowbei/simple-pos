@@ -13,6 +13,7 @@ from pydantic import (
 Environment = Literal["local", "staging", "production"]
 PayNowType = Literal["mobile", "uen"]
 
+STRIPE_API_URL = "https://api.stripe.com/v1"
 STRIPE_TEST_KEY_PREFIXES = ("sk_test_", "rk_test_")
 
 
@@ -33,6 +34,7 @@ class Settings(BaseModel):
     google_client_secret: SecretStr | None = None
     stripe_secret_key: SecretStr | None = None
     stripe_webhook_secret: SecretStr | None = None
+    stripe_api_url: str = STRIPE_API_URL
     mailjet_api_key: SecretStr | None = None
     mailjet_secret_key: SecretStr | None = None
     ip_hash_key: SecretStr | None = None
@@ -57,6 +59,12 @@ class Settings(BaseModel):
             self.mailjet_secret_key = None
         if self.environment != "staging":
             self.email_allowlist = frozenset()
+        return self
+
+    @model_validator(mode="after")
+    def use_real_stripe_unless_local(self) -> Self:
+        if self.environment != "local":
+            self.stripe_api_url = STRIPE_API_URL
         return self
 
     @classmethod

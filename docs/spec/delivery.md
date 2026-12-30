@@ -75,7 +75,7 @@ The staging and production workflows shipped during step 1. Production is first 
 - **Unit:** everything in `domain/`, including random carts and refund orders that must always add up to the total and GST
 - **API:** each endpoint against SQLite, with Google, Stripe, Mailjet and KV faked, plus a small set against local D1 for the batch writes. Checks also cover the FastAPI rules: no plain `def` routes or dependencies, unique operation IDs, and the committed `openapi.json` matches the app
 - **Frontend:** Vitest for the cart, money formatting and payment page
-- **End to end:** Playwright runs the built app and the real API in `pywrangler dev`, with a new local database each time and no real keys. It starts signed in, because Google login cannot run in a test. Each milestone adds its flow
+- **End to end:** Playwright runs the built app and the real API in `pywrangler dev`, with a new local database each time and no real keys. A small local server stands in for Stripe and signs its webhooks. It starts signed in, because Google login cannot run in a test. Each milestone adds its flow
 - **Infrastructure:** names and addresses match between Pulumi and Wrangler
 - **Manual, on staging:** Stripe test payments, a bank app reading the system QR without paying, and the invoice page on a phone
 

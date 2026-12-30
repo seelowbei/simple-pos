@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { OWNER_SESSION } from "./settings.ts";
+import { SHOPS } from "./settings.ts";
+import { signIn } from "./shop.ts";
 
 async function addPhoto(page: Page) {
   await page.getByLabel("Photo file").setInputFiles(join(import.meta.dirname, "photo.jpg"));
@@ -12,9 +13,8 @@ test("a new owner sells an item for cash, and the customer opens the invoice", a
   page,
   context,
   browser,
-  baseURL,
 }) => {
-  await context.addCookies([{ name: "session", value: OWNER_SESSION, url: baseURL }]);
+  await signIn(context, SHOPS.coreSale);
 
   await page.goto("/settings");
   await page.getByLabel("Shop name").fill("Test Kopi & Co.");

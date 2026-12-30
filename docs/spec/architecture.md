@@ -185,6 +185,8 @@ Cloudflare's adapter loads the whole request body into memory before FastAPI run
 
 The app refuses to use a Stripe key that is not a test key.
 
+`STRIPE_API_URL` points the app at a stand-in for Stripe. Only the end-to-end check sets it, and staging and production ignore it.
+
 ## Scheduled jobs
 
 Cron runs in UTC.

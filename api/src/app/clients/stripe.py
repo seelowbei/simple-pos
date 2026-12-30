@@ -5,8 +5,6 @@ from app.clients import http
 from app.config import Settings
 from app.domain.stripe import CURRENCY, PaymentAttempt, PaymentIntent, StripeAccount
 
-API_URL = "https://api.stripe.com/v1"
-
 
 class StripeError(Exception):
     """A Stripe call failed. The message is logged, so it never holds a key or Stripe's own text."""
@@ -104,7 +102,9 @@ class Stripe:
             headers["Idempotency-Key"] = idempotency_key
         action = f"{method} {path.split('/')[0]}"
         try:
-            response = await http.send(method, f"{API_URL}/{path}", headers=headers, data=form)
+            response = await http.send(
+                method, f"{self.settings.stripe_api_url}/{path}", headers=headers, data=form
+            )
         except http.ConnectionFailed as error:
             raise StripeNoAnswer(f"{action} did not complete: {error}") from None
         try:
