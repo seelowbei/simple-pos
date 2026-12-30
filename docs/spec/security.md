@@ -50,10 +50,10 @@
 
 ## Email
 
-The sender is `invoices@cellow.space`, named "`<shop name>` via Simple POS". Remove line breaks from shop names and escape all shop text in the HTML. The subject and links are set by the app, not by the owner.
+The sender is `SENDER_ADDRESS`, which differs between [staging and production](environments.md#variables), named "`<shop name>` via Simple POS". Remove line breaks from shop names and escape all shop text in the HTML. The subject and links are set by the app, not by the owner.
 
 - Mailjet's open and click tracking are off for every message. Click tracking would pass the private invoice link through Mailjet's redirects.
-- `EMAIL_FAILED` covers a refused message, a missing key and a timeout. After a timeout the email may still have been sent, so the server never retries.
+- `EMAIL_FAILED` covers a refused message, a missing setting and a timeout. After a timeout the email may still have been sent, so the server never retries.
 - On staging, an address that is not in `EMAIL_ALLOWLIST` is counted and returns `EMAIL_FAILED`, without calling Mailjet.
 
 ## Other rules

@@ -27,7 +27,11 @@ ORIGINS = {
 
 
 def settings_for(environment: str, **values: Any) -> Settings:
-    defaults = {"mailjet_api_key": API_KEY, "mailjet_secret_key": SECRET_KEY}
+    defaults = {
+        "sender_address": f"{environment}@example.test",
+        "mailjet_api_key": API_KEY,
+        "mailjet_secret_key": SECRET_KEY,
+    }
     return Settings(environment=environment, app_origin=ORIGINS[environment], **defaults | values)
 
 
@@ -124,7 +128,7 @@ def test_an_email_holds_the_whole_invoice(
     [message] = mailjet.messages
     text, html = message.pop("TextPart"), message.pop("HTMLPart")
     assert message == {
-        "From": {"Email": "invoices@cellow.space", "Name": "Kopi Shop via Simple POS"},
+        "From": {"Email": "production@example.test", "Name": "Kopi Shop via Simple POS"},
         "To": [{"Email": ADDRESS}],
         "Subject": "Invoice INV-000012",
         "TrackClicks": "disabled",
@@ -352,6 +356,7 @@ def test_staging_emails_an_allowed_address(
     assert send(client, "CUSTOMER@example.test").status_code == 200
 
     [message] = mailjet.messages
+    assert message["From"]["Email"] == "staging@example.test"
     assert message["Subject"] == "[Staging] Invoice INV-000001"
     assert f"https://staging.example.test/invoice#{TOKEN}" in message["TextPart"]
 
@@ -423,10 +428,11 @@ def test_a_failed_send_counts_and_is_not_repeated(
     assert_private(caplog)
 
 
-def test_a_missing_key_fails_the_send(
-    client: TestClient, db: Database, mailjet: FakeMailjet, use: Callable[..., None]
+@pytest.mark.parametrize("name", ["mailjet_api_key", "mailjet_secret_key", "sender_address"])
+def test_a_missing_setting_fails_the_send(
+    client: TestClient, db: Database, mailjet: FakeMailjet, use: Callable[..., None], name: str
 ) -> None:
-    use("production", mailjet_secret_key=None)
+    use("production", **{name: None})
     save_invoice(db)
 
     assert error_code(send(client)) == (502, "EMAIL_FAILED")

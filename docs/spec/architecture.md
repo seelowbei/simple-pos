@@ -150,13 +150,21 @@ Items without an image, and images that fail to load, show the first letter of t
   "kv_namespaces": [{ "binding": "IMAGES", "id": "local" }],
   "env": {
     "staging": {
-      "vars": { "ENVIRONMENT": "staging", "APP_ORIGIN": "https://pos-staging.cellow.space" },
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "APP_ORIGIN": "https://pos-staging.cellow.space",
+        "SENDER_ADDRESS": "invoices-staging@cellow.space"
+      },
       "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-staging", "database_id": "<id>" }],
       "kv_namespaces": [{ "binding": "IMAGES", "id": "<id>" }],
       "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }
     },
     "production": {
-      "vars": { "ENVIRONMENT": "production", "APP_ORIGIN": "https://pos.cellow.space" },
+      "vars": {
+        "ENVIRONMENT": "production",
+        "APP_ORIGIN": "https://pos.cellow.space",
+        "SENDER_ADDRESS": "invoices@cellow.space"
+      },
       "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-production", "database_id": "<id>" }],
       "kv_namespaces": [{ "binding": "IMAGES", "id": "<id>" }],
       "triggers": { "crons": ["*/10 * * * *", "0 20 * * *"] }

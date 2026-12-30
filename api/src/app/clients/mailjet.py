@@ -4,7 +4,6 @@ from app.clients import http
 from app.config import Settings
 
 SEND_URL = "https://api.mailjet.com/v3.1/send"
-SENDER_ADDRESS = "invoices@cellow.space"
 
 
 class MailjetError(Exception):
@@ -28,8 +27,10 @@ class Mailjet:
         key, secret = self.settings.mailjet_api_key, self.settings.mailjet_secret_key
         if not key or not secret:
             raise MailjetError("MAILJET_API_KEY or MAILJET_SECRET_KEY is missing")
+        if not self.settings.sender_address:
+            raise MailjetError("SENDER_ADDRESS is missing")
         message = {
-            "From": {"Email": SENDER_ADDRESS, "Name": email.sender_name},
+            "From": {"Email": self.settings.sender_address, "Name": email.sender_name},
             "To": [{"Email": email.to}],
             "Subject": email.subject,
             "TextPart": email.text,
