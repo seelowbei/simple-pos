@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from app import hosting_test
 from app.errors import add_error_handlers
 from app.routers import (
     auth,
@@ -49,7 +48,6 @@ def create_app() -> FastAPI:
     add_error_handlers(app)
     for module in ROUTERS:
         app.include_router(module.router, prefix="/api")
-    app.include_router(hosting_test.router, prefix="/api")
     return app
 
 
