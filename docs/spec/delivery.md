@@ -109,4 +109,4 @@ The staging and production workflows shipped during step 1. Production is first 
 - [ ] A file that is not a JPEG, or is over 100 KB, is refused and the item keeps its old image.
 - [ ] Items without an image can still be sold.
 - [ ] Every page is readable in light and dark mode, and QR codes scan in both.
-- [ ] Every system QR shows "Demo: do not pay", and every invoice is marked "Demo".
+- [ ] Every system QR shows "Demo: do not pay", and only demo shop invoices are marked "Demo".

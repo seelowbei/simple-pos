@@ -135,7 +135,6 @@ def test_an_email_holds_the_whole_invoice(
         "TrackOpens": "disabled",
     }
     assert text == (
-        "Demo: not a valid tax document\n\n"
         "Kopi Shop\n1 Test Road Singapore 000001\nGST reg. no. M90000001A\n\n"
         "Simplified tax invoice INV-000012\n30 Dec 2026, 12:05 am\n\n"
         "Kopi O, 10 × $5.00: $50.00\nTeh, 1 × $1,200.00: $1,200.00\n\n"
@@ -163,7 +162,7 @@ def test_a_shop_without_gst_does_not_mention_it(
 
     [message] = mailjet.messages
     for part in ("TextPart", "HTMLPart"):
-        assert "Demo: not a valid tax document" in message[part]
+        assert "Demo" not in message[part]
         assert "Paid by cash." in message[part]
         assert "Subtotal" not in message[part]
         assert "GST" not in message[part]

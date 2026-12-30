@@ -19,11 +19,15 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
 
   return (
     <article>
-      <Notice tone="warning">
-        <strong>{demoMark.label}</strong> {demoMark.text}
-      </Notice>
+      {invoice.is_demo_shop && (
+        <div className="mb-4">
+          <Notice tone="warning">
+            <strong>{demoMark.label}</strong> {demoMark.text}
+          </Notice>
+        </div>
+      )}
 
-      <header className="mt-4">
+      <header>
         <h1 className="text-3xl leading-tight font-semibold wrap-anywhere">{invoice.shop_name}</h1>
         <div className="mt-1 text-[15px] leading-snug wrap-anywhere text-muted-foreground">
           {invoice.shop_address && <p className="whitespace-pre-line">{invoice.shop_address}</p>}

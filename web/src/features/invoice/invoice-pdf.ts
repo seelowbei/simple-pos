@@ -13,7 +13,8 @@ import {
 } from "./invoice-text.ts";
 import { drawText, wrapText, type TextStyle } from "./pdf-text.ts";
 
-const page = { width: 595, height: 842, left: 56, right: 539, top: 92, bottom: 780 };
+const page = { width: 595, height: 842, left: 56, right: 539, top: 56, bottom: 780 };
+const demoBannerSpace = 36;
 const column = { name: 300, qty: 430 };
 const color = { text: "#111111", muted: "#5c5c5c", line: "#d6d6d6" };
 
@@ -23,16 +24,21 @@ const heading: TextStyle = { size: 13, bold: true };
 
 export function buildInvoicePdf(invoice: Invoice): Blob {
   const doc = new jsPDF({ unit: "pt", format: "a4", compress: true });
-  const demo = `${demoMark.label} ${demoMark.text}`;
-  doc.setProperties({ title: invoice.invoice_no, subject: demo, creator: "Simple POS" });
+  const demo = invoice.is_demo_shop ? `${demoMark.label} ${demoMark.text}` : null;
+  const top = page.top + (demo ? demoBannerSpace : 0);
+  doc.setProperties({
+    title: invoice.invoice_no,
+    ...(demo && { subject: demo }),
+    creator: "Simple POS",
+  });
   doc.setLanguage("en-GB");
 
-  let y = page.top;
+  let y = top;
 
   function makeRoom(height: number): boolean {
     if (y + height <= page.bottom) return false;
     doc.addPage();
-    y = page.top;
+    y = top;
     return true;
   }
 
@@ -94,7 +100,7 @@ export function buildInvoicePdf(invoice: Invoice): Blob {
     if (makeRoom(height)) tableHead();
     else if (index > 0) rule(color.line);
 
-    const top = y;
+    const lineTop = y;
     y += 17;
     drawText(doc, String(line.qty), column.qty, y, { ...body, align: "right" });
     drawText(doc, formatCents(line.amount_cents), page.right, y, { ...body, align: "right" });
@@ -103,7 +109,7 @@ export function buildInvoicePdf(invoice: Invoice): Blob {
       const each = `${formatCents(line.unit_price_cents)} each`;
       drawText(doc, each, page.left, y + name.length * 15 - 1, muted);
     }
-    y = top + height;
+    y = lineTop + height;
   });
 
   const gst = gstRow(invoice);
@@ -133,8 +139,10 @@ export function buildInvoicePdf(invoice: Invoice): Blob {
   const pages = doc.getNumberOfPages();
   for (let number = 1; number <= pages; number++) {
     doc.setPage(number);
-    doc.setFillColor("#fdeccb").roundedRect(page.left, 40, page.right - page.left, 30, 6, 6, "F");
-    drawText(doc, demo, page.left + 12, 59, { size: 11, bold: true, color: "#734500" });
+    if (demo) {
+      doc.setFillColor("#fdeccb").roundedRect(page.left, 40, page.right - page.left, 30, 6, 6, "F");
+      drawText(doc, demo, page.left + 12, 59, { size: 11, bold: true, color: "#734500" });
+    }
     if (pages > 1) {
       drawText(doc, `${invoice.invoice_no}, page ${number} of ${pages}`, page.right, 812, {
         ...muted,
