@@ -17,6 +17,7 @@ export function useMenu() {
   });
   return {
     shopName: isPending ? "" : (shop?.shop_name ?? "POS Demo"),
+    isDemo: shop?.is_demo ?? false,
     onSignOut: () => signOut.mutate(),
   };
 }
