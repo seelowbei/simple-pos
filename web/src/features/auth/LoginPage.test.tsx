@@ -26,6 +26,33 @@ test("signs in with Google through the API", async () => {
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
+test("asks people using Google to confirm their age and agree to the terms", async () => {
+  open();
+  const terms = await screen.findByRole("link", { name: "Terms of use" });
+  const privacy = screen.getByRole("link", { name: "Privacy policy" });
+  expect(terms.closest("p")?.textContent).toBe(
+    "By continuing with Google, you confirm that you are 18 or over and agree to the Terms of use and the Privacy policy.",
+  );
+  expect(terms.getAttribute("href")).toBe("https://cellow.space/pos/terms");
+  expect(privacy.getAttribute("href")).toBe("https://cellow.space/pos/privacy");
+});
+
+test("staging links to the staging terms and privacy policy", async () => {
+  server.use(
+    http.get("/api/health", ({ response }) =>
+      response(200).json({ status: "ok", environment: "staging" }),
+    ),
+  );
+  open();
+  expect(await screen.findByText("STAGING")).toBeDefined();
+  expect(screen.getByRole("link", { name: "Terms of use" }).getAttribute("href")).toBe(
+    "https://main-staging.cellow.space/pos/terms",
+  );
+  expect(screen.getByRole("link", { name: "Privacy policy" }).getAttribute("href")).toBe(
+    "https://main-staging.cellow.space/pos/privacy",
+  );
+});
+
 test("the demo opens the sale page and cannot be started twice", async () => {
   let calls = 0;
   server.use(

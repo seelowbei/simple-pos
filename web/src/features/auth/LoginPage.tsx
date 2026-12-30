@@ -5,7 +5,10 @@ import { Button } from "../../components/ui/Button.tsx";
 import { buttonVariants } from "../../components/ui/button-variants.ts";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { api, ApiError, request } from "../../lib/api.ts";
+import { useEnvironment } from "../../lib/environment.ts";
 import { shopQuery } from "../../lib/shop.ts";
+
+const legalLink = "font-semibold text-foreground underline";
 
 function demoProblem(error: Error) {
   const code = error instanceof ApiError ? error.code : "UNKNOWN";
@@ -20,6 +23,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [search] = useSearchParams();
+  const legalSite =
+    useEnvironment() === "staging" ? "https://main-staging.cellow.space" : "https://cellow.space";
   const { state } = useLocation() as { state: { signedOut?: boolean } | null };
 
   const demo = useMutation({
@@ -55,6 +60,22 @@ export default function LoginPage() {
         <a href="/api/auth/google/login" className={buttonVariants({ size: "large" })}>
           Sign in with Google
         </a>
+        <p className="text-center text-sm text-muted-foreground">
+          By continuing with Google, you confirm that you are 18 or over and agree to the{" "}
+          <a href={`${legalSite}/pos/terms`} target="_blank" rel="noreferrer" className={legalLink}>
+            Terms of use
+          </a>{" "}
+          and the{" "}
+          <a
+            href={`${legalSite}/pos/privacy`}
+            target="_blank"
+            rel="noreferrer"
+            className={legalLink}
+          >
+            Privacy policy
+          </a>
+          .
+        </p>
         <Button variant="outline" size="large" busy={demo.isPending} onClick={() => demo.mutate()}>
           {demo.isPending ? "Opening the demo…" : "Try the demo"}
         </Button>

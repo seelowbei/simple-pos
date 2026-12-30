@@ -13,6 +13,7 @@ Three environments run the same code. Only configuration and data differ. Stripe
 | Stripe (one shared sandbox, a secret key and webhook secret for each) | Webhook forwarded by the Stripe CLI | Registered webhook | Registered webhook |
 | Email | Not sent, but counted; the log shows only that a send was requested | Sent only to allowed addresses, with "[Staging]" in the subject | Sent to customers |
 | Secrets | `.dev.vars` | Worker secrets | Worker secrets |
+| Terms and privacy links | `https://cellow.space/pos/` | `https://main-staging.cellow.space/pos/` | `https://cellow.space/pos/` |
 | Banner | "LOCAL" | "STAGING" | Demo shop banner only |
 | Scheduled jobs | Run by hand | On schedule | On schedule |
 
