@@ -2735,7 +2735,6 @@
           "IMAGE_INVALID",
           "LIMIT_REACHED",
           "INTERNAL_ERROR",
-          "NOT_IMPLEMENTED",
           "STRIPE_ERROR",
           "PAYMENT_UNCERTAIN",
           "EMAIL_FAILED",
