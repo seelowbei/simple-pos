@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { api, d1, state } from "./database.ts";
-import { PORT, SHOPS, SIGNING_PHRASE, STRIPE_PORT } from "./settings.ts";
+import { PEOPLE, PORT, SHOPS, SIGNING_PHRASE, STRIPE_PORT } from "./settings.ts";
 import { startStripe } from "./stripe.ts";
 
 const seed = join(state, "shops.sql");
@@ -11,8 +11,9 @@ const seed = join(state, "shops.sql");
 rmSync(state, { recursive: true, force: true });
 mkdirSync(state, { recursive: true });
 
+const hash = (session: string) => createHash("sha256").update(session).digest("hex");
+
 const shops = Object.entries(SHOPS).map(([shop, session]) => {
-  const sessionHash = createHash("sha256").update(session).digest("hex");
   return `
     INSERT INTO owners (id, google_sub, email, shop_name, created_at)
       VALUES ('${shop}', '${shop}', '${shop}@example.com', '${shop}', '2026-01-01T00:00:00Z');
@@ -22,9 +23,22 @@ const shops = Object.entries(SHOPS).map(([shop, session]) => {
     INSERT INTO memberships (shop_id, user_id, role, joined_at)
       VALUES ('${shop}', 'user-${shop}', 'owner', '2026-01-01T00:00:00Z');
     INSERT INTO member_sessions (id_hash, user_id, shop_id, expires_at)
-      VALUES ('${sessionHash}', 'user-${shop}', '${shop}', '2100-01-01T00:00:00Z');`;
+      VALUES ('${hash(session)}', 'user-${shop}', '${shop}', '2100-01-01T00:00:00Z');`;
 });
-writeFileSync(seed, shops.join("\n"));
+const joinAsCashier = (user: string, shop: string) => `
+    INSERT INTO memberships (shop_id, user_id, role, joined_at)
+      VALUES ('${shop}', 'user-${user}', 'cashier', '2026-02-01T00:00:00Z');`;
+const people = Object.entries(PEOPLE).map(
+  ([person, { session, cashierIn }]) => `
+    INSERT INTO users (id, google_sub, email, legal_accepted_at, created_at)
+      VALUES ('user-${person}', '${person}', '${person}@example.com', '2026-01-01T00:00:00Z',
+        '2026-01-01T00:00:00Z');
+    ${cashierIn ? joinAsCashier(person, cashierIn) : ""}
+    INSERT INTO member_sessions (id_hash, user_id, shop_id, expires_at)
+      VALUES ('${hash(session)}', 'user-${person}', ${cashierIn ? `'${cashierIn}'` : "NULL"},
+        '2100-01-01T00:00:00Z');`,
+);
+writeFileSync(seed, [...shops, ...people, joinAsCashier("twoShops", "cashierSale")].join("\n"));
 d1("migrations", "apply", "DB");
 d1("execute", "DB", "--file", seed);
 
