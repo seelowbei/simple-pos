@@ -11,7 +11,7 @@ Three environments run the same code. Only configuration and data differ. Stripe
 | Item images | Local KV | KV `simple-pos-staging-images` | KV `simple-pos-production-images` |
 | Google login | Client with a localhost redirect | Own client | Own client |
 | Stripe (one shared sandbox, a secret key and webhook secret for each) | Webhook forwarded by the Stripe CLI | Registered webhook | Registered webhook |
-| Email | Not sent; the log shows only that a send was requested | Sent only to allowed addresses, with "[Staging]" in the subject | Sent to customers |
+| Email | Not sent, but counted; the log shows only that a send was requested | Sent only to allowed addresses, with "[Staging]" in the subject | Sent to customers |
 | Secrets | `.dev.vars` | Worker secrets | Worker secrets |
 | Banner | "LOCAL" | "STAGING" | Demo shop banner only |
 | Scheduled jobs | Run by hand | On schedule | On schedule |
