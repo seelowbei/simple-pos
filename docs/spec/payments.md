@@ -11,7 +11,7 @@ An order is `pending`, then `paid` or `cancelled`. Every payment method ends in 
 
 **Stripe PayNow is for the demo shop only.** Stripe is in test mode in every environment, so a real shop would receive no money from it. Other shops have no Stripe settings, are never offered it, and get `PAYNOW_UNAVAILABLE` if they ask for it.
 
-**Which methods to show:** the demo shop shows Cash, "SG PayNow" (its system QR) and "Stripe PayNow". Other shops show Cash and "PayNow", which is their own system QR. A method that cannot be used is disabled, with the reason. For other shops the reason links to payment settings. A QR is made only after the cashier chooses its method. Changing method closes a live Stripe attempt first.
+**Which methods to show:** the demo shop shows Cash, "SG PayNow" (its system QR) and "Stripe PayNow". Other shops show Cash and "PayNow", which is their own system QR. A method that cannot be used is disabled, with the reason. For other shops the reason links to payment settings, or asks a cashier to tell the shop owner. A QR is made only after the cashier chooses its method. Changing method closes a live Stripe attempt first.
 
 ## Stripe PayNow
 

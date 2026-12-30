@@ -111,3 +111,16 @@ The staging and production workflows shipped during step 1. Production is first 
 - [ ] Every page is readable in light and dark mode, and QR codes scan in both.
 - [ ] Only the demo shop offers Stripe PayNow, and no shop has Stripe settings.
 - [ ] Only the demo shop's system QR shows "Demo: do not pay", and only its invoices are marked "Demo".
+
+**Shop membership**
+- [x] A cashier can complete a sale with each payment method, and gets `OWNER_ONLY` from every owner route.
+- [x] A removed cashier's next request is refused, in every open browser.
+- [x] A person signed in with another address cannot see or accept an invitation.
+- [x] An expired or cancelled invitation cannot be accepted.
+- [x] A new person with an invitation gets no shop and no welcome email unless they create a shop.
+- [x] An owner from before the change signs in and finds the same shop and data.
+- [ ] The previous release refuses a cashier's session.
+- [x] A person in two shops sees only the current shop's data, and switching clears the cart.
+- [x] Deleting an account removes the person's own shop and leaves other shops' orders in place.
+- [x] The 21st invitation email in a day is refused, even when requests arrive together.
+- [x] The demo shop sends no invitations and its team cannot change.
