@@ -28,6 +28,16 @@ class StripeAccount:
     paynow_active: bool
 
     @classmethod
+    def new(cls, account_id: str) -> StripeAccount:
+        return cls(
+            id=account_id,
+            charges_enabled=False,
+            details_submitted=False,
+            needs_information=True,
+            paynow_active=False,
+        )
+
+    @classmethod
     def read(cls, body: dict[str, Any]) -> StripeAccount:
         requirements = body.get("requirements") or {}
         return cls(

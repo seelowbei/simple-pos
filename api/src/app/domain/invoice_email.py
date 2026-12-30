@@ -49,7 +49,7 @@ def write_invoice_email(invoice: PublicInvoice, url: str) -> InvoiceEmail:
     refunds = _refunds(invoice)
     return InvoiceEmail(
         sender_name=f"{shop} via Simple POS",
-        subject=f"Invoice {number}",
+        subject=f"Invoice {number} from {shop}",
         text=_text(heading, details, items, amounts, note, refunds, url),
         html=_html(heading, details, items, amounts, note, refunds, url),
     )

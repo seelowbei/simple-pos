@@ -60,7 +60,9 @@ async def connect(db: Database, stripe: Stripe, owner_id: str) -> str:
         )
     except StripeError as error:
         logger.warning("Connecting Stripe failed: %s", error)
-        raise AppError(ErrorCode.STRIPE_ERROR, "Stripe did not answer. Try again.") from None
+        raise AppError(
+            ErrorCode.STRIPE_ERROR, "Stripe refused the request or did not answer."
+        ) from None
 
 
 async def disconnect(db: Database, owner_id: str) -> StripeLink:

@@ -45,18 +45,19 @@ def test_connecting_creates_an_account_and_opens_onboarding(
     assert link(db) == ("acct_new1", 1, "incomplete")
     account, onboarding = (form for _, form in stripe.requests)
     assert account == {
-        "country": "SG",
-        "controller[stripe_dashboard][type]": "full",
-        "controller[fees][payer]": "account",
-        "controller[losses][payments]": "stripe",
-        "controller[requirement_collection]": "stripe",
-        "capabilities[paynow_payments][requested]": "true",
+        "dashboard": "full",
+        "identity": {"country": "SG"},
+        "configuration": {"merchant": {"capabilities": {"paynow_payments": {"requested": True}}}},
+        "defaults": {
+            "responsibilities": {"fees_collector": "stripe", "losses_collector": "stripe"}
+        },
     }
     assert onboarding == {
         "account": "acct_new1",
-        "type": "account_onboarding",
-        "return_url": SETTINGS_PAGE,
-        "refresh_url": SETTINGS_PAGE,
+        "use_case": {
+            "type": "account_onboarding",
+            "account_onboarding": {"return_url": SETTINGS_PAGE, "refresh_url": SETTINGS_PAGE},
+        },
     }
 
 
@@ -126,6 +127,18 @@ def test_connecting_while_stripe_does_not_answer(
 
     assert failure(response) == (502, "STRIPE_ERROR")
     assert "private" not in response.text
+
+
+def test_a_refused_connect_logs_where_to_find_it_in_stripe(
+    signed_in: TestClient, stripe: FakeStripe, caplog: Any
+) -> None:
+    answer = refusal(403, "more_permissions_required")
+    answer.headers["Request-Id"] = "req_fake"
+    stripe.answers["POST accounts"] = answer
+
+    assert failure(signed_in.post("/api/stripe/connect")) == (502, "STRIPE_ERROR")
+    assert "POST accounts returned 403 more_permissions_required (req_fake)" in caplog.text
+    assert "private" not in caplog.text
 
 
 def test_an_unreadable_account_is_not_replaced(

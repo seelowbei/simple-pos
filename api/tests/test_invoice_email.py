@@ -130,7 +130,7 @@ def test_an_email_holds_the_whole_invoice(
     assert message == {
         "From": {"Email": "production@example.test", "Name": "Kopi Shop via Simple POS"},
         "To": [{"Email": ADDRESS}],
-        "Subject": "Invoice INV-000012",
+        "Subject": "Invoice INV-000012 from Kopi Shop",
         "TrackClicks": "disabled",
         "TrackOpens": "disabled",
     }
@@ -310,7 +310,9 @@ def test_each_invoice_has_its_own_limit(
 
     assert error_code(send(client)) == (429, "LIMIT_REACHED")
     assert send(client, token="other").json() == {"emails_left": 2}
-    assert [message["Subject"] for message in mailjet.messages] == ["Invoice INV-000002"]
+    assert [message["Subject"] for message in mailjet.messages] == [
+        "Invoice INV-000002 from Kopi Shop"
+    ]
 
 
 @pytest.mark.usefixtures("live")
@@ -356,7 +358,7 @@ def test_staging_emails_an_allowed_address(
 
     [message] = mailjet.messages
     assert message["From"]["Email"] == "staging@example.test"
-    assert message["Subject"] == "[Staging] Invoice INV-000001"
+    assert message["Subject"] == "[Staging] Invoice INV-000001 from Kopi Shop"
     assert f"https://staging.example.test/invoice#{TOKEN}" in message["TextPart"]
 
 

@@ -13,7 +13,7 @@ from pydantic import (
 Environment = Literal["local", "staging", "production"]
 PayNowType = Literal["mobile", "uen"]
 
-STRIPE_API_URL = "https://api.stripe.com/v1"
+STRIPE_API_URL = "https://api.stripe.com"
 STRIPE_TEST_KEY_PREFIXES = ("sk_test_", "rk_test_")
 
 

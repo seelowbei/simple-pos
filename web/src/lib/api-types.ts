@@ -877,7 +877,7 @@ export interface components {
         };
         /**
          * PayNowDetailsOut
-         * @description `preview_qr_data` moves real money. Always show "Demo: do not pay" next to it.
+         * @description `preview_qr_data` moves real money. Show "Demo: do not pay" next to it in the demo shop.
          */
         PayNowDetailsOut: {
             /**
@@ -1220,7 +1220,7 @@ export interface components {
         };
         /**
          * SystemQr
-         * @description Moves real money. Always show "Demo: do not pay" next to it.
+         * @description Moves real money. Show "Demo: do not pay" next to it in the demo shop.
          */
         SystemQr: {
             /**

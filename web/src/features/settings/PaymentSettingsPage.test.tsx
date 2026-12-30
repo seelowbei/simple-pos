@@ -64,7 +64,7 @@ function recordSaves() {
   return saves;
 }
 
-test("shows a loading state, then the saved details and the QR with its warning", async () => {
+test("shows a loading state, then the saved details and the QR", async () => {
   let answer = () => {};
   const answered = new Promise<void>((resolve) => (answer = resolve));
   server.use(
@@ -83,7 +83,7 @@ test("shows a loading state, then the saved details and the QR with its warning"
   expect(
     await (await preview()).findByRole("img", { name: "Preview of the shop’s own PayNow QR" }),
   ).toBeDefined();
-  expect((await preview()).getByText("Demo: do not pay")).toBeDefined();
+  expect(screen.queryByText("Demo: do not pay")).toBeNull();
   expect(screen.getByRole("link", { name: "Payments" }).getAttribute("aria-current")).toBe("page");
 });
 
@@ -132,7 +132,7 @@ test("going back from Stripe frees the button and reads the status again", async
 });
 
 test.each([
-  ["Stripe", () => failure("STRIPE_ERROR", 502), /Stripe isn’t responding/],
+  ["Stripe", () => failure("STRIPE_ERROR", 502), /Stripe refused the request or didn’t answer/],
   ["the server", () => failure("INTERNAL_ERROR", 500), /Something went wrong on our side/],
   ["the connection", () => HttpResponse.error(), /Check your connection/],
 ])("says so when %s fails while connecting", async (_name, answer, message) => {
@@ -210,7 +210,6 @@ test("saves PayNow details and shows the QR from the answer", async () => {
   answerWith({ paynow: null });
   openPage();
   expect((await preview()).getByText(/Save your PayNow details/)).toBeDefined();
-  expect(screen.queryByText("Demo: do not pay")).toBeNull();
 
   await userEvent.selectOptions(await field("Pay to"), "Mobile number");
   await retype("Mobile number", "0000 0000");
@@ -229,7 +228,6 @@ test("saves PayNow details and shows the QR from the answer", async () => {
   ]);
   expect((await field("Mobile number")).value).toBe("+6500000000");
   expect(await (await preview()).findByRole("img")).toBeDefined();
-  expect((await preview()).getByText("Demo: do not pay")).toBeDefined();
 
   await retype("Display name", "ANOTHER");
   expect(screen.queryByText("PayNow details saved.")).toBeNull();

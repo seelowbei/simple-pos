@@ -86,17 +86,20 @@ async function answer(request: IncomingMessage): Promise<[number, object | strin
     return [searchParams.get("webhook") === "off" ? 200 : await sendWebhook(payment), {}];
   }
   switch (`${request.method} ${name}`) {
-    case "POST accounts": {
+    case "POST core": {
+      if (id === "account_links") {
+        const link = JSON.parse(body);
+        const { return_url } = link.use_case.account_onboarding;
+        const query = new URLSearchParams({ return_url });
+        return [200, { url: `${address}/onboarding/${link.account}?${query}` }];
+      }
+      if (id !== "accounts") break;
       const created = `acct_${accounts.size + 1}`;
       accounts.set(created, false);
-      return [200, account(created)];
+      return [200, { id: created, object: "v2.core.account" }];
     }
     case "GET accounts":
       return [200, account(id!)];
-    case "POST account_links": {
-      const query = new URLSearchParams({ return_url: form.get("return_url")! });
-      return [200, { url: `${address}/onboarding/${form.get("account")}?${query}` }];
-    }
     case "POST payment_intents": {
       if (!id) {
         const { "stripe-account": accountId, "idempotency-key": attempt } = request.headers;

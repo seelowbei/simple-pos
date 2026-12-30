@@ -23,7 +23,7 @@ class StripeQr(BaseModel):
 
 
 class SystemQr(BaseModel):
-    """Moves real money. Always show "Demo: do not pay" next to it."""
+    """Moves real money. Show "Demo: do not pay" next to it in the demo shop."""
 
     method: Literal["system"]
     amount_cents: int

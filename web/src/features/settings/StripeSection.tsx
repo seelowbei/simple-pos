@@ -132,7 +132,7 @@ function connectAdvice(error: Error): string {
     case "NETWORK":
       return "We couldn’t reach the server. Check your connection and try again.";
     case "STRIPE_ERROR":
-      return "Stripe isn’t responding. Try again in a few minutes.";
+      return "Stripe refused the request or didn’t answer. Try again in a few minutes. If it keeps happening, this app’s own Stripe setup needs fixing.";
     case "DEMO_LOCKED":
       return "The demo shop’s settings can’t be changed.";
     default:

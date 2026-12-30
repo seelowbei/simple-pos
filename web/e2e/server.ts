@@ -35,7 +35,7 @@ const variables = [
   "IP_HASH_KEY:end-to-end-check",
   "STRIPE_SECRET_KEY:sk_test_end_to_end",
   `STRIPE_WEBHOOK_SECRET:${SIGNING_PHRASE}`,
-  `STRIPE_API_URL:http://localhost:${STRIPE_PORT}/v1`,
+  `STRIPE_API_URL:http://localhost:${STRIPE_PORT}`,
 ];
 startStripe();
 spawn(

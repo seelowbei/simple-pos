@@ -28,14 +28,14 @@ test("a shop saves its PayNow details and takes a payment with its own QR", asyn
   await page.getByLabel("This is my own mobile number or UEN").check();
   await page.getByRole("button", { name: "Save PayNow details" }).click();
   await expect(page.getByRole("img", { name: /^Preview/ })).toBeVisible();
-  await expect(page.getByText("Demo: do not pay")).toBeVisible();
+  await expect(page.getByText("Demo: do not pay")).toBeHidden();
 
   const qr = await qrFrom(page, startPayment(page, "Rental deposit"));
   expect(qr).toContain("SG.PAYNOW");
   expect(qr).toContain("540540.00");
   expect(qr).toContain("ORD-000001");
   await expect(page.getByRole("img", { name: "The shop’s own PayNow QR" })).toBeVisible();
-  await expect(page.getByText("Demo: do not pay")).toBeVisible();
+  await expect(page.getByText("Demo: do not pay")).toBeHidden();
   await page.getByRole("button", { name: "Payment received" }).click();
   await expect(page.getByText("$40.00 paid")).toBeVisible();
   await expect(invoiceLink(page)).toBeVisible();

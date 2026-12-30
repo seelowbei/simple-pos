@@ -62,7 +62,7 @@ At the same width, the payment page drops the order summary and shows the number
 | Screen | Contents |
 | --- | --- |
 | PayNow | Amount, QR and payment status, with "Check payment" and "New QR" at the bottom |
-| Shop's own QR | Amount, QR, "Demo: do not pay" and the bank app reminder, with "Payment received" at the bottom |
+| Shop's own QR | Amount, QR, "Demo: do not pay" in the demo shop only, and the bank app reminder, with "Payment received" at the bottom |
 | Cash | Amount to pay, cash received, quick amounts and a keypad, with the change and "Record cash payment" at the bottom |
 | Payment done | Amount paid, change to give and the invoice QR, with "New sale" at the bottom |
 

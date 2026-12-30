@@ -15,9 +15,11 @@ An order is `pending`, then `paid` or `cancelled`. Every payment method ends in 
 
 ### Connecting an account
 
-1. Create a connected account in Singapore with full Dashboard access: `stripe_dashboard.type=full`, `fees.payer=account`, `losses.payments=stripe`, `requirement_collection=stripe`. Request the `paynow_payments` capability.
-2. Send the owner to Stripe-hosted onboarding.
+1. Create a connected account in Singapore with `POST /v2/core/accounts`: `dashboard=full`, `fees_collector=stripe`, `losses_collector=stripe`. Request the `paynow_payments` capability in the merchant configuration.
+2. Send the owner to Stripe-hosted onboarding, with a link from `POST /v2/core/account_links`.
 3. On return, and on every `account.updated` event, fetch the account from Stripe and save its status. Stripe returns the owner to `/settings/payments`, so `GET /settings/payments` does the fetch until the account is `ready`. If Stripe does not answer, it returns the saved status.
+
+Only these two calls use Stripe's v2 API, which needs a `Stripe-Version` header. On 30 Dec 2026 Stripe refused to create accounts through v1, because this is a new Connect platform. Everything else stays on v1, which [accepts accounts made through v2](https://docs.stripe.com/connect/accounts-v2/migrate-integration) and still sends `account.updated` for them.
 
 Stripe's hosted onboarding has no OAuth step, so there is no `state` to check. If a reconnected account is already set up, the owner goes straight back to the settings page. The demo shop is linked to `DEMO_STRIPE_ACCOUNT_ID` at demo sign-in.
 
@@ -111,7 +113,7 @@ The server builds the text and the browser draws the QR.
 
 This layout is from general knowledge of the format, not a checked source. The bank-app acceptance check must pass before release; compare the decoded details and do not send the payment.
 
-- Every system QR, including the preview in settings, shows "Demo: do not pay" next to it.
+- The demo shop's system QR, including the preview in settings, shows "Demo: do not pay" next to it. Other shops' QRs do not. If the page cannot tell which shop it is, it shows the label.
 - The preview asks for $0.01 with the reference `PREVIEW`, so it has the same layout as a real one.
 - Owners must tick "This is my own mobile number or UEN" when saving.
 - A mobile number has 8 digits after `+65`. A UEN has 9 to 13 letters and digits. Spaces and hyphens are removed, and nothing checks that the number is registered for PayNow.

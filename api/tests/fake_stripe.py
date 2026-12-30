@@ -58,7 +58,7 @@ class FakeStripe:
 
     def __init__(self) -> None:
         self.calls: list[str] = []
-        self.requests: list[tuple[dict[str, str], dict[str, str]]] = []
+        self.requests: list[tuple[dict[str, str], dict[str, Any]]] = []
         self.payments: dict[str, dict[str, Any]] = {}
         self.accounts: dict[str, dict[str, Any]] = {}
         self.keys: dict[str, str] = {}
@@ -97,14 +97,25 @@ class FakeStripe:
         return payment
 
     async def send(
-        self, method: str, url: str, *, headers: dict[str, str], data: dict[str, str] | None
+        self,
+        method: str,
+        url: str,
+        *,
+        headers: dict[str, str],
+        data: dict[str, str] | None,
+        json: dict[str, Any] | None,
     ) -> httpx2.Response:
-        assert url.startswith("https://api.stripe.com/v1/")
+        base = "https://api.stripe.com/" + ("v1/" if json is None else "v2/core/")
+        assert url.startswith(base)
+        assert ("Stripe-Version" in headers) == (json is not None)
         assert headers["Authorization"] == f"Bearer {SECRET_KEY}"
-        parts = url.removeprefix("https://api.stripe.com/v1/").split("/")
+        parts = url.removeprefix(base).split("/")
         name = " ".join([method, parts[0], *parts[2:]])
         self.calls.append(name)
-        self.requests.append((headers, data or {}))
+        body = data or json or {}
+        self.requests.append((headers, body))
+        # Stripe refuses new platforms that create accounts through v1.
+        assert json is not None or name not in ("POST accounts", "POST account_links")
         if hook := self.before.pop(name, None):
             hook()
         answer = self.answers.get(name)
@@ -114,20 +125,21 @@ class FakeStripe:
             return answer
         if headers.get("Stripe-Account") in self.revoked:
             return refusal(403, "account_invalid")
-        response = self._answer(name, parts, headers, data or {})
+        response = self._answer(name, parts, headers, body)
         if name in self.lost:
             self.lost.remove(name)
             raise http.ConnectionFailed("ReadTimeout")
         return response
 
     def _answer(
-        self, name: str, parts: list[str], headers: dict[str, str], data: dict[str, str]
+        self, name: str, parts: list[str], headers: dict[str, str], data: dict[str, Any]
     ) -> httpx2.Response:
         match name:
             case "POST accounts":
                 account_id = f"acct_new{len(self.accounts) + 1}"
                 new = {"charges_enabled": False, "details_submitted": False, "capabilities": {}}
-                return reply(200, self.add_account(account_id, **new))
+                self.add_account(account_id, **new)
+                return reply(200, {"id": account_id, "object": "v2.core.account"})
             case "GET accounts":
                 found = self.accounts.get(parts[1])
                 return reply(200, found) if found else refusal(403, "account_invalid")
