@@ -108,6 +108,10 @@ export const shopHandlers = [
     signOut();
     return response(204).empty();
   }),
+  http.post("/api/auth/logout-everywhere", ({ response }) => {
+    signOut();
+    return response(204).empty();
+  }),
   http.post("/api/me/invitations/{invitation_id}/accept", ({ params, response }) => {
     const me = readMe();
     const invitation = me.invitations.find(({ id }) => id === params.invitation_id);

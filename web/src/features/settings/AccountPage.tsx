@@ -9,6 +9,7 @@ import { cn } from "../../lib/cn.ts";
 import { useMe, useShop } from "../../lib/shop.ts";
 import { LeaveShop } from "./LeaveShop.tsx";
 import { SettingsTabs } from "./SettingsTabs.tsx";
+import { SignOutEverywhere } from "./SignOutEverywhere.tsx";
 
 export default function AccountPage() {
   const isOwner = useShop().data?.role === "owner";
@@ -39,6 +40,7 @@ function Account() {
       </Notice>
     ) : (
       <div className="space-y-8">
+        <SignOutEverywhere />
         {shop.role === "cashier" && <LeaveShop shop={shop} />}
         <DeleteAccount me={me.data} />
       </div>

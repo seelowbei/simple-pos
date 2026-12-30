@@ -196,7 +196,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | `/settings` | Read-only in the demo shop |
 | `/settings/payments` | Read-only in the demo shop |
 | `/settings/team` | "Invite cashier", then members with "Remove", then invitations with "Send again" and "Cancel". Read-only sample in the demo shop |
-| `/settings/account` | "Delete account", and "Leave shop" for a cashier, who sees no other settings tab. The demo shop shows a notice instead |
+| `/settings/account` | "Sign out everywhere", "Delete account", and "Leave shop" for a cashier, who sees no other settings tab. The demo shop shows a notice instead |
 | `/invoice#token` | Public. View, PDF and email. Demo shop invoices have no email option. |
 
 Every other page needs a session. A cashier can open only `/pos`, `/pay`, `/done` and `/settings/account`; an owner page opened by its address goes to `/pos`.

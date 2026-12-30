@@ -126,6 +126,7 @@ These work the same way at every width. A message sits where the missing content
 | No longer in the shop | Goes to the start page with "You no longer have access to …" |
 | Shop did not switch | Says which shop is still open, and keeps the sale |
 | Invitation email not sent | Says the person is invited, and asks the owner to tell them the app's address |
+| Not signed out everywhere | Says so in that section of the Account page. The person stays signed in, and the sale is kept |
 | Account not deleted | Says so in the dialog and keeps it open, so the person can try again |
 | Page did not open, or crashed | "This page didn't open", with "Try again". Cashier pages keep the menus. |
 | Page or record not found | "We can't find that page", with a link to Sell |

@@ -15,6 +15,7 @@ export const SHOPS = {
   cashierSale: "end-to-end-cashier-sale",
   inviting: "end-to-end-inviting",
   twoShops: "end-to-end-two-shops",
+  twoDevices: "end-to-end-two-devices",
 };
 
 /** People without a shop of their own. Each starts signed in, in the shop where they are a cashier. */

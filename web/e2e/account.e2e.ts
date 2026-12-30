@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -53,4 +54,32 @@ test("an owner deletes the account, with its orders, invoices and photos", async
   await page.goto(invoice!);
   await page.reload();
   await expect(page.getByRole("heading", { name: "We can’t find that invoice" })).toBeVisible();
+});
+
+test("signing out everywhere ends the session on another device", async ({ browser }) => {
+  const otherSession = "end-to-end-other-device";
+  const hash = createHash("sha256").update(otherSession).digest("hex");
+  query(`
+    INSERT INTO member_sessions (id_hash, user_id, shop_id, expires_at)
+      VALUES ('${hash}', 'user-twoDevices', 'twoDevices', '2100-01-01T00:00:00Z')`);
+  const [here, there] = await Promise.all([browser.newContext(), browser.newContext()]);
+  await signIn(here, SHOPS.twoDevices);
+  await signIn(there, otherSession);
+  const page = await here.newPage();
+  const otherPage = await there.newPage();
+  await otherPage.goto("/orders");
+  await expect(otherPage.getByRole("heading", { name: "Orders" }).first()).toBeVisible();
+
+  await page.goto("/settings/account");
+  await page.getByRole("button", { name: "Sign out everywhere" }).click();
+  await expect(page.getByText("You’re signed out on every device.")).toBeVisible();
+  expect((await here.cookies()).map((cookie) => cookie.name)).not.toContain("session");
+
+  await otherPage.getByRole("link", { name: "Items" }).click();
+  await expect(otherPage.getByText("You’ve been signed out.")).toBeVisible();
+  await expect(otherPage).toHaveURL("/login");
+  expect(query("SELECT * FROM member_sessions WHERE user_id = 'user-twoDevices'")).toEqual([]);
+
+  await page.goto("/pos");
+  await expect(page).toHaveURL("/login");
 });
