@@ -48,20 +48,22 @@ export const items: Schemas["ItemOut"][] = [
   },
 ];
 
-const find = (id: string) => items.find((item) => item.id === id);
+const newItem: Schemas["ItemOut"] = {
+  id: "item-new",
+  name: "New item",
+  sku: null,
+  price_cents: 100,
+  image_url: null,
+  active: true,
+};
+
+const find = (id: string) => [...items, newItem].find((item) => item.id === id);
 
 export const itemHandlers = [
   http.get("/api/items", ({ response }) => response(200).json(items)),
   http.post("/api/items", async ({ request, response }) => {
     const { name, sku = null, price_cents } = await request.json();
-    return response(201).json({
-      id: "item-new",
-      name,
-      sku,
-      price_cents,
-      image_url: null,
-      active: true,
-    });
+    return response(201).json({ ...newItem, name, sku, price_cents });
   }),
   http.patch("/api/items/{item_id}", async ({ params, request, response }) => {
     const item = find(params.item_id);
