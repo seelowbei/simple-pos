@@ -9,9 +9,7 @@ const BORDER = 4;
 
 type QrCodeProps = {
   data: string;
-  /** What scanning it does, for screen readers. */
   label: string;
-  /** Sets the size, such as `w-60`. */
   className?: string;
 };
 
