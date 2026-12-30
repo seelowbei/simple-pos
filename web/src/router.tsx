@@ -64,6 +64,10 @@ export const routes: RouteObject[] = [
                     path: "settings/payments",
                     lazy: page(() => import("./features/settings/PaymentSettingsPage.tsx")),
                   },
+                  {
+                    path: "settings/team",
+                    lazy: page(() => import("./features/settings/TeamPage.tsx")),
+                  },
                 ],
               },
               { path: "*", lazy: page(() => import("./components/layout/NotFoundPage.tsx")) },

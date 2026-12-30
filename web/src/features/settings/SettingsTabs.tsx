@@ -4,6 +4,7 @@ import { cn } from "../../lib/cn.ts";
 const tabs = [
   { to: "/settings", label: "Shop" },
   { to: "/settings/payments", label: "Payments" },
+  { to: "/settings/team", label: "Team" },
   { to: "/settings/account", label: "Account" },
 ];
 

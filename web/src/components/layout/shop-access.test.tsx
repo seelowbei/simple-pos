@@ -44,15 +44,20 @@ test("a cashier's menu has only Sell and Account", async () => {
   expect((await menu()).getByRole("button", { name: "Sign out" })).toBeDefined();
 });
 
-test.each(["/orders", "/items", "/promos", "/reports", "/settings", "/settings/payments"])(
-  "a cashier who opens %s goes to Sell, and nothing is asked for it",
-  async (path) => {
-    const router = open("cashier", path);
-    await waitFor(() => expect(router.state.location.pathname).toBe("/pos"));
-    await screen.findByRole("button", { name: /^Kopi O/ });
-    expect(new Set(calls)).toEqual(new Set(["GET /api/me", "GET /api/health", "GET /api/items"]));
-  },
-);
+test.each([
+  "/orders",
+  "/items",
+  "/promos",
+  "/reports",
+  "/settings",
+  "/settings/payments",
+  "/settings/team",
+])("a cashier who opens %s goes to Sell, and nothing is asked for it", async (path) => {
+  const router = open("cashier", path);
+  await waitFor(() => expect(router.state.location.pathname).toBe("/pos"));
+  await screen.findByRole("button", { name: /^Kopi O/ });
+  expect(new Set(calls)).toEqual(new Set(["GET /api/me", "GET /api/health", "GET /api/items"]));
+});
 
 test("switching shop clears the sale and all loaded data, and opens Sell", async () => {
   addItem("item-kopi-o");
