@@ -51,10 +51,8 @@ export function PayNowBody({ payment: { view, check, confirm }, hasOwnQr }: PayN
         <div className="flex flex-1 flex-col items-center pt-5 text-center">
           <SystemPayNowQr data={view.qr.qr_data} label="The shop’s own PayNow QR" />
           <p className="mt-3 max-w-85 text-muted-foreground">
-            {shop?.is_demo === false
-              ? "Check your bank app for "
-              : "This QR moves real money. In a real shop, check your bank app for "}
-            {formatCents(view.qr.amount_cents)} with reference{" "}
+            This QR moves real money. {shop?.is_demo ? "In a real shop, check" : "Check"} your bank
+            app for {formatCents(view.qr.amount_cents)} with reference{" "}
             <span className="whitespace-nowrap">{view.qr.reference}</span> before you confirm.
           </p>
           {confirm.error && !confirm.isPending && (

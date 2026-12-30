@@ -75,6 +75,21 @@ const openTab = async (name: string) => userEvent.click(await screen.findByRole(
 const isDisabled = (element: HTMLElement) => (element as HTMLButtonElement).disabled;
 const donePage = () => heading("$12.85 paid");
 
+test("asks how the customer is paying, and makes no QR for cash", async () => {
+  mockPayNow("system");
+  const calls = recordCalls();
+  open();
+  await heading("How is the customer paying?");
+  expect(screen.queryByRole("tab", { selected: true })).toBeNull();
+  await openTab("Cash");
+  await screen.findByRole("textbox", { name: "Cash received" });
+  expect(screen.queryByRole("heading", { name: "How is the customer paying?" })).toBeNull();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  await click("Cancel and edit cart");
+  await heading("Current sale");
+  expect(calls.map(({ action }) => action)).toEqual(["cancel"]);
+});
+
 test("cash: the change is shown, then the done page, and the cart is cleared", async () => {
   const calls = recordCalls();
   const router = open();
@@ -132,6 +147,7 @@ test("PayNow asks for one QR, and the page moves on when the server says it is p
   let order = pending;
   serveOrder(() => order);
   open();
+  await openTab("PayNow");
   expect(await screen.findByRole("img", { name: /^PayNow QR/ })).toBeDefined();
   expect(screen.getByText("Waiting for payment")).toBeDefined();
   expect(screen.getByText(/This QR expires in 60 minutes/)).toBeDefined();
@@ -147,6 +163,7 @@ test("Check payment asks Stripe at most once every 5 seconds", async () => {
   mockPayNow("waiting");
   const calls = recordCalls();
   open();
+  await openTab("PayNow");
   await click("Check payment");
   expect(await screen.findByText("Stripe hasn’t received this payment yet.")).toBeDefined();
   await click("Check payment");
@@ -161,6 +178,7 @@ test("a failed check keeps the QR and warns against another payment", async () =
     ),
   );
   open();
+  await openTab("PayNow");
   await click("Check payment");
   expect(await screen.findByText("We couldn’t check with Stripe.")).toBeDefined();
   expect(screen.getByRole("img", { name: /^PayNow QR/ })).toBeDefined();
@@ -178,6 +196,7 @@ test("an expired QR is replaced by a message and New QR", async () => {
     ),
   );
   open();
+  await openTab("PayNow");
   await heading("This QR has expired");
   expect(screen.queryByRole("img", { name: /^PayNow QR/ })).toBeNull();
   server.resetHandlers();
@@ -192,6 +211,7 @@ test("a failed payment offers a new QR and cash", async () => {
     stripe_payment: { status: "failed", expires_at: new Date(Date.now() + 60_000).toISOString() },
   }));
   open();
+  await openTab("PayNow");
   await heading("The payment didn’t go through");
   expect(await button("New QR")).toBeDefined();
   await click("Pay with cash");
@@ -203,6 +223,7 @@ test.each(["cancel", "cash", "check"])(
   async (action) => {
     mockPayNow("uncertain");
     open();
+    await openTab("PayNow");
     if (action === "cancel") await click("Cancel and edit cart");
     if (action === "check") await click("Check payment");
     if (action === "cash") {
@@ -223,6 +244,7 @@ test.each(["cancel", "cash", "check"])(
 test("a clear answer after an uncertain payment brings the choices back", async () => {
   mockPayNow("uncertain");
   open();
+  await openTab("PayNow");
   await click("Cancel and edit cart");
   await heading("We can’t confirm this payment yet");
   mockPayNow("failed");
@@ -236,6 +258,7 @@ test("when Stripe does not answer, the shop’s own QR can be used", async () =>
   mockPayNow("stripe-error");
   const calls = recordCalls();
   open();
+  await openTab("PayNow");
   await heading("Stripe isn’t responding");
   expect(await button("Try again")).toBeDefined();
   await click("Use the shop’s own QR");
@@ -250,11 +273,12 @@ test("when Stripe does not answer, the shop’s own QR can be used", async () =>
 
 test.each([
   [true, "This QR moves real money. In a real shop, check your bank app for"],
-  [false, "Check your bank app for"],
+  [false, "This QR moves real money. Check your bank app for"],
 ])("with the shop’s own QR, the reminder fits the shop (demo: %s)", async (is_demo, start) => {
   server.use(http.get("/api/me", ({ response }) => response(200).json({ ...demoShop, is_demo })));
   mockPayNow("system");
   open();
+  await openTab("PayNow");
   const reminder = await screen.findByText(/bank app for/);
   await waitFor(() => expect(reminder.textContent?.startsWith(start)).toBe(true));
 });
@@ -267,6 +291,7 @@ test("the shop’s own QR is not offered without PayNow details", async () => {
     ),
   );
   open();
+  await openTab("PayNow");
   await heading("Stripe isn’t responding");
   expect(screen.queryByRole("button", { name: "Use the shop’s own QR" })).toBeNull();
 });
@@ -278,6 +303,7 @@ test.each([
 ])("leaving the shop’s own QR by %s asks about a transfer first", async (_, leave) => {
   mockPayNow("system");
   const router = open();
+  await openTab("PayNow");
   await screen.findByRole("img", { name: "The shop’s own PayNow QR" });
   await leave();
   await screen.findByRole("alertdialog", { name: "Did a transfer arrive?" });
@@ -310,6 +336,7 @@ test("without PayNow, cash opens first and settings are linked", async () => {
 test("cancelling returns to the same cart", async () => {
   const calls = recordCalls();
   const router = open({ wide: false });
+  await openTab("PayNow");
   await screen.findByRole("img", { name: /^PayNow QR/ });
   await click("Cancel order");
   await heading("Current sale");
@@ -328,6 +355,7 @@ test("an order that was paid meanwhile opens the done page instead of cancelling
     }),
   );
   open();
+  await openTab("PayNow");
   await click("Cancel and edit cart");
   await donePage();
   expect(readCart().lines).toEqual([]);
@@ -336,6 +364,7 @@ test("an order that was paid meanwhile opens the done page instead of cancelling
 test("paying an older order keeps a newer sale", async () => {
   addItem("item-teh-tarik");
   open();
+  await openTab("PayNow");
   await click("Check payment");
   await donePage();
   expect(readCart().lines).toHaveLength(2);
@@ -396,7 +425,7 @@ test("an order that did not load can be tried again", async () => {
   await heading("The order didn’t load");
   server.resetHandlers();
   await click("Try again");
-  expect(await screen.findByRole("img", { name: /^PayNow QR/ })).toBeDefined();
+  await heading("How is the customer paying?");
 });
 
 test.each([

@@ -121,7 +121,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | `/login` | Google sign-in, with a notice that continuing confirms the person is 18 or over and agrees to the terms of use and privacy policy; "Try the demo" |
 | `/items` | Image upload, hidden in the demo shop |
 | `/pos` | The cart stays in the browser until Pay |
-| `/pay/:orderId` | Cash or PayNow, "Check payment", QR expiry and new QR. No customer fields. |
+| `/pay/:orderId` | Asks for PayNow or Cash first, "Check payment", QR expiry and new QR. No customer fields. |
 | `/done/:orderId` | Invoice QR and "New sale" |
 | `/orders` | Search by number, refunds, payment warnings |
 | `/promos` | |
