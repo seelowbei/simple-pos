@@ -5,7 +5,7 @@ import { TableCell, TableRow } from "./ui/Table.tsx";
 type LoadingProps = {
   label?: string;
   className?: string;
-  /** Skeletons in the layout of the content. Hidden from screen readers, so nothing here can be focusable. */
+  /** Keep skeletons unfocusable because this region is hidden from screen readers. */
   children: ReactNode;
 };
 
@@ -28,7 +28,6 @@ export function Loading({ label = "Loading", className, children }: LoadingProps
   );
 }
 
-/** One grey shape. Set its size with `className`. */
 export function Skeleton({ className }: { className?: string }) {
   return (
     <span className={cn("block rounded-field bg-border motion-safe:animate-pulse", className)} />
@@ -37,7 +36,6 @@ export function Skeleton({ className }: { className?: string }) {
 
 type SkeletonListProps = { rows?: number; image?: boolean };
 
-/** Stands in for a list on narrow screens. */
 export function SkeletonList({ rows = 8, image = false }: SkeletonListProps) {
   return Array.from({ length: rows }, (_, row) => (
     <div key={row} className="flex min-h-17 items-center gap-3 border-b py-2">
@@ -53,7 +51,6 @@ export function SkeletonList({ rows = 8, image = false }: SkeletonListProps) {
 
 type SkeletonTableRowsProps = { rows?: number; columns: number };
 
-/** Goes inside a `tbody`, under the real column headings. */
 export function SkeletonTableRows({ rows = 8, columns }: SkeletonTableRowsProps) {
   return Array.from({ length: rows }, (_, row) => (
     <TableRow key={row}>

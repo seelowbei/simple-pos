@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# smoke.sh <origin> <environment>: waits up to about 90 seconds for a healthy API and the home page.
 set -euo pipefail
 
 origin=$1

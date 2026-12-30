@@ -6,7 +6,6 @@ import type { SalesReport } from "./use-report.ts";
 
 const TOP_COUNT = 5;
 
-/** More of an item can be refunded than sold in the chosen dates. */
 const formatQty = (qty: number) => `${qty < 0 ? "−" : ""}${Math.abs(qty).toLocaleString("en-SG")}`;
 
 export function TopItems({ items }: { items: SalesReport["by_item"] }) {

@@ -1,38 +1,11 @@
 #!/usr/bin/env node
-// PreToolUse hook: deny agent access to secrets.
-// Shared by Claude Code (.claude/settings.json) and Codex (.codex/hooks.json).
-// Codex has no permission deny rules, so this hook is its only guard; for
-// Claude Code it backs up the deny rules in settings.json and also covers
-// Write, NotebookEdit, Grep and Bash.
-//
-// Protected files (by basename):
-//   .dev.vars, .dev.vars.*       local Worker secrets
-//   .env, .env.*                 local environment files
-//   *.key, *.pem                 private keys
-// Committed templates stay allowed: `*.example` and `*.sample`.
-//
-// Protected in shell commands:
-//   - the files above, by name or by a glob that could match them
-//     (`.dev.v*`, `.env*`, `*.pem`; a bare `*` or `.*` is allowed)
-//   - expanding or printing secret env vars: $*_TOKEN, $*_SECRET, $*_KEY,
-//     $*_PASSWORD, `printenv <one of those>`
-//
-// Codex reports edits as tool_name "apply_patch" with the whole patch under
-// tool_input.command, and every shell tool as "Bash" (command may be an argv
-// array). Only the patch's file headers are checked, so a doc that merely
-// mentions .dev.vars stays editable.
-//
-// Best effort, not a sandbox. Known gaps: a bare `*` or `.*` glob, running a
-// script that reads secrets, `env` / `printenv` with no arguments, and shell
-// tricks such as eval or base64-decoded commands.
+// The hook supplements file permissions and only checks paths and commands it can parse.
 
 import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const SECRET_NAME = /^(?:\.(?:env|dev\.vars)(?:\..+)?|.+\.key|.+\.pem)$/;
-// In shell text: a path ending in one of the protected names, not glued to a
-// preceding identifier, so `ENV.fetch` or `process.env.FOO` don't match but
-// `api/.env` and `.dev.vars` do.
+// Require a path boundary so property accesses such as process.env.FOO stay allowed.
 const SECRET_IN_SHELL =
   /(?:^|[^\w.$-])((?:[\w./-]*\/)?(?:\.(?:env|dev\.vars)(?:\.[\w.-]*)?|[\w.-]+\.key|[\w.-]+\.pem))(?=$|[^\w.-])/g;
 const SECRET_VAR = String.raw`\w+_(?:TOKEN|SECRET|KEY|PASSWORD)`;
@@ -41,11 +14,8 @@ const SECRET_COMMANDS = [
   [new RegExp(String.raw`\bprintenv\b[^\n;&|]*\b${SECRET_VAR}\b`), "a secret environment variable"],
 ];
 
-// Names a glob is tested against: if a shell glob could expand to one of
-// these, it could expand to a real secret.
 const GLOB_PROBES = ["private.key", "private.pem", ".env", ".env.local", ".env.production", ".dev.vars", ".dev.vars.production"];
 
-/** Turns a shell glob into a RegExp (`*`, `?`, `[...]`, `{a,b}`). */
 function globToRegExp(glob) {
   let re = "";
   for (let i = 0; i < glob.length; i++) {
@@ -71,14 +41,12 @@ function globToRegExp(glob) {
   return new RegExp(`^${re}$`);
 }
 
-/** Returns the first glob word in `cmd` that could expand to a secret file. */
 export function secretGlob(cmd) {
   for (const raw of cmd.split(/[\s;&|()<>]+/)) {
     const word = raw.replace(/['"]/g, "");
     if (!/[*?[{]/.test(word) || isTemplate(word)) continue;
     const name = word.slice(word.lastIndexOf("/") + 1);
-    // A bare `*` or `.*` is too broad to block: `rm -rf tmp/*` and grep regexes
-    // like "feat.*" would trip it. Documented as a known gap above.
+    // Blocking a bare wildcard would also block ordinary file listings and searches.
     if (name === "" || /^[.*]+$/.test(name)) continue;
     let re;
     try {
@@ -101,7 +69,6 @@ export const isSecretPath = (p) => {
 
 const commandText = (c) => (Array.isArray(c) ? c.join(" ") : typeof c === "string" ? c : "");
 
-/** Returns what the tool call would expose, or null when it's fine. */
 export function check(tool, input = {}) {
   switch (tool) {
     case "Read":
@@ -146,7 +113,7 @@ async function main() {
   try {
     payload = JSON.parse(raw);
   } catch {
-    return; // not our business; let other checks decide
+    return;
   }
   const hit = check(payload.tool_name, payload.tool_input ?? {});
   if (!hit) return;

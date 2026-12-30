@@ -183,11 +183,7 @@ const summary = (order: Order): Schemas["OrderSummary"] => ({
   paid_at: order.paid_at,
 });
 
-/**
- * What PayNow does, set by hand in `sessionStorage["mock-paynow"]`: "system", "unavailable",
- * "stripe-error", "expired" (after 5 seconds), "waiting", "failed" or "uncertain". The last three
- * show after "Check payment".
- */
+// Set mock-paynow in sessionStorage. Check payment reveals waiting, failed, and uncertain outcomes.
 const paynowMock = () => sessionStorage.getItem("mock-paynow");
 
 const inMinutes = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();

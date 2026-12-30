@@ -55,6 +55,5 @@ export function adviceFor(error: unknown): string {
   }
 }
 
-/** The server may have recorded the refund, although no clear answer arrived. */
 export const isUncertain = (error: unknown) =>
   error instanceof ApiError && ["NETWORK", "UNKNOWN", "INTERNAL_ERROR"].includes(error.code);

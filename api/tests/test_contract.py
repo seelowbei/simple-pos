@@ -20,7 +20,7 @@ REFUND_LINES = {"lines": [{"line_id": "line-1", "qty": 1}]}
 KEY = {"Idempotency-Key": "key-1"}
 TOKEN = {"X-Invoice-Token": "token-1"}
 
-# A valid request for each route that is not built yet. Remove a route here when it is built.
+# Remove a request from this list when its route stops returning 501.
 NOT_BUILT = {
     ("GET", "/promos"): {},
     ("POST", "/promos"): {

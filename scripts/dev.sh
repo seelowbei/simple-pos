@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# dev.sh start|start-mock|stop|logs: runs the local API and web servers in the background.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -9,7 +8,6 @@ names=(api web)
 port() { [[ $1 == api ]] && echo 8787 || echo 5173; }
 url() { [[ $1 == api ]] && echo http://localhost:8787/api/health || echo http://localhost:5173/; }
 
-# Prints the server's process group, but only if it is still the one we started.
 group() {
   local pid
   pid=$(cat "$state/$1.pid" 2>/dev/null) || return 1

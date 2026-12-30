@@ -1,6 +1,5 @@
 import { PhoneMenuHeader } from "./layout/PhoneMenuHeader.tsx";
 
-/** Stands in for a cashier page until its task in docs/tasks.md is built. */
 export function PlaceholderPage({ title }: { title: string }) {
   return (
     <>

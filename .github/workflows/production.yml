@@ -1,5 +1,4 @@
-# Started by hand on main, with the commit to release. An older commit rolls the code back, but
-# not the database.
+# Releasing an older commit rolls back the Worker code while keeping the current database schema.
 name: Production
 
 on:

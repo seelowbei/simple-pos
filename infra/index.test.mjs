@@ -1,4 +1,3 @@
-// Runs the program against Pulumi mocks, once per stack. Nothing reaches Cloudflare or Pulumi Cloud.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";

@@ -5,7 +5,7 @@ import { buttonVariants } from "./button-variants.ts";
 
 type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    /** Saving or paying: blocks another press but keeps keyboard focus. */
+    /** Use for pending actions to block repeat clicks while retaining keyboard focus. */
     busy?: boolean;
   };
 

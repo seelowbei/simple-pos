@@ -11,7 +11,6 @@ export type Cart = {
   promoCode: string;
   /** Reset only when the cart changes or its order exists, or a retried Pay creates a second order. */
   orderKey: string | null;
-  /** The order last made from this cart, until the cart changes. */
   orderId: string | null;
 };
 

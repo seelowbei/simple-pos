@@ -4,7 +4,6 @@ import { cn } from "../lib/cn.ts";
 type ItemImageProps = {
   name: string;
   src: string | null;
-  /** Sets the size, such as `size-18`. */
   className?: string;
 };
 

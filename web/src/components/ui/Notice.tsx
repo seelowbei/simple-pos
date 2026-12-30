@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn.ts";
 
 type NoticeProps = {
   tone: "warning" | "problem";
-  /** Interrupts screen readers. On by default for problems; set it for a warning that is an error, such as being offline. */
+  /** Set this to announce urgent warnings immediately, such as when the app goes offline. */
   alert?: boolean;
   className?: string;
   children: ReactNode;

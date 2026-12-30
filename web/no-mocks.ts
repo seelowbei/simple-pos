@@ -5,7 +5,6 @@ import type { Plugin } from "vite";
 const worker = "mockServiceWorker.js";
 const isMock = (id: string) => /\/src\/mocks\/|\/node_modules\/(@mswjs|msw)\/|virtual:msw/.test(id);
 
-/** Stops the build if the mock server would be part of it. */
 export function noMocks(): Plugin {
   let publicWorker = "";
   return {

@@ -9,7 +9,6 @@ type LeaveQrDialogProps = {
   onStay: () => void;
 };
 
-/** The app cannot see a transfer to the shop's own number, so only the cashier can check. */
 export function LeaveQrDialog({ qr, onLeave, onStay }: LeaveQrDialogProps) {
   return (
     <AlertDialog.Root open onOpenChange={onStay}>
