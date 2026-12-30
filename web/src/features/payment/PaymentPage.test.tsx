@@ -333,6 +333,39 @@ test("without PayNow, cash opens first and settings are linked", async () => {
   expect(calls).toEqual([]);
 });
 
+test("under $0.50 without the shop’s own QR, cash opens first and the Stripe limit is explained", async () => {
+  serveOrder(() => total(49));
+  server.use(
+    http.get("/api/settings/payments", ({ response }) =>
+      response(200).json({ ...paymentSettings, paynow: null }),
+    ),
+  );
+  const calls = recordCalls();
+  open();
+  await screen.findByRole("textbox", { name: "Cash received" });
+  expect(isDisabled(screen.getByRole("tab", { name: "PayNow" }))).toBe(true);
+  expect(screen.getByText(/Stripe can’t take less than \$0\.50\./)).toBeDefined();
+  const link = screen.getByRole("link", { name: "Add your own PayNow details" });
+  expect(link.getAttribute("href")).toBe("/settings/payments");
+  expect(calls).toEqual([]);
+});
+
+test.each([
+  ["at exactly $0.50 with Stripe only", 50, null],
+  ["under $0.50 with the shop’s own QR", 49, paymentSettings.paynow],
+])("PayNow is offered %s", async (_, cents, paynow) => {
+  serveOrder(() => total(cents));
+  server.use(
+    http.get("/api/settings/payments", ({ response }) =>
+      response(200).json({ ...paymentSettings, paynow }),
+    ),
+  );
+  open();
+  await heading("How is the customer paying?");
+  expect(isDisabled(screen.getByRole("tab", { name: "PayNow" }))).toBe(false);
+  expect(screen.queryByText(/Stripe can’t take less/)).toBeNull();
+});
+
 test("cancelling returns to the same cart", async () => {
   const calls = recordCalls();
   const router = open({ wide: false });
