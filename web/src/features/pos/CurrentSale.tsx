@@ -9,9 +9,9 @@ import { Input } from "../../components/ui/controls.tsx";
 import { Field } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { ApiError } from "../../lib/api.ts";
+import { MAX_QUANTITY, setDiscount, setPromoCode, setQuantity } from "../../lib/cart.ts";
 import { cn } from "../../lib/cn.ts";
 import { formatCents } from "../../lib/money.ts";
-import { MAX_QUANTITY, setDiscount, setPromoCode, setQuantity } from "./cart.ts";
 import type { Payment, Sale, SaleLine } from "./use-sale.ts";
 
 type SaleProps = { sale: Sale; payment: Payment };
