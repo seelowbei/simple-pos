@@ -21,24 +21,52 @@ export const paymentSettings: Schemas["PaymentSettingsOut"] = {
   },
 };
 
+/**
+ * Set by hand in `sessionStorage["mock-stripe"]`: "not_connected", "incomplete", "under_review", or
+ * "error", which is "incomplete" and refuses to connect or disconnect. `mock-paynow` = "unavailable" is a shop with
+ * nothing set up.
+ */
+const stripeMock = () => sessionStorage.getItem("mock-stripe");
+
+function currentPaymentSettings(): Schemas["PaymentSettingsOut"] {
+  if (sessionStorage.getItem("mock-paynow") === "unavailable") {
+    return { stripe_status: "not_connected", paynow: null };
+  }
+  const status = stripeMock() === "error" ? "incomplete" : stripeMock();
+  if (status === "not_connected" || status === "incomplete" || status === "under_review") {
+    return { ...paymentSettings, stripe_status: status };
+  }
+  return paymentSettings;
+}
+
 export const settingsHandlers = [
   http.get("/api/settings", ({ response }) => response(200).json(settings)),
   http.patch("/api/settings", async ({ request, response }) =>
     response(200).json({ ...settings, ...(await request.json()) }),
   ),
-  http.get("/api/settings/payments", ({ response }) => response(200).json(paymentSettings)),
+  http.get("/api/settings/payments", ({ response }) =>
+    response(200).json(currentPaymentSettings()),
+  ),
   http.put("/api/settings/paynow", async ({ request, response }) => {
     const { type, value, display_name } = await request.json();
     const preview_qr_data = "Mock QR: do not pay";
     return response(200).json({
-      ...paymentSettings,
+      ...currentPaymentSettings(),
       paynow: { type, value, display_name, preview_qr_data },
     });
   }),
   http.post("/api/stripe/connect", ({ response }) =>
-    response(200).json({ url: `${window.location.origin}/settings/payments` }),
+    stripeMock() === "error"
+      ? response(502).json({
+          error: { code: "STRIPE_ERROR", message: "Stripe is not responding." },
+        })
+      : response(200).json({ url: `${window.location.origin}/settings/payments` }),
   ),
   http.delete("/api/stripe/connect", ({ response }) =>
-    response(200).json({ ...paymentSettings, stripe_status: "not_connected" }),
+    stripeMock() === "error"
+      ? response(409).json({
+          error: { code: "PAYMENTS_PENDING", message: "A Stripe payment is still open." },
+        })
+      : response(200).json({ ...currentPaymentSettings(), stripe_status: "not_connected" }),
   ),
 ];
