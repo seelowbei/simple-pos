@@ -1,5 +1,15 @@
-import { Plus, TriangleAlert, X } from "lucide-react";
+import {
+  Clock,
+  Package,
+  Plus,
+  ReceiptText,
+  Search,
+  ShoppingCart,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { Link } from "react-router";
 import { AmountList, AmountRow } from "../components/AmountList.tsx";
 import { ItemImage } from "../components/ItemImage.tsx";
 import { Banner } from "../components/layout/Banner.tsx";
@@ -9,7 +19,10 @@ import { PhoneMenu } from "../components/layout/PhoneMenu.tsx";
 import { SidePanel, SplitLayout } from "../components/layout/SplitLayout.tsx";
 import { TopMenu } from "../components/layout/TopMenu.tsx";
 import { ListLink } from "../components/ListLink.tsx";
+import { Loading, SkeletonList, SkeletonTableRows } from "../components/Loading.tsx";
 import { QuantityStepper } from "../components/QuantityStepper.tsx";
+import { StateMessage } from "../components/StateMessage.tsx";
+import { buttonVariants } from "../components/ui/button-variants.ts";
 import { Button } from "../components/ui/Button.tsx";
 import { CheckboxField } from "../components/ui/CheckboxField.tsx";
 import { Input, Select } from "../components/ui/controls.tsx";
@@ -86,7 +99,7 @@ function Samples() {
             Demo: do not pay
           </StatusBadge>
         </div>
-        <Notice tone="warning">
+        <Notice tone="warning" alert>
           <strong className="font-semibold">You’re offline.</strong> Your sale is still here.
         </Notice>
         <Notice tone="problem">
@@ -158,6 +171,99 @@ function Samples() {
             image={<ItemImage name="Barley water" src={null} className="size-12" />}
             detail="DR-06"
             value="$1.70"
+          />
+        </div>
+      </Section>
+      <Section title="Loading">
+        <div className="grid items-start gap-6 wide:grid-cols-2">
+          <Loading>
+            <SkeletonList rows={4} image />
+          </Loading>
+          <Loading label="Loading orders">
+            <Table>
+              <thead>
+                <tr>
+                  <TableHead>Order</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Total</TableHead>
+                </tr>
+              </thead>
+              <tbody>
+                <SkeletonTableRows rows={4} columns={3} />
+              </tbody>
+            </Table>
+          </Loading>
+        </div>
+      </Section>
+      <Section title="Empty states">
+        <div className="grid gap-4 wide:grid-cols-2">
+          <StateMessage
+            icon={Package}
+            title="Add your first item"
+            detail="Items you add appear here, ready to sell."
+            action={<Button size="large">Add item</Button>}
+          />
+          <StateMessage
+            icon={Search}
+            title="No items match “kopi peng”"
+            detail="Check the spelling, or search by SKU."
+            action={<Button variant="outline">Clear search</Button>}
+          />
+          <StateMessage
+            icon={ReceiptText}
+            title="No orders on 25 Dec 2026"
+            detail="Choose other dates to see more orders."
+          />
+          <div className="flex rounded-tile bg-muted">
+            <StateMessage
+              icon={ShoppingCart}
+              heading="h3"
+              title="No items yet"
+              detail="Choose an item to start a sale."
+            />
+          </div>
+        </div>
+      </Section>
+      <Section title="Error states">
+        <div className="grid gap-4 wide:grid-cols-2">
+          <StateMessage
+            tone="problem"
+            title="Items didn’t load"
+            detail="Something went wrong on our side. Your current sale is still here."
+            action={<Button size="large">Try again</Button>}
+          />
+          <StateMessage
+            icon={Search}
+            alert
+            title="We can’t find that page"
+            detail="The link may be wrong, or the demo shop may have been reset."
+            action={
+              <Link to="/" className={buttonVariants({ size: "large" })}>
+                Go to Sell
+              </Link>
+            }
+          />
+          <StateMessage
+            icon={Clock}
+            alert
+            title="This QR has expired"
+            detail="Make a new QR for the customer to scan."
+          />
+          <StateMessage
+            tone="warning"
+            title="We can’t confirm this payment yet"
+            detail="Stripe hasn’t given us a clear answer. Don’t take another payment until you’ve checked again."
+          />
+          <StateMessage
+            tone="problem"
+            title="The payment didn’t go through"
+            detail="The customer can try again with a new QR, or pay with cash."
+            action={
+              <>
+                <Button size="large">New QR</Button>
+                <Button variant="outline">Pay with cash</Button>
+              </>
+            }
           />
         </div>
       </Section>

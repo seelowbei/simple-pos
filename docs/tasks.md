@@ -86,7 +86,7 @@ After B1, separate agents can take B2, B3 and B4. After B6, they can take B7, B8
 
 All need F3 and use mocks until integration. Merge F4 before the first page, so every page reaches staging when it merges. Until its backend task merges, a page on staging shows its error state. Each task follows [design.md](spec/design.md) and its mockups, in both themes, on wide and narrow screens.
 
-- [ ] **W1 Shared states:** loading, empty and error states
+- [x] **W1 Shared states:** loading, empty and error states
 - [ ] **W2 Login:** login page, session handling, sign out, demo and environment banners
 - [ ] **W3 Settings:** shop details, GST, discount limit; read-only for the demo shop
 - [ ] **W4 Items:** list, edit form, photo crop and upload
