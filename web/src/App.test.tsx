@@ -18,8 +18,7 @@ const topMenu = async () => within(await screen.findByRole("navigation", { name:
 
 test.each([
   ["/pos", "Tiong Lane Cafe"],
-  ["/pay/order-1048", "Payment"],
-  ["/done/order-1048", "Payment done"],
+  ["/done/order-1047", "$12.85 paid"],
   ["/orders", "Orders"],
   ["/items", "Items"],
   ["/promos", "Promos"],
@@ -32,6 +31,13 @@ test.each([
   expect(await screen.findAllByRole("heading", { level: 1, name: title })).not.toHaveLength(0);
   expect((await topMenu()).getAllByRole("link")).toHaveLength(6);
   expect(screen.getByRole("button", { name: "Menu" })).toBeDefined();
+});
+
+test("the payment page has Cancel order in place of the phone menu", async () => {
+  open("/pay/order-1048");
+  expect(await screen.findByRole("button", { name: "Cancel order" })).toBeDefined();
+  expect((await topMenu()).getAllByRole("link")).toHaveLength(6);
+  expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
 });
 
 test.each([
