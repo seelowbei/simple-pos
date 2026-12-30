@@ -35,14 +35,21 @@ def select_on_sale(*, owner_id: str, item_ids: Sequence[str]) -> Statement:
 
 
 def insert(
-    *, item_id: str, owner_id: str, name: str, sku: str | None, price_cents: int
+    *,
+    item_id: str,
+    owner_id: str,
+    name: str,
+    sku: str | None,
+    price_cents: int,
+    image_id: str | None = None,
 ) -> Statement:
     return Statement(
         f"""
-        INSERT INTO items (id, owner_id, name, sku, price_cents) VALUES (?, ?, ?, ?, ?)
+        INSERT INTO items (id, owner_id, name, sku, price_cents, image_id)
+        VALUES (?, ?, ?, ?, ?, ?)
         RETURNING {COLUMNS}
         """,
-        (item_id, owner_id, name, sku, price_cents),
+        (item_id, owner_id, name, sku, price_cents, image_id),
     )
 
 

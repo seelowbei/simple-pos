@@ -66,6 +66,19 @@ def test_the_first_sign_in_creates_the_demo_shop(client: TestClient, db: Databas
     )
 
 
+def test_the_first_sign_in_adds_the_seed_data_and_a_later_one_keeps_changes(
+    client: TestClient, db: Database
+) -> None:
+    start(client)
+    assert len(rows(db, "items")) > 0 and len(rows(db, "orders")) > 0
+    run(db, Statement("UPDATE items SET name = 'Changed'"))
+    changed = {name: rows(db, name) for name in ("items", "promo_codes", "orders")}
+
+    start(client)
+
+    assert {name: rows(db, name) for name in changed} == changed
+
+
 def test_a_later_sign_in_keeps_the_shop_and_earlier_sessions(
     app: FastAPI, client: TestClient, db: Database
 ) -> None:
