@@ -34,5 +34,12 @@ def insert_for_google(*, id_hash: str, google_sub: str, expires_at: str) -> Stat
     )
 
 
+def insert(*, id_hash: str, owner_id: str, expires_at: str) -> Statement:
+    return Statement(
+        "INSERT INTO sessions (id_hash, owner_id, expires_at) VALUES (?, ?, ?)",
+        (id_hash, owner_id, expires_at),
+    )
+
+
 def delete(*, id_hash: str, owner_id: str) -> Statement:
     return Statement("DELETE FROM sessions WHERE id_hash = ? AND owner_id = ?", (id_hash, owner_id))
