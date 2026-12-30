@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | [payments.md](payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
 | [api.md](api.md) | Endpoints, errors, pages |
 | [security.md](security.md) | Login, sessions, tenancy, abuse limits |
-| [membership.md](membership.md) | Partly built: cashiers, invitations and people with several shops |
+| [membership.md](membership.md) | Partly built: the pages for cashiers, invitations and people with several shops |
 | [design.md](design.md) | Themes, layout, status colours |
 | [delivery.md](delivery.md) | Hosting test, build order, acceptance checks |
 
@@ -24,7 +24,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | --- | --- | --- |
 | 1 | Visitor access | A shared, seeded demo shop opens from "Try the demo". Its settings are locked and its data resets nightly. Google sign-in creates a separate shop. |
 | 2 | Refund documents | No credit notes. Refunds appear on the original invoice, and demo shop invoices are marked "Demo". |
-| 3 | Email | At most 3 emails per invoice, with no other caps. The demo shop has no email option. The sender name includes "via Simple POS". A new owner gets one welcome email, from "Simple POS". |
+| 3 | Email | At most 3 emails per invoice, and 20 cashier invitations a day per shop. The demo shop has no email option. The sender name includes "via Simple POS". A new owner gets one welcome email, from "Simple POS". |
 | 4 | System PayNow QR | The demo shop uses the maintainer's number. Other owners use their own mobile number or UEN. Only the demo shop's QR is labelled "Demo: do not pay". |
 | 5 | Missing webhook | The server may also check Stripe, including from a cashier "Check payment" button. The browser can never mark an order paid. |
 | 6 | Tax invoice | Simplified tax invoices only, with no customer name or address. Their title is "Tax invoice". Orders above $500 are rejected. |
@@ -36,7 +36,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 12 | Theme | Black and white in light mode, graphite and lime in dark mode, with one shared layout |
 | 13 | Item images | An item can have one image, stored in Workers KV |
 | 14 | Stripe PayNow | Demo shop only, because Stripe is in test mode and moves no money. Other shops take cash or use their own PayNow QR, and have no Stripe settings. |
-| 15 | Shop membership | Partly built. The owner invites cashiers by email and can remove them. Cashiers can only sell and take payment. A person can belong to several shops. See [membership.md](membership.md). |
+| 15 | Shop membership | Built in the API, without its pages. The owner invites cashiers by email and can remove them. Cashiers can only sell and take payment. A person can belong to several shops. See [membership.md](membership.md). |
 
 ## Smaller choices to review
 
@@ -58,7 +58,7 @@ These fill gaps in the product spec. Change any of them before the related build
 ## Known limits
 
 - **Credit notes:** IRAS guidance appears to require one when goods are returned after a tax invoice. A real GST-registered shop would need this added.
-- **Staff accounts:** cashiers cannot be invited yet, so until [shop membership](membership.md) is finished a shop's staff share the owner's login. Only the demo shop has cashiers.
+- **Staff accounts:** cashiers can only be invited through the API, so until the [pages](membership.md) are built a shop's staff share the owner's login.
 - **Finding a sale again:** cashiers have no Orders page. If the tab closes, only the owner can reopen an unpaid order or show a paid order's invoice.
 - **Discounts:** any cashier can give the shop's maximum discount, so it prevents mistakes, not misuse. The API tells the owner who sold an order, but the report has no figures for each cashier.
 - **Shared demo data:** demo visitors see each other's items and orders until the nightly reset.

@@ -4,7 +4,7 @@
 
 - FastAPI exchanges Google's code itself, using `state`, `nonce` and PKCE held in a 10-minute `__Host-google_login` cookie. It checks the ID token's issuer, audience, expiry and nonce, and identifies people by `sub`. It does not check the token's signature, because the token comes straight from Google over HTTPS.
 - The Google email must be verified.
-- The first login creates the shop, named after the Google email, cut to 100 characters. The name appears on public invoices, so owners can change it in settings. A later login updates the stored email but never the shop name.
+- The first login creates the shop, unless the person has an open [invitation](#invitations). The shop is named after the Google email, cut to 100 characters. The name appears on public invoices, so owners can change it in settings. A later login updates the stored email but never the shop name, and never creates a shop, even for someone who has none.
 - There is no checkbox for the terms. The login page says that continuing with Google confirms the person is 18 or over and agrees to the terms of use and privacy policy, so every successful Google login, first or later, sets `users.legal_accepted_at` to the current time, and the same column in `owners`. It keeps only the latest agreement, with no document version: compare it with the effective dates on the published pages. In `owners` it is empty for the demo shop, and for owners who have not signed in since it was added.
 - A failed or cancelled login returns to `/login?error=google`, which shows a message. The log says which check failed, without its value.
 - The session ID has 256 random bits and sits in a `__Host-session` cookie: `Secure`, `HttpOnly`, `SameSite=Lax`. D1 stores only its SHA-256 hash. Local development uses plain `session` and `google_login` cookies, because it runs over HTTP.
@@ -14,7 +14,7 @@
 
 ## Roles
 
-A member of a shop is its owner or a cashier. Until [invitations](membership.md) are built, only the demo shop has cashiers.
+A member of a shop is its owner or a cashier. A shop has exactly one owner, who cannot be removed or leave. Ownership cannot be transferred. A person can own at most one shop, and be a cashier in any number of others.
 
 | | Owner | Cashier |
 | --- | --- | --- |
@@ -30,13 +30,24 @@ A member of a shop is its owner or a cashier. Until [invitations](membership.md)
 - A cashier can open any order of the shop by its ID, because another cashier may finish the sale. There is no list to find IDs from.
 - Only the owner sees who sold an order.
 
+## Invitations
+
+- The owner invites a cashier by email address. An invitation lasts 7 days, and sending it again renews it.
+- It matches the verified Google email, ignoring case. Nothing else is normalised, so `a.b@gmail.com` does not match `ab@gmail.com`.
+- The link in the email is only the app's address. It holds no secret, so forwarding it gives nobody access.
+- Nobody joins without accepting. Accepting, declining and cancelling delete the invitation.
+- An expired one stays on the owner's list, so it can be sent again, until the nightly job deletes it 7 days after it expired.
+- A new person with an open invitation gets an account but no shop. Anyone without their own shop can create one.
+- **Email ownership:** for an address outside Gmail or Google Workspace, Google checked the address in the past and may not know that it has changed hands. The owner sees every member's address and can remove them.
+- **Unwanted emails:** an owner can invite strangers, up to the daily limit.
+
 ## Account deletion
 
 - An owner deletes their account in the Account tab of the settings, after typing DELETE. It removes the person, their own shop with its items, photos, promo codes, orders, refunds and invoices, and their sessions on every device. Other shops they belong to are kept. There is no undo or grace period.
 - Invoice links that customers already have stop working. The page says to save any records first.
 - It is refused while a Stripe payment is open, so money cannot arrive for an order that no longer exists.
 - Signing in with the same Google account later creates a new, empty shop.
-- Backups outlast the deletion: D1 Time Travel can restore the database for up to 30 days on Workers Paid. The privacy policy must say so. The day's image upload count, which holds the owner ID, goes in the nightly cleanup.
+- Backups outlast the deletion: D1 Time Travel can restore the database for up to 30 days on Workers Paid. The privacy policy must say so. The day's image upload and invitation email counts, which hold the owner ID, go in the nightly cleanup.
 
 ## Shop separation
 
@@ -68,6 +79,8 @@ A member of a shop is its owner or a cashier. Until [invitations](membership.md)
 | Demo sign-in, per IP address | 50 a day |
 | New orders in the demo shop | 500 a day |
 | Image uploads, per shop | 50 a day |
+| Invitation emails, per shop | 20 a day, including sending again |
+| Members and invitations, per shop | 20 in total, including the owner and expired invitations |
 
 - The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes.
 - The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.
@@ -84,17 +97,25 @@ The sender is `SENDER_ADDRESS`, which differs between [staging and production](e
 
 ### Welcome email
 
-The Google login that creates a shop also sends one email to the owner's Google address, from `WELCOME_SENDER_ADDRESS` with the name "Simple POS". It says the account was created, lists the first steps and links to the app. It holds no shop text.
+Creating a person's own shop, at the first login or later, sends one email to their Google address, from `WELCOME_SENDER_ADDRESS` with the name "Simple POS". It says the account has a new shop, lists the first steps and links to the app. It holds no shop text.
 
-- Later logins send nothing. Deleting the account and signing in again creates a new shop, so it sends another.
+- Later logins, and a first login that creates no shop, send nothing. Deleting the account and signing in again creates a new shop, so it sends another.
 - The demo shop never sends one, because it does not use Google login.
-- It is sent after the shop is saved and before the redirect. If it fails, the log says why, the login still succeeds and nothing is retried.
+- It is sent after the shop is saved. If it fails, the log says why, the shop stays and nothing is retried.
+
+### Invitation email
+
+The sender is the same as for the welcome email, and the subject is "You're invited to a shop on Simple POS". It gives the shop name, the address to sign in with, the expiry date in Singapore and a link to `APP_ORIGIN`, and says to ignore it if unexpected.
+
+- The shop name is the only text the owner controls. It is escaped, has no line breaks, and stays out of the subject and sender name.
+- The demo shop never sends one.
+- A failed send is not retried and still counts. The invitation stays valid.
 
 ### All emails
 
 - Mailjet's open and click tracking are off for every message. Click tracking would pass the private invoice link through Mailjet's redirects.
 - For invoices, `EMAIL_FAILED` covers a refused message, a missing setting and a timeout. After a timeout the email may still have been sent, so the server never retries.
-- On staging, an address that is not in `EMAIL_ALLOWLIST` is never sent to Mailjet. An invoice email is still counted and returns `EMAIL_FAILED`; a welcome email is only logged.
+- On staging, an address that is not in `EMAIL_ALLOWLIST` is never sent to Mailjet. An invoice email is still counted and returns `EMAIL_FAILED`; a welcome email is only logged; an invitation returns `email_sent: false`.
 
 ## Other rules
 
