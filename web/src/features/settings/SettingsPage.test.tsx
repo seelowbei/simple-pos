@@ -62,10 +62,12 @@ test("shows a loading state, then the saved settings", async () => {
   expect(screen.queryByText("Loading")).toBeNull();
 });
 
-test("links to payment settings", async () => {
+test("links to the payment and account settings", async () => {
   openPage();
   const link = await screen.findByRole("link", { name: "Payments" });
   expect(link.getAttribute("href")).toBe("/settings/payments");
+  const account = screen.getByRole("link", { name: "Account" });
+  expect(account.getAttribute("href")).toBe("/settings/account");
   expect(screen.getByRole("link", { name: "Shop" }).getAttribute("aria-current")).toBe("page");
 });
 

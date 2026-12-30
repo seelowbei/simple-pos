@@ -83,7 +83,7 @@ At the same width, tables become lists, and whatever the side panel holds opens 
 | Items | Search and "Add item", then image, name, SKU, price and a "Hidden" label | Add or edit an item |
 | Promos | "New promo code", then code, status, use, dates and value | Add or edit a code |
 | Reports | One column. Net sales first, then a bar for each day, top items and the breakdowns | |
-| Settings | Shop and Payments as tabs, with one column of fields | |
+| Settings | Shop, Payments and Account as tabs, with one column of fields | |
 
 - The main button of a form stays fixed at the bottom. Payment settings is the exception, because its buttons act on separate sections.
 - The refund total stays above the refund button, which names the amount: "Refund $5.45 in cash".

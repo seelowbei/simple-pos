@@ -11,10 +11,10 @@ import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
 // Loaded here, so a slow first load on demand does not use up a test's waiting time.
 import "../../components/layout/CashierLayout.tsx";
-import "./SettingsPage.tsx";
+import "./AccountPage.tsx";
 
 function openPage() {
-  const router = createMemoryRouter(routes, { initialEntries: ["/settings"] });
+  const router = createMemoryRouter(routes, { initialEntries: ["/settings/account"] });
   render(<App router={router} />);
   return router;
 }
@@ -90,12 +90,24 @@ test.each([
   const alert = await dialog.findByRole("alert");
   expect(alert.textContent).toMatch(/^Not deleted\./);
   expect(alert.textContent).toMatch(message);
-  expect(router.state.location.pathname).toBe("/settings");
+  expect(router.state.location.pathname).toBe("/settings/account");
+});
+
+test("offers to try again when the account does not load", async () => {
+  server.use(
+    http.get("/api/me", ({ response }) => response.untyped(failure("INTERNAL_ERROR", 500)), {
+      once: true,
+    }),
+  );
+  openPage();
+  expect(await screen.findByText("Your account didn’t load")).toBeDefined();
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await opener()).toBeDefined();
 });
 
 test("the demo shop has no delete option", async () => {
   server.use(http.get("/api/me", ({ response }) => response(200).json({ ...shop, is_demo: true })));
   openPage();
-  await screen.findByText("These settings can’t be changed.");
+  await screen.findByText("This account can’t be changed.");
   expect(screen.queryByRole("heading", { name: "Delete account" })).toBeNull();
 });

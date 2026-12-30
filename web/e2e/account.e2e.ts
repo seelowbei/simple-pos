@@ -25,7 +25,7 @@ test("an owner deletes the account, with its orders, invoices and photos", async
   await page.goto(`/done/${order.id}`);
   const invoice = await page.getByRole("link", { name: "Open invoice" }).getAttribute("href");
 
-  await page.goto("/settings");
+  await page.goto("/settings/account");
   await page.getByRole("button", { name: "Delete account…" }).click();
   await page.getByLabel("Type DELETE to confirm").fill("DELETE");
   await page.getByRole("button", { name: "Delete account permanently" }).click();
