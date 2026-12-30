@@ -17,7 +17,6 @@ OPERATIONS = {
 
 CART = {"lines": [{"item_id": "item-1", "qty": 2}], "discount_percent": 10, "promo_code": "SAVE5"}
 REFUND_LINES = {"lines": [{"line_id": "line-1", "qty": 1}]}
-KEY = {"Idempotency-Key": "key-1"}
 TOKEN = {"X-Invoice-Token": "token-1"}
 
 # Remove a request from this list when its route stops returning 501.
@@ -25,11 +24,6 @@ NOT_BUILT = {
     ("POST", "/orders/{order_id}/pay/paynow"): {"json": {"method": "auto"}},
     ("POST", "/orders/{order_id}/confirm-paynow"): {},
     ("POST", "/orders/{order_id}/payment-check"): {},
-    ("POST", "/orders/{order_id}/refunds/quote"): {"json": REFUND_LINES},
-    ("POST", "/orders/{order_id}/refunds"): {
-        "json": REFUND_LINES | {"reason": "Wrong item", "expected_cents": 160},
-        "headers": KEY,
-    },
     ("GET", "/settings/payments"): {},
     ("PUT", "/settings/paynow"): {
         "json": {
