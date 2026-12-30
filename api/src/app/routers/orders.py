@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.dependencies import CurrentOwner, CurrentSettings, Db
+from app.dependencies import CurrentOwner, CurrentSettings, Db, StripeClient
 from app.domain.order import OrderSummary, format_invoice_no, format_order_no
 from app.domain.pricing import Cart, CartLine
 from app.errors import ErrorCode
@@ -19,7 +19,7 @@ from app.schemas.orders import (
     SaleLine,
 )
 from app.schemas.orders import OrderSummary as OrderSummaryOut
-from app.services import orders
+from app.services import orders, payments
 from app.services.orders import QuotedCart
 
 router = APIRouter(tags=["orders"])
@@ -149,6 +149,10 @@ async def get_order(
     ),
 )
 async def cancel_order(
-    order_id: str, owner: CurrentOwner, db: Db, settings: CurrentSettings
+    order_id: str,
+    owner: CurrentOwner,
+    db: Db,
+    settings: CurrentSettings,
+    stripe: StripeClient,
 ) -> OrderOut:
-    return order_out(settings, await orders.cancel(db, owner.id, order_id))
+    return order_out(settings, await payments.cancel_order(db, stripe, owner.id, order_id))

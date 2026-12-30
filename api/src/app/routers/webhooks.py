@@ -2,9 +2,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, Request
 
-from app.errors import ErrorCode, NotBuiltYet
+from app.dependencies import Db, StripeClient
+from app.errors import ErrorCode
 from app.routers.responses import errors
 from app.schemas.webhooks import WebhookOut
+from app.services import stripe_events
 
 router = APIRouter(tags=["webhooks"])
 
@@ -19,5 +21,8 @@ EVENT_BODY = {
 
 
 @router.post("/webhooks/stripe", openapi_extra=EVENT_BODY, responses=errors(ErrorCode.VALIDATION))
-async def receive_stripe_event(request: Request, signature: StripeSignature) -> WebhookOut:
-    raise NotBuiltYet
+async def receive_stripe_event(
+    request: Request, signature: StripeSignature, db: Db, stripe: StripeClient
+) -> WebhookOut:
+    await stripe_events.receive(db, stripe, await request.body(), signature)
+    return WebhookOut(received=True)

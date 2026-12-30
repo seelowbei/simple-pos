@@ -111,7 +111,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | 503 | `IMAGE_FAILED` |
 
 - A duplicate promo code and an invalid Stripe signature are `VALIDATION`.
-- Cash, $0 payment and cancel return `PAYMENT_LIVE` if a Stripe attempt is live and was not closed first.
+- Cash and cancel close a live Stripe attempt first. They, PayNow and $0 payment return `PAYMENT_LIVE` if an attempt is still live, such as one started at the same moment.
 - Repeating a payment with the same method, or repeating a cancel, returns the saved order unchanged.
 - If closing a Stripe attempt finds that it was paid, cash, PayNow and cancel return `ORDER_NOT_PENDING`. The page then reads the order again.
 

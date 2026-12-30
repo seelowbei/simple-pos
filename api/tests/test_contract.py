@@ -21,10 +21,8 @@ TOKEN = {"X-Invoice-Token": "token-1"}
 
 # Remove a request from this list when its route stops returning 501.
 NOT_BUILT = {
-    ("POST", "/orders/{order_id}/pay/paynow"): {"json": {"method": "auto"}},
+    ("POST", "/orders/{order_id}/pay/paynow"): {"json": {"method": "system"}},
     ("POST", "/orders/{order_id}/confirm-paynow"): {},
-    ("POST", "/orders/{order_id}/payment-check"): {},
-    ("GET", "/settings/payments"): {},
     ("PUT", "/settings/paynow"): {
         "json": {
             "type": "uen",
@@ -33,10 +31,7 @@ NOT_BUILT = {
             "is_own_number": True,
         }
     },
-    ("POST", "/stripe/connect"): {},
-    ("DELETE", "/stripe/connect"): {},
     ("GET", "/reports/sales"): {"params": {"from": "2026-01-01", "to": "2027-01-01"}},
-    ("POST", "/webhooks/stripe"): {"content": b"{}", "headers": {"Stripe-Signature": "t=1,v1=a"}},
 }
 
 
