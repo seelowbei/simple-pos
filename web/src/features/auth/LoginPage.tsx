@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Check } from "lucide-react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { AppBanner } from "../../components/layout/AppBanner.tsx";
 import { Button } from "../../components/ui/Button.tsx";
@@ -25,7 +26,9 @@ export default function LoginPage() {
   const [search] = useSearchParams();
   const legalSite =
     useEnvironment() === "staging" ? "https://main-staging.cellow.space" : "https://cellow.space";
-  const { state } = useLocation() as { state: { signedOut?: boolean } | null };
+  const { state } = useLocation() as {
+    state: { signedOut?: boolean; accountDeleted?: boolean } | null;
+  };
 
   const demo = useMutation({
     mutationFn: () => request(api.POST("/api/auth/demo")),
@@ -40,6 +43,12 @@ export default function LoginPage() {
       <AppBanner />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-6">
         <h1 className="text-[42px] leading-tight font-semibold">Simple POS</h1>
+        {state?.accountDeleted && !demo.isError && !search.has("error") && (
+          <p role="status" className="flex items-center gap-2 font-semibold">
+            <Check aria-hidden className="size-5 shrink-0" />
+            Your account was deleted.
+          </p>
+        )}
         {demo.isError ? (
           <Notice tone="problem">
             <strong className="font-semibold">The demo didn’t open.</strong>{" "}

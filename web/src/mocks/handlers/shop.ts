@@ -24,6 +24,10 @@ export const shopHandlers = [
     }
     return response(200).json(session === "demo" ? demoShop : shop);
   }),
+  http.delete("/api/me", ({ response }) => {
+    sessionStorage.removeItem(sessionKey);
+    return response(204).empty();
+  }),
   http.post("/api/auth/demo", ({ response }) => {
     sessionStorage.setItem(sessionKey, "demo");
     return response(200).json(demoShop);
