@@ -132,7 +132,7 @@ PAYNOW = {"type": "uen", "value": "00000000X", "display_name": "SHOP", "is_own_n
         ("POST", "/items", {"name": "Kopi", "price_cents": 1.0}),
         ("POST", "/items", {"name": "Kopi", "price_cents": "160"}),
         ("POST", "/items", {"name": "Kopi", "price_cents": True}),
-        ("POST", "/items", {"name": "Kopi", "price_cents": 0}),
+        ("POST", "/items", {"name": "Kopi", "price_cents": -1}),
         ("POST", "/items", {"name": "Kopi", "price_cents": 100_001}),
         ("POST", "/items", {"name": "  ", "price_cents": 160}),
         ("PATCH", "/items/a", {"name": None}),

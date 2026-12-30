@@ -362,6 +362,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`LIMIT_REACHED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
           }
         }
       }
@@ -437,6 +447,16 @@
           },
           "422": {
             "description": "`VALIDATION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`LIMIT_REACHED`",
             "content": {
               "application/json": {
                 "schema": {
@@ -3095,7 +3115,7 @@
           "price_cents": {
             "type": "integer",
             "maximum": 100000.0,
-            "minimum": 1.0,
+            "minimum": 0.0,
             "title": "Price Cents"
           }
         },
@@ -3211,7 +3231,7 @@
           "price_cents": {
             "type": "integer",
             "maximum": 100000.0,
-            "minimum": 1.0,
+            "minimum": 0.0,
             "title": "Price Cents"
           },
           "active": {

@@ -6,7 +6,7 @@ from app.schemas.common import RequestBody, omitted, text
 
 ItemName = Annotated[str, text(100)]
 Sku = Annotated[str, text(50)]
-Price = Annotated[int, Field(strict=True, ge=1, le=100_000)]
+Price = Annotated[int, Field(strict=True, ge=0, le=100_000)]
 
 
 class ItemCreate(RequestBody):

@@ -154,6 +154,8 @@ def promo_discount(promo: Promo, subtotal_cents: int, remaining_cents: int, now:
 
 def split_total(total_cents: int, gross_cents: Sequence[int]) -> list[int]:
     subtotal = sum(gross_cents)
+    if subtotal == 0:
+        return [0] * len(gross_cents)
     shares = [total_cents * gross // subtotal for gross in gross_cents]
     leftover = total_cents - sum(shares)
     by_remainder = sorted(

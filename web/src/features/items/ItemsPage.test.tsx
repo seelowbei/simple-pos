@@ -347,3 +347,69 @@ test("offline, the page says so instead of waiting", async () => {
   await save();
   expect(await screen.findByText("Not saved.")).toBeDefined();
 });
+
+test("asks before adding an item at $0", async () => {
+  const router = open("/items?item=new");
+  await editor("Add item");
+  await userEvent.type(field("Name"), "Tap water");
+  await userEvent.type(await screen.findByLabelText("Price, including GST"), "0");
+  await save();
+
+  expect(
+    await screen.findByRole("alertdialog", { name: "Save this item at $0.00?" }),
+  ).toBeDefined();
+  await userEvent.click(screen.getByRole("button", { name: "Change price" }));
+  await waitFor(() => expect(document.activeElement).toBe(field("Price, including GST")));
+  expect(calls).toEqual([]);
+
+  await save();
+  await userEvent.click(await screen.findByRole("button", { name: "Save at $0.00" }));
+  await waitFor(() => expect(router.state.location.search).toBe(""));
+  expect(calls).toEqual([
+    {
+      method: "POST",
+      path: "/api/items",
+      body: { name: "Tap water", sku: null, price_cents: 0 },
+    },
+  ]);
+});
+
+test("asks when a price changes to $0", async () => {
+  open("/items?item=item-kopi-o");
+  await editor();
+  await screen.findByLabelText("Price, including GST");
+  await retype("Price, including GST", "0");
+  await save();
+  expect(await screen.findByRole("alertdialog")).toBeDefined();
+  expect(calls).toEqual([]);
+});
+
+test("does not ask again when the item is already $0", async () => {
+  const free = { ...items[0]!, price_cents: 0 };
+  server.use(http.get("/api/items", ({ response }) => response(200).json([free])));
+  const router = open("/items?item=item-kopi-o");
+  await editor();
+  await retype("Name", "Tap water");
+  await save();
+  await waitFor(() => expect(router.state.location.search).toBe(""));
+  expect(calls.map(({ body }) => body)).toEqual([{ name: "Tap water" }]);
+});
+
+test("a full shop says to hide an item", async () => {
+  const full = Array.from({ length: 100 }, (_, n) => ({ ...items[0]!, id: `item-${n}` }));
+  server.use(
+    http.get("/api/items", ({ response }) => response(200).json(full)),
+    http.post("/api/items", ({ response }) =>
+      response(429).json({ error: { code: "LIMIT_REACHED", message: "Limit reached." } }),
+    ),
+  );
+  open("/items?item=new");
+  expect(await screen.findByText("The shop is full.")).toBeDefined();
+  await editor("Add item");
+  await userEvent.type(field("Name"), "Teh");
+  await userEvent.type(await screen.findByLabelText("Price, including GST"), "1.60");
+  await save();
+  expect((await screen.findByText("Not saved.")).parentElement!.textContent).toBe(
+    "Not saved. The shop already has 100 items on sale. Hide one to make room.",
+  );
+});

@@ -170,6 +170,19 @@ def test_a_promo_can_make_the_order_free_but_not_negative(promo: Promo) -> None:
     assert [line.net_cents for line in cart.lines] == [0, 0]
 
 
+def test_a_cart_of_free_items_costs_nothing() -> None:
+    cart = price([("a", 2), ("b", 1)], {"a": 0, "b": 0}, discount_percent=10, gst_rate_bp=900)
+
+    assert (cart.subtotal_cents, cart.total_cents, cart.gst_cents) == (0, 0, 0)
+    assert [line.net_cents for line in cart.lines] == [0, 0]
+
+
+def test_a_free_item_takes_no_share_of_the_total() -> None:
+    cart = price([("a", 1), ("b", 3)], {"a": 0, "b": 100}, discount_percent=10)
+
+    assert [line.net_cents for line in cart.lines] == [0, 270]
+
+
 def test_the_minimum_spend_is_checked_before_the_discount() -> None:
     promo = Promo(type="fixed", value=100, min_spend_cents=1000)
 

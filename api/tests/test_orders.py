@@ -683,3 +683,16 @@ def test_order_routes_need_a_session_and_the_apps_origin(
     assert failure(send(client, "http://localhost:5173")) == (401, "NOT_SIGNED_IN")
     if method != "GET":
         assert failure(send(signed_in, "https://evil.test")) == (403, "BAD_ORIGIN")
+
+
+def test_an_order_of_free_items_is_paid_without_a_payment(
+    signed_in: TestClient, db: Database
+) -> None:
+    save(db, item(id="a", name="Tap water", price_cents=0))
+    cart = {"lines": [{"item_id": "a", "qty": 2}]}
+
+    assert quote(signed_in, cart)["totals"]["total_cents"] == 0
+    order = create(signed_in, cart).json()
+    paid = signed_in.post(f"/api/orders/{order['id']}/pay/none")
+
+    assert (paid.status_code, paid.json()["status"]) == (200, "paid")

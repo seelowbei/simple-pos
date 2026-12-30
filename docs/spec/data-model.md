@@ -42,7 +42,7 @@ CREATE TABLE items (
   owner_id TEXT NOT NULL REFERENCES owners(id),
   name TEXT NOT NULL,
   sku TEXT,
-  price_cents INTEGER NOT NULL CHECK (price_cents BETWEEN 1 AND 100000),
+  price_cents INTEGER NOT NULL CHECK (price_cents BETWEEN 0 AND 100000),
   image_id TEXT,
   active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
 );
@@ -210,6 +210,8 @@ D1 has no interactive transactions. `batch()` runs its statements in one transac
 A broken constraint reaches the service as a `ConstraintError`, with its kind and the columns or expression that failed.
 
 D1 receives Python integers as `REAL`, because they pass through JavaScript numbers. `INTEGER` columns turn them back, but an expression does not: `? / 2` gives a fraction. Work out amounts in `domain/`, or use `CAST(? AS INTEGER)`. The SQLite test setup does the same.
+
+**Add or show an item:** the insert, or the update that makes a hidden item active, counts the shop's active items in its own `WHERE`. It matches no rows when there are already 100, so two requests at once cannot pass the limit.
 
 **Create order**
 1. `UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ? AND owner_id = ? AND active = 1`. The `CHECK` fails if the limit is reached.

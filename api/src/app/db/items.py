@@ -1,9 +1,10 @@
 from collections.abc import Sequence
 
 from app.db.database import Database, Param, Row, Statement
-from app.domain.item import Item
+from app.domain.item import MAX_ACTIVE_ITEMS, Item
 
 COLUMNS = "id, name, sku, price_cents, image_id, active"
+HAS_ROOM = "(SELECT COUNT(*) FROM items WHERE owner_id = ? AND active = 1) < ?"
 
 
 def to_item(row: Row) -> Item:
@@ -43,20 +44,26 @@ def insert(
     price_cents: int,
     image_id: str | None = None,
 ) -> Statement:
+    """Matches no rows when the shop already has the most active items."""
     return Statement(
         f"""
         INSERT INTO items (id, owner_id, name, sku, price_cents, image_id)
-        VALUES (?, ?, ?, ?, ?, ?)
+        SELECT ?, ?, ?, ?, ?, ? WHERE {HAS_ROOM}
         RETURNING {COLUMNS}
         """,
-        (item_id, owner_id, name, sku, price_cents, image_id),
+        (item_id, owner_id, name, sku, price_cents, image_id, owner_id, MAX_ACTIVE_ITEMS),
     )
 
 
 def update(*, owner_id: str, item_id: str, changes: dict[str, Param]) -> Statement:
-    """The keys of `changes` become SQL, so they must be column names from our own code."""
+    """The keys of `changes` become SQL, so they must be column names from our own code.
+
+    Showing a hidden item matches no rows when the shop already has the most active items.
+    """
     columns = ", ".join(f"{column} = ?" for column in changes)
-    return Statement(
-        f"UPDATE items SET {columns} WHERE id = ? AND owner_id = ? RETURNING {COLUMNS}",
-        (*changes.values(), item_id, owner_id),
-    )
+    where = "id = ? AND owner_id = ?"
+    params = (*changes.values(), item_id, owner_id)
+    if changes.get("active"):
+        where += f" AND (active = 1 OR {HAS_ROOM})"
+        params += (owner_id, MAX_ACTIVE_ITEMS)
+    return Statement(f"UPDATE items SET {columns} WHERE {where} RETURNING {COLUMNS}", params)

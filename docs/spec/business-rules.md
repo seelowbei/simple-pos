@@ -7,6 +7,12 @@ def div_round(n: int, d: int) -> int:
     return (2 * n + d) // (2 * d)
 ```
 
+## Items
+
+A shop can have at most 100 items on sale. Hidden items do not count, so hiding one makes room, and showing one again needs room. A shop already over the limit keeps its items.
+
+An item can cost $0.00. The page asks the owner to confirm when an item is added at $0.00 or its price changes to $0.00; the API does not.
+
 ## Cart pricing
 
 The browser sends item IDs, quantities, a discount percentage and a promo code, never prices. The quote and the order use the same function:
@@ -48,7 +54,7 @@ The page fits a phone screen for short invoices. The PDF is built in the browser
 
 Refunds are cash only, need a reason, and cannot be edited or deleted. Unpaid orders and $0 orders cannot be refunded.
 
-**Line share:** when the order is created, `total` is split across lines in proportion to `unit_price × qty`. Round each share down, then give the leftover cents to the largest remainders, with ties going to the lower line number. The result is `net_cents`.
+**Line share:** when the order is created, `total` is split across lines in proportion to `unit_price × qty`. Round each share down, then give the leftover cents to the largest remainders, with ties going to the lower line number. The result is `net_cents`. If every item is $0.00, every share is 0.
 
 **Refund amount per line:** work from the running quantity, so partial refunds always add up:
 

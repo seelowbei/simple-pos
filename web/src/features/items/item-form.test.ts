@@ -13,13 +13,19 @@ test("an empty SKU is null", () => {
   expect(readDraft({ ...draft, sku: "  " }).fields?.sku).toBeNull();
 });
 
-test.each(["0.01", "1000", "$1,000.00"])("accepts a price of %s", (price) => {
+test.each(["0", "0.00", "0.01", "1000", "$1,000.00"])("accepts a price of %s", (price) => {
   expect(readDraft({ ...draft, price }).errors).toBeUndefined();
 });
 
-test.each(["0", "0.00", "1000.01"])("refuses a price of %s", (price) => {
+test.each(["1000.01"])("refuses a price of %s", (price) => {
   expect(readDraft({ ...draft, price }).errors).toEqual({
-    price: "Enter a price from $0.01 to $1,000.00.",
+    price: "Enter a price from $0.00 to $1,000.00.",
+  });
+});
+
+test("an empty price is not free", () => {
+  expect(readDraft({ ...draft, price: "" }).errors).toEqual({
+    price: "Enter a price, such as 5.50.",
   });
 });
 

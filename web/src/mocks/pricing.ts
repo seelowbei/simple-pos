@@ -86,6 +86,7 @@ function promoProblem(promo: Schemas["PromoOut"] | undefined, subtotal: number) 
 
 export function splitTotal(total: number, amounts: number[]): number[] {
   const subtotal = amounts.reduce((sum, amount) => sum + amount, 0);
+  if (subtotal === 0) return amounts.map(() => 0);
   const shares = amounts.map((amount) => Math.floor((total * amount) / subtotal));
   const leftover = total - shares.reduce((sum, share) => sum + share, 0);
   const byRemainder = amounts

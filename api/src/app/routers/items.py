@@ -53,13 +53,20 @@ async def list_items(owner: CurrentOwner, db: Db) -> list[ItemOut]:
     return [item_out(owner, item) for item in await items.list_items(db, owner.id)]
 
 
-@router.post("/items", status_code=201, responses=errors(*SESSION_WRITE, ErrorCode.VALIDATION))
+@router.post(
+    "/items",
+    status_code=201,
+    responses=errors(*SESSION_WRITE, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED),
+)
 async def create_item(body: ItemCreate, owner: CurrentOwner, db: Db) -> ItemOut:
     return item_out(owner, await items.create_item(db, owner.id, **body.model_dump()))
 
 
 @router.patch(
-    "/items/{item_id}", responses=errors(*SESSION_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION)
+    "/items/{item_id}",
+    responses=errors(
+        *SESSION_WRITE, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED
+    ),
 )
 async def update_item(item_id: str, body: ItemUpdate, owner: CurrentOwner, db: Db) -> ItemOut:
     changes = body.model_dump(exclude_unset=True)

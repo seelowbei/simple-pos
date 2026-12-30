@@ -43,6 +43,7 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 - **Invoice token:** sent in the `X-Invoice-Token` header, never in the API path, so it stays out of request logs.
 - **Idempotency:** `POST /orders` and `POST /orders/{id}/refunds` require an `Idempotency-Key` header. The same key and body return the original result; the same key with a different body returns `IDEMPOTENCY_CONFLICT`.
 - **Item images:** items return `image_url`, or `null` without an image. `PUT` takes the raw JPEG as `image/jpeg` and returns the item. Save a new item first, then upload its image.
+- **Item limit:** a shop can have at most 100 active items. Adding an item, or showing a hidden one, then returns `LIMIT_REACHED`. Hidden items do not count.
 - **Promo limit:** `max_uses` cannot be set below the current `used_count`.
 
 ## Contract
@@ -77,7 +78,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | GST number | 20 characters |
 | PayNow display name | 25 plain English letters, digits and symbols |
 | Promo code | 3 to 20 letters and digits |
-| Item price | $0.01 to $1,000.00 |
+| Item price | $0.00 to $1,000.00 |
 | Any other amount, and a promo code's use limit | 1,000,000 cents or uses |
 
 ## Create an order
