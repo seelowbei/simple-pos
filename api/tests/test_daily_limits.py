@@ -71,17 +71,23 @@ def test_a_changed_limit_applies_to_the_same_day(db: Database) -> None:
 
 
 @pytest.mark.parametrize(
-    ("path", "key", "body"),
+    ("path", "key", "limit", "body"),
     [
-        ("/api/items", "demo-items", {"name": "Teh", "price_cents": 100}),
-        ("/api/promos", "demo-promos", {"type": "percent", "value": 5}),
+        ("/api/items", "demo-items", 100, {"name": "Teh", "price_cents": 100}),
+        ("/api/promos", "demo-promos", 200, {"type": "percent", "value": 5}),
     ],
 )
 def test_only_the_demo_shop_limits_new_items_and_promo_codes(
-    open_shop: Callable[..., TestClient], db: Database, path: str, key: str, body: dict[str, Any]
+    open_shop: Callable[..., TestClient],
+    db: Database,
+    path: str,
+    key: str,
+    limit: int,
+    body: dict[str, Any],
 ) -> None:
     demo = open_shop(id="demo", google_sub=None, is_demo=1)
-    save(db, usage(key=key, day=singapore_day(datetime.now(UTC)), count=199, max_count=200))
+    today = singapore_day(datetime.now(UTC))
+    save(db, usage(key=key, day=today, count=limit - 1, max_count=limit))
 
     last, over = demo.post(path, json=body), demo.post(path, json=body)
 
@@ -89,7 +95,7 @@ def test_only_the_demo_shop_limits_new_items_and_promo_codes(
     assert over.json()["error"]["code"] == "LIMIT_REACHED"
     assert len(demo.get(path).json()) == 1
     assert open_shop(id="other").post(path, json=body).status_code == 201
-    assert [row[2] for row in counters(db)] == [200]
+    assert [row[2] for row in counters(db)] == [limit]
 
 
 def test_a_refused_item_or_promo_code_is_not_counted(

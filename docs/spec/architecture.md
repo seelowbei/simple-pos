@@ -231,7 +231,7 @@ The demo shop is one `owners` row with `is_demo = 1`, a stable ID and seeded ite
 - It is the only shop with [Stripe PayNow](payments.md#stripe-paynow).
 - Items, promo codes, orders and refunds work normally, except that item images cannot be uploaded or removed.
 - Seeded items use drawings served as static files, so they use no KV operations. The drawings are in `web/public/demo-items/`. Items that visitors add show the first letter of the name.
-- It accepts at most 500 new orders, 200 new items and 200 new promo codes a day.
+- It accepts at most 500 new orders, 100 new items and 200 new promo codes a day.
 - A banner says that the data is shared and when it resets.
 
 **Reset:** close live Stripe payments first, at most 15 a night, then delete and reseed the shop's data in one batch. If a payment is still open, the batch fails and nothing changes; retry the next night. Settings, the Stripe link and sessions are kept. Order and invoice counters keep counting, so numbers are never reused. Webhooks for deleted orders return 200 and change nothing.

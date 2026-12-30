@@ -13,7 +13,7 @@ from app.services.daily_limits import count_today, refuse_over_limit
 logger = logging.getLogger(__name__)
 
 MAX_UPLOADS_PER_DAY = 50
-DEMO_ITEMS_PER_DAY = 200
+DEMO_ITEMS_PER_DAY = MAX_ACTIVE_ITEMS
 
 
 async def list_items(db: Database, owner_id: str) -> list[Item]:
