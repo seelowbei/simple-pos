@@ -92,7 +92,7 @@ The server builds the text and the browser draws the QR.
 | `53` | `702` |
 | `54` | Amount, such as `40.00` |
 | `58` | `SG` |
-| `59` | Display name, up to 25 characters |
+| `59` | Display name, up to 25 plain English letters, digits and symbols |
 | `60` | `Singapore` |
 | `62` | `01`=order number |
 | `63` | CRC-16/CCITT-FALSE, 4 hex digits |
@@ -100,8 +100,11 @@ The server builds the text and the browser draws the QR.
 This layout is from general knowledge of the format, not a checked source. The bank-app acceptance check must pass before release; compare the decoded details and do not send the payment.
 
 - Every system QR, including the preview in settings, shows "Demo: do not pay" next to it.
+- The preview asks for $0.01 with the reference `PREVIEW`, so it has the same layout as a real one.
 - Owners must tick "This is my own mobile number or UEN" when saving.
-- `confirm-paynow` works only after a system QR was shown, and never while a Stripe attempt is live.
+- A mobile number has 8 digits after `+65`. A UEN has 9 to 13 letters and digits. Spaces and hyphens are removed, and nothing checks that the number is registered for PayNow.
+- The demo shop's number comes from `DEMO_PAYNOW_TYPE` and `DEMO_PAYNOW_VALUE`, and is not saved in its database row. If they are missing or do not match, it has no system QR.
+- `confirm-paynow` works only after a system QR was shown, and never while a Stripe attempt is live. Without a QR shown it returns `PAYNOW_UNAVAILABLE`.
 - When the cashier leaves a system QR, the page asks them to check that no transfer arrived.
 
 ## Unpaid orders

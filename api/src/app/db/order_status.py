@@ -1,4 +1,4 @@
-"""The writes that end an unpaid order. Each repeats one guard in every statement."""
+"""The writes to an unpaid order. Each repeats one guard in every statement."""
 
 from app.db.database import Statement
 from app.domain.order import PaymentMethod
@@ -75,6 +75,14 @@ def mark_paid(
             )
         )
     return statements
+
+
+def show_system_qr(*, owner_id: str, order_id: str, shown_at: str) -> Statement:
+    """Record that the shop's own QR is shown, or change nothing if the guard does not hold."""
+    return Statement(
+        f"UPDATE orders SET system_qr_shown_at = ? WHERE id = ({UNPAID_ORDER})",
+        (shown_at, order_id, owner_id, None),
+    )
 
 
 def cancel(*, owner_id: str, order_id: str) -> list[Statement]:

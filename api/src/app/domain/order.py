@@ -88,6 +88,7 @@ class Order:
     refunded_gst_cents: int
     cash_received_cents: int | None
     change_cents: int | None
+    system_qr_shown_at: str | None
     created_at: str
     paid_at: str | None
     lines: tuple[OrderLine, ...]

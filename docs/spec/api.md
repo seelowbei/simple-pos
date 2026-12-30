@@ -74,7 +74,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | SKU | 50 characters |
 | Shop address, refund reason | 200 characters |
 | GST number | 20 characters |
-| PayNow display name | 25 characters |
+| PayNow display name | 25 plain English letters, digits and symbols |
 | Promo code | 3 to 20 letters and digits |
 | Item price | $0.01 to $1,000.00 |
 | Any other amount, and a promo code's use limit | 1,000,000 cents or uses |

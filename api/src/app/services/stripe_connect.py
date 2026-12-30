@@ -27,6 +27,10 @@ async def get_link(db: Database, stripe: Stripe, owner_id: str) -> StripeLink:
     return await owners.get_stripe_link(db, owner_id)
 
 
+async def get_saved_link(db: Database, owner_id: str) -> StripeLink:
+    return await owners.get_stripe_link(db, owner_id)
+
+
 async def refresh(db: Database, stripe: Stripe, account_id: str) -> None:
     account = await stripe.get_account(account_id)
     await db.batch([owners.save_stripe_status(account_id, account.status)])
