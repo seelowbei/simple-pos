@@ -189,6 +189,35 @@ def test_paying_an_order_opens_its_invoice_without_signing_in(
     assert (shown["payment_method"], shown["totals"]) == (method, paid["totals"])
 
 
+def test_an_invoice_keeps_its_promo_code_after_the_code_is_deactivated(
+    signed_in: TestClient, client: TestClient, db: Database
+) -> None:
+    save(db, item(price_cents=500))
+    code = {"code": "SAVE15", "type": "percent", "value": 15}
+    promo_id = signed_in.post("/api/promos", json=code).json()["id"]
+    cart = {
+        "lines": [{"item_id": "item", "qty": 2}],
+        "discount_percent": 10,
+        "promo_code": "save15",
+    }
+    created = signed_in.post("/api/orders", json=cart, headers={"Idempotency-Key": "key"}).json()
+    paid = signed_in.post(f"/api/orders/{created['id']}/pay/cash", json={"received_cents": 1000})
+    assert signed_in.delete(f"/api/promos/{promo_id}").json()["status"] == "inactive"
+
+    shown = open_invoice(client, paid.json()["invoice"]["url"].split("#")[1]).json()
+
+    assert shown["totals"] == {
+        "subtotal_cents": 1000,
+        "discount_percent": 10,
+        "discount_cents": 100,
+        "promo_code": "SAVE15",
+        "promo_cents": 135,
+        "total_cents": 765,
+        "gst_rate_bp": None,
+        "gst_cents": 0,
+    }
+
+
 def test_a_demo_shop_invoice_has_no_emails_left(
     open_shop: Callable[..., TestClient], client: TestClient, db: Database
 ) -> None:
