@@ -1,5 +1,3 @@
-# Migrates, deploys and smoke-tests one environment. Called by staging.yml and production.yml.
-# Needs the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; see docs/spec/infrastructure.md.
 name: Deploy
 
 on:
@@ -65,8 +63,7 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm build
 
-      # The token is set only on the two steps that need it, so the install never sees it.
-      # Wrangler fails when there are no migrations, hence the condition.
+      # Wrangler fails when there are no migrations.
       - name: Apply D1 migrations
         if: hashFiles('api/migrations/*.sql') != ''
         working-directory: api

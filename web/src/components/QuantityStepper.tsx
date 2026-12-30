@@ -7,7 +7,6 @@ type QuantityStepperProps = {
   onChange: (value: number) => void;
   min?: number;
   max?: number;
-  /** `plain` has no background, for the side panel on wide screens. */
   variant?: "filled" | "plain";
   className?: string;
 };

@@ -3,9 +3,7 @@ import type { ReactNode } from "react";
 
 type PhoneHeaderProps = {
   title: string;
-  /** Shows a back arrow, for screens opened from another one. */
   onBack?: () => void;
-  /** The menu button, or a page action such as "Clear". */
   children?: ReactNode;
 };
 

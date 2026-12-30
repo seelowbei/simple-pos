@@ -1,9 +1,4 @@
-// node --test ".claude/hooks/*.test.mjs"   (also run in CI)
-//
-// Runs the exact hook commands from .claude/settings.json and .codex/hooks.json
-// through a shell, the way the agents do, to check that they fail closed: if
-// node can't run, the command must exit 2 (block the tool call) instead of
-// failing open.
+// Verify the shell hook still blocks the call when Node cannot start.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

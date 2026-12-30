@@ -60,7 +60,7 @@ export function useOrder(id: string) {
 
 export function useRefundQuote(order: Order, lines: RefundLine[], enabled: boolean) {
   const queryClient = useQueryClient();
-  // An earlier refund changes the amounts, so it makes this a different question.
+  // Include the refunded amount in the key so the quote updates after a refund.
   const wanted = JSON.stringify({ lines, refunded_cents: order.refunded_cents });
   const settled = useSettled(wanted);
   const { data, isError, isFetching, error } = useQuery({
@@ -106,7 +106,7 @@ export function useRefund(orderId: string) {
         }),
       ),
     networkMode,
-    // Not returned: waiting for it would close the form before the caller's `onSuccess` runs.
+    // Let the caller's onSuccess run before a refetch can close the form.
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ordersKey });
     },

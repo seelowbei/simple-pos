@@ -1,7 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 
-/** Main area and side panel, each scrolling on its own. For wide screens. */
 export function SplitLayout({ children, panel }: { children: ReactNode; panel: ReactNode }) {
   return (
     <div className="flex min-h-0 flex-1">

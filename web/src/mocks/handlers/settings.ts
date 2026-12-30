@@ -21,11 +21,7 @@ export const paymentSettings: Schemas["PaymentSettingsOut"] = {
   },
 };
 
-/**
- * Set by hand in `sessionStorage["mock-stripe"]`: "not_connected", "incomplete", "under_review", or
- * "error", which is "incomplete" and refuses to connect or disconnect. `mock-paynow` = "unavailable" is a shop with
- * nothing set up.
- */
+// Set mock-stripe in sessionStorage to a connection status or error to test failed changes.
 const stripeMock = () => sessionStorage.getItem("mock-stripe");
 
 function currentPaymentSettings(): Schemas["PaymentSettingsOut"] {

@@ -11,7 +11,6 @@ const tones = {
 
 type StatusBadgeProps = {
   tone: keyof typeof tones;
-  /** Replaces the tone's usual icon. There is always one, so colour is never the only sign. */
   icon?: LucideIcon;
   size?: "small" | "large";
   className?: string;

@@ -4,7 +4,6 @@ import { TopMenu } from "./TopMenu.tsx";
 import { useMenu } from "./use-menu.ts";
 import { useSignedOut } from "./use-signed-out.ts";
 
-/** Wraps every page that needs a session. Each page adds its own header for narrow screens. */
 export default function CashierLayout() {
   useSignedOut();
   const { isDemo, ...menu } = useMenu();

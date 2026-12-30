@@ -6,7 +6,6 @@ export const shopQuery = queryOptions({
   queryFn: ({ signal }) => request(api.GET("/api/me", { signal })),
 });
 
-/** The signed-in shop. */
 export function useShop() {
   return useQuery(shopQuery);
 }

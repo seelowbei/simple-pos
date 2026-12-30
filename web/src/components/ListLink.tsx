@@ -11,7 +11,6 @@ type ListLinkProps = {
   value: ReactNode;
 };
 
-/** A row that opens its own screen, used in place of a table on narrow screens. */
 export function ListLink({ to, title, image, badge, detail, value }: ListLinkProps) {
   return (
     <Link to={to} className="flex min-h-17 items-center gap-3 border-b py-2.5">

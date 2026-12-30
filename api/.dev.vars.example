@@ -1,5 +1,4 @@
-# Copy to .dev.vars and fill in the local values. Never commit that file.
-# docs/setup.md says where each value comes from.
+# Copy to .dev.vars and fill in the values from docs/setup.md. Keep that file local.
 # Local sends no email, so it needs no Mailjet keys and no EMAIL_ALLOWLIST.
 
 GOOGLE_CLIENT_ID=

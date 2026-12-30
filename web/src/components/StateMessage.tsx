@@ -11,16 +11,14 @@ const tones = {
 type StateMessageProps = {
   title: string;
   detail?: ReactNode;
-  /** Buttons or links, main one first. */
   action?: ReactNode;
   /** Use `h1` when the message is the whole page. */
   heading?: "h1" | "h2" | "h3";
-  /** Interrupts screen readers. On by default for warnings and problems; set it for a neutral error, such as an expired QR. */
+  /** Set this for urgent errors shown with the neutral tone, such as an expired QR. */
   alert?: boolean;
   className?: string;
 } & ({ tone?: "neutral"; icon: LucideIcon } | { tone: "warning" | "problem"; icon?: LucideIcon });
 
-/** An empty or error message, centred where the missing content would be. */
 export function StateMessage({
   title,
   detail,

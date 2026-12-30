@@ -5,7 +5,6 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstrai
 
 from app.errors import ErrorCode
 
-# Strict, so 5.0, "5" and true are refused where whole cents or a count is expected.
 Money = Annotated[int, Field(strict=True, ge=0, le=1_000_000)]
 Percent = Annotated[int, Field(strict=True, ge=0, le=100)]
 BasisPoints = Annotated[int, Field(strict=True, ge=0, le=10_000)]

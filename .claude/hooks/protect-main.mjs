@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-// PreToolUse hook: deny agent `git push` that would update `main`.
-// Shared by Claude Code (.claude/settings.json) and Codex (.codex/hooks.json).
-// It stops the attempt before it runs, with a clear reason, so agents go
-// straight to a feature branch and a PR.
-//
-// A push is blocked when it names main as a destination (`main`, `HEAD:main`,
-// `refs/heads/main`, `+x:main`, `:main`), uses `--all` / `--mirror`, or has no
-// refspec (or `HEAD`) while the current branch, or its push target, is main.
-// A bare `git push` from main is the case pattern-based deny rules can't see.
-// Best effort: it follows `cd <dir>` and `git -C <dir>` and skips heredoc bodies
-// and `#` comments, but not every shell trick (git aliases, eval, scripts).
-
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -19,18 +7,13 @@ export const PROTECTED = new Set(["main"]);
 
 const commandText = (c) => (Array.isArray(c) ? c.join(" ") : typeof c === "string" ? c : "");
 
-/**
- * Splits shell text into simple commands, each a list of unquoted words.
- * Heredoc bodies and `#` comments are data, not commands, so they are skipped:
- * a commit message or PR body that mentions pushing to main must not be blocked.
- */
+// Skip heredoc bodies so commit messages and PR descriptions cannot trigger the hook.
 export function simpleCommands(text) {
   const commands = [];
   let words = [];
   let word = "";
   let inWord = false;
   let quote = null;
-  /** Heredocs opened on the current line; their bodies start after its newline. */
   let heredocs = [];
   const endWord = () => {
     if (inWord) words.push(word);
@@ -57,10 +40,8 @@ export function simpleCommands(text) {
       word += text[++i];
       inWord = true;
     } else if (ch === "#" && !inWord) {
-      // Comment: skip to the end of the line (the newline itself still ends the command).
       while (i + 1 < text.length && text[i + 1] !== "\n") i++;
     } else if (ch === "<" && text[i + 1] === "<" && text[i + 2] !== "<") {
-      // Heredoc operator `<<DELIM`, `<<-DELIM`, `<<'DELIM'`, `<<"DELIM"`.
       endWord();
       i += 2;
       const stripTabs = text[i] === "-";
@@ -75,7 +56,6 @@ export function simpleCommands(text) {
       if (delim) heredocs.push({ delim, stripTabs });
     } else if (ch === "\n" && heredocs.length) {
       endCommand();
-      // Skip each body in order, up to and including its delimiter line.
       for (const { delim, stripTabs } of heredocs) {
         for (;;) {
           const start = i + 1;
@@ -104,7 +84,6 @@ export function simpleCommands(text) {
 const GIT_OPTS_WITH_VALUE = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"]);
 const PUSH_OPTS_WITH_VALUE = new Set(["-o", "--push-option", "--repo", "--receive-pack", "--exec"]);
 
-/** Parses `git [opts] push [opts] [remote [refspec...]]`; null when the words aren't a push. */
 export function parsePush(words) {
   const gitAt = words.findIndex((w) => w === "git" || w.endsWith("/git"));
   if (gitAt < 0) return null;
@@ -135,7 +114,6 @@ export function parsePush(words) {
   return { dir, remote: positional[0] ?? null, refspecs: positional.slice(1), all };
 }
 
-/** Destination branch of one refspec; "HEAD" stays "HEAD" for the caller to resolve. */
 export function refspecTarget(spec) {
   const s = spec.replace(/^\+/, "");
   const dst = s.includes(":") ? s.slice(s.indexOf(":") + 1) : s;
@@ -150,7 +128,6 @@ function git(dir, args) {
   }
 }
 
-/** Current branch and where a bare `git push` would go (e.g. "origin/main"), from the repo at `dir`. */
 export function repoState(dir) {
   return {
     branch: git(dir, ["symbolic-ref", "--short", "-q", "HEAD"]),
@@ -158,7 +135,6 @@ export function repoState(dir) {
   };
 }
 
-/** Returns why a push in `commandLine` would update a protected branch, or null. */
 export function blockedPush(commandLine, cwd, state = repoState) {
   let dir = cwd;
   for (const words of simpleCommands(commandLine)) {
@@ -197,7 +173,7 @@ async function main() {
   try {
     payload = JSON.parse(raw);
   } catch {
-    return; // not our business; let other checks decide
+    return;
   }
   if (payload.tool_name !== "Bash") return;
   const reason = blockedPush(commandText(payload.tool_input?.command), payload.cwd || process.cwd());

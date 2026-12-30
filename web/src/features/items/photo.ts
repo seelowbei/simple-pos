@@ -24,7 +24,6 @@ export async function openPhoto(file: Blob): Promise<HTMLImageElement> {
 
 export const closePhoto = (photo: HTMLImageElement) => URL.revokeObjectURL(photo.src);
 
-/** Redrawing the photo also drops its location and camera details. */
 export async function cropPhoto(photo: HTMLImageElement, crop: Crop): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = PHOTO_SIZE;

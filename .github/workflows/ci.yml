@@ -1,4 +1,3 @@
-# Checks on every PR. No secrets or deploys. staging.yml runs it again before it deploys.
 name: CI
 
 on:

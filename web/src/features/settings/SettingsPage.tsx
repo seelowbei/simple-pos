@@ -25,7 +25,6 @@ export default function SettingsPage() {
 
 function ShopSettings() {
   const settings = useSettings();
-  // The form waits for the shop, because only the shop says whether it is the read-only demo.
   const shop = useShop();
 
   if (settings.data && shop.data) {

@@ -3,12 +3,10 @@ import type { components, paths } from "./api-types.ts";
 
 export type Schemas = components["schemas"];
 
-/** NETWORK: no answer from the server. UNKNOWN: an answer without the API's error shape. */
 export type ApiErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
-  /** The HTTP status, or 0 when the server did not answer. */
   readonly status: number;
 
   constructor(code: ApiErrorCode, message: string, status: number, options?: ErrorOptions) {
@@ -29,7 +27,6 @@ export const api = createClient<paths>({
 type Result = { data?: unknown; error?: unknown; response: Response };
 type Data<R extends Result> = Extract<R, { error?: never }>["data"];
 
-/** Returns the response data, or throws an `ApiError`: `await request(api.GET("/api/items"))`. */
 export async function request<R extends Result>(call: Promise<R>): Promise<Data<R>> {
   let result: R;
   try {

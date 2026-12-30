@@ -124,7 +124,6 @@ export default function ReportsPage() {
             {hasSales ? <Breakdowns report={report} /> : <BreakdownsLoading />}
           </aside>
         ) : (
-          // Keeps the date fields in place while the dates change.
           <div className="hidden w-80 shrink-0 bg-muted wide:block" />
         )}
       </main>

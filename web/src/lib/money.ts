@@ -8,7 +8,6 @@ export function formatCents(cents: number): string {
   return `${cents < 0 ? "−" : ""}$${dollars}.${String(rest).padStart(2, "0")}`;
 }
 
-/** Reads a typed amount, such as "5.50" or "$1,000", as whole cents. Returns null if it is not one. */
 export function parseCents(text: string): number | null {
   const match = /^\$?\s*(\d+|\d{1,3}(?:,\d{3})+)?(?:\.(\d{1,2}))?$/.exec(text.trim());
   if (!match) return null;
