@@ -16,7 +16,7 @@ from app.services.daily_limits import count_today, refuse_over_limit
 # Leaves out characters that look alike: 0 and O, 1, I and L.
 CODE_CHARACTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 CODE_LENGTH = 8
-DEMO_PROMOS_PER_DAY = 200
+DEMO_PROMOS_PER_DAY = 50
 
 
 async def list_promos(db: Database, owner_id: str) -> list[PromoCode]:

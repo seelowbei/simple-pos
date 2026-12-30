@@ -74,7 +74,7 @@ def test_a_changed_limit_applies_to_the_same_day(db: Database) -> None:
     ("path", "key", "limit", "body"),
     [
         ("/api/items", "demo-items", 100, {"name": "Teh", "price_cents": 100}),
-        ("/api/promos", "demo-promos", 200, {"type": "percent", "value": 5}),
+        ("/api/promos", "demo-promos", 50, {"type": "percent", "value": 5}),
     ],
 )
 def test_only_the_demo_shop_limits_new_items_and_promo_codes(
