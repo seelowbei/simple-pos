@@ -10,6 +10,7 @@ import { Notice } from "../../components/ui/Notice.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/Tabs.tsx";
 import type { Schemas } from "../../lib/api.ts";
 import { clearPaidCart } from "../../lib/cart.ts";
+import { cn } from "../../lib/cn.ts";
 import { useOnline } from "../../lib/online.ts";
 import { Amount } from "./Amount.tsx";
 import { CashActions, CashBody } from "./Cash.tsx";
@@ -93,9 +94,9 @@ function OrderPayment({ id }: { id: string }) {
   return (
     <PaymentLayout>
       <Loading label="Loading payment">
-        <Skeleton className="h-13" />
         <Skeleton className="mx-auto mt-6 h-12 w-40" />
-        <Skeleton className="mx-auto mt-8 aspect-square w-67 rounded-tile" />
+        <Skeleton className="mx-auto mt-8 h-6 w-64" />
+        <Skeleton className="mt-5 h-24" />
       </Loading>
     </PaymentLayout>
   );
@@ -118,6 +119,8 @@ const SellLink = () => (
     Go to Sell
   </Link>
 );
+
+const choice = "min-h-24 rounded-button border-2 border-input text-xl hover:bg-muted";
 
 type TakePaymentProps = {
   order: Order;
@@ -156,7 +159,7 @@ function TakePayment({ order, orderReadAt, orderIsOld, settings }: TakePaymentPr
             }
       }
       actions={
-        tab === "paynow" ? (
+        tab === null ? null : tab === "paynow" ? (
           <PayNowActions payment={payment} hasOwnQr={!!settings?.paynow} online={online} />
         ) : (
           <CashActions payment={payment} total={total} received={received} online={online} />
@@ -182,23 +185,39 @@ function TakePayment({ order, orderReadAt, orderIsOld, settings }: TakePaymentPr
         )}
       </div>
       <Tabs
-        value={tab}
+        value={tab ?? ""}
         activationMode="manual"
         onValueChange={(next) =>
           leaveQr(() => payment.openTab(next === "cash" ? "cash" : "paynow"))
         }
         className="flex flex-col max-wide:flex-1"
       >
+        {tab === null && (
+          <>
+            <Amount order={order} />
+            <h2 className="mt-8 mb-4 text-center text-xl font-semibold">
+              How is the customer paying?
+            </h2>
+          </>
+        )}
         {!uncertain && (
-          <TabsList aria-label="Payment method">
+          <TabsList
+            aria-label="Payment method"
+            className={tab === null ? "gap-3 bg-transparent p-0" : undefined}
+          >
             <TabsTrigger
               value="paynow"
               disabled={!canPayNow}
-              className="disabled:cursor-not-allowed disabled:text-muted-foreground"
+              className={cn(
+                "disabled:cursor-not-allowed disabled:text-muted-foreground",
+                tab === null && choice,
+              )}
             >
               PayNow
             </TabsTrigger>
-            <TabsTrigger value="cash">Cash</TabsTrigger>
+            <TabsTrigger value="cash" className={tab === null ? choice : undefined}>
+              Cash
+            </TabsTrigger>
           </TabsList>
         )}
         {!canPayNow && settings && <PayNowOff stripeReady={settings.stripe_status === "ready"} />}
