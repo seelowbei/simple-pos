@@ -54,6 +54,18 @@ Used before switching method, making a new QR, cancelling, and resetting the dem
 
 Cash, system QR and cancellation are never allowed while an attempt is live.
 
+### Lost access
+
+If a shop removes this app from Stripe while a QR is live, Stripe refuses us the account and the attempt can never be closed. The scheduled job then cancels the order, once all of these are true:
+
+1. Stripe refuses the account with status 403 and code `account_invalid`.
+2. The QR's 1-hour life is over.
+3. Our own key works: Stripe still gives it the demo shop's account, `DEMO_STRIPE_ACCOUNT_ID`.
+
+The third check is needed because Stripe can give the same answer when our key is wrong. On 30 Dec 2026 it answered an invalid test key with `account_invalid`, although its [docs](https://docs.stripe.com/error-codes) describe that code only as an account problem. If the check fails, or the demo account is not set, the order stays pending.
+
+Timeouts, rate limits, server errors and other refusals are not lost access. The attempt becomes `cancelled` with `access_lost = 1`, and the order gets a payment warning with the reason `access_lost`, because a customer may have paid just before access was lost. The owner must check Stripe. Only the scheduled job does this; cancelling by hand still returns `PAYMENT_UNCERTAIN`.
+
 ### Webhook
 
 `POST /api/webhooks/stripe` is registered for events on connected accounts.
@@ -109,4 +121,4 @@ This layout is from general knowledge of the format, not a checked source. The b
 
 ## Unpaid orders
 
-Leaving the payment page to edit the cart cancels the order. Orders left open are cancelled after about 1 hour by the scheduled job. A bank transfer to a system QR that arrives later is not visible to the app.
+Leaving the payment page to edit the cart cancels the order. Orders left open are cancelled after about 1 hour by the [scheduled job](architecture.md#scheduled-jobs). A bank transfer to a system QR that arrives later is not visible to the app.

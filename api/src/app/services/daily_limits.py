@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 
 from app.db import usage_counters
-from app.db.database import ConstraintError, Statement
+from app.db.database import ConstraintError, Database, Statement
 from app.domain.times import singapore_day
 from app.errors import AppError, ErrorCode
 
@@ -12,6 +12,12 @@ def count_today(key: str, max_count: int) -> Statement:
     """Put this in the batch it limits, so a refused use saves nothing."""
     day = singapore_day(datetime.now(UTC))
     return usage_counters.count_use(key=key, day=day, max_count=max_count)
+
+
+async def delete_old_counts(db: Database) -> None:
+    """Delete the counts of past days, whose keys include hashed IP addresses."""
+    today = singapore_day(datetime.now(UTC))
+    await db.batch([usage_counters.delete_before(today)])
 
 
 @contextmanager

@@ -12,5 +12,9 @@ def count_use(*, key: str, day: str, max_count: int) -> Statement:
     )
 
 
+def delete_before(day: str) -> Statement:
+    return Statement("DELETE FROM usage_counters WHERE day < ?", (day,))
+
+
 def is_limit_reached(error: ConstraintError) -> bool:
     return error.kind == "CHECK" and "count <= max_count" in error.detail

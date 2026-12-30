@@ -41,3 +41,7 @@ async def find_owner(db: Database, session_id: str) -> Owner | None:
 
 async def end_session(db: Database, owner_id: str, session_id: str) -> None:
     await db.batch([sessions.delete(id_hash=hash_session_id(session_id), owner_id=owner_id)])
+
+
+async def delete_expired(db: Database) -> None:
+    await db.batch([sessions.delete_expired(utc_text(datetime.now(UTC)))])

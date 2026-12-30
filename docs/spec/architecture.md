@@ -177,7 +177,7 @@ Items without an image, and images that fail to load, show the first letter of t
 
 The top level is for local development only, and custom domains are managed by Pulumi. See [environments.md](environments.md) and [infrastructure.md](infrastructure.md).
 
-In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test confirmed that one entrypoint can serve both, by subclassing it: `class Default(asgi.entrypoint(app))`.
+In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. It reads bindings from `self.env`, because its `env` argument arrived without them under `pywrangler dev` on 30 Dec 2026. The hosting test confirmed that one entrypoint can serve both, by subclassing it: `class Default(asgi.entrypoint(app))`.
 
 Cloudflare's adapter loads the whole request body into memory before FastAPI runs. `worker.py` therefore refuses a body over 1 MB first, by its `Content-Length`, or by counting when there is none.
 
@@ -191,20 +191,25 @@ Cron runs in UTC.
 
 | Schedule | Job |
 | --- | --- |
-| Every 10 minutes | Cancel orders pending for over 1 hour, at most 10 per run. Close any Stripe payment first. If Stripe says it succeeded, mark the order paid instead. |
+| Every 10 minutes | Cancel orders pending for over 1 hour, at most 10 per run. Close any Stripe payment first. If Stripe says it succeeded, mark the order paid instead. If the shop removed this app from Stripe, see [payments.md](payments.md#lost-access). |
 | 20:00 UTC (04:00 Singapore) | Reset the demo shop; delete expired sessions and old usage counters |
 
-One failing order must not stop the rest. It stays pending and is retried on the next run.
+`services/scheduled_jobs.py` maps each schedule to its jobs, and a test checks that the schedules match `wrangler.jsonc`.
+
+- One failing order must not stop the rest. It stays pending and is retried on a later run. Each run picks its orders at random, so orders that keep failing cannot hold back the others.
+- One failing nightly job does not stop the next. The deletes run before the reset.
+- Every job can run twice, or overlap, without a different result.
+- Usage counters, which include the hashed IP addresses, are deleted once their Singapore day is over.
 
 ## Demo shop
 
-The demo shop is one `owners` row with `is_demo = 1`, a stable ID and seeded items, promo codes and past orders. It is GST-registered with a clearly fictional GST number.
+The demo shop is one `owners` row with `is_demo = 1`, a stable ID and seeded items, promo codes and past orders. It is GST-registered with a clearly fictional GST number. The first demo sign-in creates and seeds it, and the seed data is in `services/demo_seed.py`.
 
 - `POST /api/auth/demo` starts a 24-hour session for it.
 - Settings, PayNow details and the Stripe connection are read-only; changes return `DEMO_LOCKED`.
 - Items, promo codes, orders and refunds work normally, except that item images cannot be uploaded or removed.
-- Seeded items use drawings served as static files, so they use no KV operations. Items that visitors add show the first letter of the name.
+- Seeded items use drawings served as static files, so they use no KV operations. The drawings are in `web/public/demo-items/`. Items that visitors add show the first letter of the name.
 - It accepts at most 500 new orders a day.
 - A banner says that the data is shared and when it resets.
 
-**Reset:** close live Stripe payments first, then delete and reseed the shop's data in one batch. If a payment cannot be closed, skip the reset and retry the next night. Order and invoice counters keep counting, so numbers are never reused. Webhooks for deleted orders return 200 and change nothing.
+**Reset:** close live Stripe payments first, at most 15 a night, then delete and reseed the shop's data in one batch. If a payment is still open, the batch fails and nothing changes; retry the next night. Settings, the Stripe link and sessions are kept. Order and invoice counters keep counting, so numbers are never reused. Webhooks for deleted orders return 200 and change nothing.
