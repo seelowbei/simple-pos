@@ -22,16 +22,6 @@ TOKEN = {"X-Invoice-Token": "token-1"}
 
 # A valid request for each route that is not built yet. Remove a route here when it is built.
 NOT_BUILT = {
-    ("GET", "/items"): {},
-    ("POST", "/items"): {"json": {"name": "Kopi O", "price_cents": 160}},
-    ("PATCH", "/items/{item_id}"): {"json": {"sku": None, "active": True}},
-    ("DELETE", "/items/{item_id}"): {},
-    ("PUT", "/items/{item_id}/image"): {
-        "content": b"\xff\xd8\xff",
-        "headers": {"Content-Type": "image/jpeg"},
-    },
-    ("DELETE", "/items/{item_id}/image"): {},
-    ("GET", "/images/{image_id}"): {},
     ("GET", "/promos"): {},
     ("POST", "/promos"): {
         "json": {

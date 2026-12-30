@@ -6,6 +6,7 @@ from app.clients.google import Google
 from app.config import Settings
 from app.cookies import SESSION, read_cookie
 from app.db.database import Database
+from app.db.images import ImageFiles
 from app.domain.owner import Owner
 from app.errors import AppError, ErrorCode
 from app.services import sessions
@@ -21,8 +22,13 @@ async def get_db(request: Request) -> Database:
     return Database(request.scope["env"].DB)
 
 
+async def get_images(request: Request) -> ImageFiles:
+    return ImageFiles(request.scope["env"].IMAGES)
+
+
 CurrentSettings = Annotated[Settings, Depends(get_settings)]
 Db = Annotated[Database, Depends(get_db)]
+Images = Annotated[ImageFiles, Depends(get_images)]
 
 
 async def get_google(settings: CurrentSettings) -> Google:
@@ -56,3 +62,12 @@ async def get_current_owner(session_id: SessionId, db: Db) -> Owner:
 
 
 CurrentOwner = Annotated[Owner, Depends(get_current_owner)]
+
+
+async def get_unlocked_owner(owner: CurrentOwner) -> Owner:
+    if owner.is_demo:
+        raise AppError(ErrorCode.DEMO_LOCKED, "This cannot be changed in the demo shop.")
+    return owner
+
+
+UnlockedOwner = Annotated[Owner, Depends(get_unlocked_owner)]
