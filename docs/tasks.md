@@ -110,7 +110,7 @@ At each milestone, one agent turns off the mocks, runs the real app locally, fix
   - The end-to-end check passes, with a stand-in for Stripe, and a local run with Stripe's test mode worked. It is done once the maintainer has tried it on staging.
 - [x] **M3 Discounts:** B10 with W8 and the promo field in W5. Two orders cannot both take a code's last use.
 - [ ] **M4 Finish:** B11 to B14 with W7, W9, and email in W11. Refunds, the report, email and the nightly reset work.
-  - The local run and the end-to-end check pass. Local counts emails but sends none, so a real send is first tried on staging. It is done once the maintainer has tried it there.
+  - The local run and the end-to-end check pass. Local emails go only to Mailpit, so a real send is first tried on staging. It is done once the maintainer has tried it there.
 - [ ] **M5 Release:** everything on production. Every acceptance check in [delivery.md](spec/delivery.md#acceptance-checks) passes.
 
 Production's services can be set up, and production first deployed, after M1.

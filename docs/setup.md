@@ -26,7 +26,7 @@ Save each value in a password manager, labelled "local" or "staging". Never put 
 | `STRIPE_SECRET_KEY` | Yes | Yes | S4 |
 | `STRIPE_WEBHOOK_SECRET` | Yes, from the Stripe CLI | Yes, from the webhook page | S4 |
 | `DEMO_STRIPE_ACCOUNT_ID` | Yes | Yes | S4 |
-| `MAILJET_API_KEY` | No, local sends no email | Yes | S5 |
+| `MAILJET_API_KEY` | No, local emails go only to Mailpit | Yes | S5 |
 | `MAILJET_SECRET_KEY` | No | Yes | S5 |
 | `IP_HASH_KEY` | Yes | Yes | S6, generated |
 | `DEMO_PAYNOW_TYPE` | Yes | Yes | S6 |

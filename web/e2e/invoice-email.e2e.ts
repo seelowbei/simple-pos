@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { SHOPS } from "./settings.ts";
 import { call, payCash, signIn } from "./shop.ts";
 
-// Local counts each email but sends none, so this never calls Mailjet.
+// MAILPIT_URL is not set here, so each email is counted but sent nowhere.
 
 async function sell(page: Page) {
   const item = await call(page, "POST", "/items", { name: "Kaya toast", price_cents: 500 });

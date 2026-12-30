@@ -109,6 +109,15 @@ def test_only_local_can_replace_stripe() -> None:
         assert settings.stripe_api_url == STRIPE_API_URL
 
 
+def test_only_local_can_use_mailpit() -> None:
+    address = {"MAILPIT_URL": "http://localhost:8025"}
+
+    assert Settings.from_env(make_env("local")).mailpit_url is None
+    assert Settings.from_env(make_env("local", **address)).mailpit_url == address["MAILPIT_URL"]
+    for environment in ("staging", "production"):
+        assert Settings.from_env(make_env(environment, **address)).mailpit_url is None
+
+
 def test_an_unknown_paynow_type_is_rejected() -> None:
     with pytest.raises(ValidationError):
         Settings.from_env(make_env(DEMO_PAYNOW_TYPE="other"))
@@ -136,7 +145,7 @@ def test_the_example_file_lists_every_local_secret_without_values() -> None:
     assert SECRETS.keys() == {
         name.upper()
         for name in Settings.model_fields.keys()
-        - {"environment", "app_origin", "sender_address", "stripe_api_url"}
+        - {"environment", "app_origin", "sender_address", "stripe_api_url", "mailpit_url"}
     }
 
 

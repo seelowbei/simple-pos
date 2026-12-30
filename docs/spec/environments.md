@@ -11,7 +11,7 @@ Three environments run the same code. Only configuration and data differ. Stripe
 | Item images | Local KV | KV `simple-pos-staging-images` | KV `simple-pos-production-images` |
 | Google login | Client with a localhost redirect | Own client | Own client |
 | Stripe (one shared sandbox, a secret key and webhook secret for each) | Webhook forwarded by the Stripe CLI | Registered webhook | Registered webhook |
-| Email | Not sent, but invoice emails are counted; the log shows only that a send was requested | Sent only to allowed addresses, with "[Staging]" in the subject | Sent to customers and new owners |
+| Email | Kept in a local [Mailpit](https://mailpit.axllent.org/) inbox and never delivered. Without Mailpit, the log shows only that a send was requested. Invoice emails are counted either way. | Sent only to allowed addresses, with "[Staging]" in the subject | Sent to customers and new owners |
 | Secrets | `.dev.vars` | Worker secrets | Worker secrets |
 | Terms and privacy links | `https://cellow.space/pos/` | `https://main-staging.cellow.space/pos/` | `https://cellow.space/pos/` |
 | Banner | "LOCAL" | "STAGING" | Demo shop banner only |
