@@ -2717,6 +2717,7 @@
           "BAD_ORIGIN",
           "NOT_FOUND",
           "METHOD_NOT_ALLOWED",
+          "REQUEST_TOO_LARGE",
           "ORDER_NOT_PENDING",
           "PAYMENT_LIVE",
           "PAYMENTS_PENDING",
