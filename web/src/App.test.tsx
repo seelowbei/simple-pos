@@ -22,7 +22,7 @@ test.each([
   ["/orders", "Orders"],
   ["/items", "Items"],
   ["/promos", "Promos"],
-  ["/reports", "Reports"],
+  ["/reports", "Sales report"],
   ["/settings", "Settings"],
   ["/settings/payments", "Payment settings"],
   ["/nothing-here", "We can’t find that page"],
