@@ -100,6 +100,14 @@ const warning: Schemas["PaymentWarning"] = {
   reason: "late_payment",
 };
 
+const accessLost: Schemas["PaymentWarning"] = {
+  order_id: "order-1040",
+  order_no: "ORD-001040",
+  order_status: "cancelled",
+  amount_cents: 1285,
+  reason: "access_lost",
+};
+
 function fullyRefunded(order: Order): Order {
   const everything = order.lines.map(({ id, qty }) => ({ line_id: id, qty }));
   const reason = "Order made twice";
@@ -170,6 +178,15 @@ export const orders: Order[] = [
     },
     2000,
   ),
+  {
+    ...pending,
+    id: accessLost.order_id,
+    order_no: accessLost.order_no,
+    status: "cancelled",
+    created_at: daysBefore(today("13:55"), 1),
+    stripe_payment: { status: "cancelled", expires_at: "2026-12-29T09:10:00Z" },
+    payment_warnings: [accessLost],
+  },
 ];
 
 const summary = (order: Order): Schemas["OrderSummary"] => ({

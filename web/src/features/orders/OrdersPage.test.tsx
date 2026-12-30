@@ -84,7 +84,7 @@ test("a payment warning says what happened and opens its order", async () => {
   open();
   const link = (await screen.findAllByRole("link", { name: "ORD-001045" }))[0]!;
   expect(link.parentElement?.textContent).toBe(
-    "ORD-001045: a $12.85 Stripe payment arrived after the order was cancelled. Refund it in your Stripe dashboard.",
+    "ORD-001045: A $12.85 Stripe payment arrived after the order was cancelled. Refund it in your Stripe dashboard.",
   );
   await userEvent.click(link);
   const details = await panel("ORD-001045");
@@ -108,6 +108,17 @@ test("a warning on an order paid another way says so", async () => {
   open("/orders?order=order-1047");
   const details = await panel("ORD-001047");
   expect(await details.findByText(/after the order was paid another way/)).toBeDefined();
+});
+
+test("a warning after losing Stripe access does not say that a payment arrived", async () => {
+  open("/orders?order=order-1040");
+  const details = await panel("ORD-001040");
+  expect(
+    await details.findByText(
+      "This order was cancelled because we lost access to your Stripe account. The customer may have paid $12.85 first. Check your Stripe dashboard.",
+    ),
+  ).toBeDefined();
+  expect(details.queryByText(/payment arrived/)).toBeNull();
 });
 
 test("searches by number once typing stops, and can widen or clear the search", async () => {

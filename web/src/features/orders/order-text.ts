@@ -1,4 +1,5 @@
 import { ApiError } from "../../lib/api.ts";
+import { formatCents } from "../../lib/money.ts";
 import type { Order, OrderSummary, PaymentWarning } from "./orders-api.ts";
 
 type PaymentMethod = NonNullable<Order["payment_method"]>;
@@ -33,10 +34,14 @@ export function orderState({ status, refunded_cents, total_cents }: Refundable):
 export const canRefund = ({ status, refunded_cents, totals }: Order) =>
   status === "paid" && refunded_cents < totals.total_cents;
 
-export const warningReason = ({ order_status }: PaymentWarning) =>
-  order_status === "cancelled"
-    ? "after the order was cancelled"
-    : "after the order was paid another way";
+export function warningText({ reason, order_status, amount_cents }: PaymentWarning): string {
+  const amount = formatCents(amount_cents);
+  if (reason === "access_lost") {
+    return `This order was cancelled because we lost access to your Stripe account. The customer may have paid ${amount} first. Check your Stripe dashboard.`;
+  }
+  const when = order_status === "cancelled" ? "cancelled" : "paid another way";
+  return `A ${amount} Stripe payment arrived after the order was ${when}. Refund it in your Stripe dashboard.`;
+}
 
 export function adviceFor(error: unknown): string {
   switch (error instanceof ApiError ? error.code : "UNKNOWN") {
