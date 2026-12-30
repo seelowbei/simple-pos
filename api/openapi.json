@@ -3634,6 +3634,14 @@
           "amount_cents": {
             "type": "integer",
             "title": "Amount Cents"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "late_payment",
+              "access_lost"
+            ],
+            "title": "Reason"
           }
         },
         "type": "object",
@@ -3641,10 +3649,11 @@
           "order_id",
           "order_no",
           "order_status",
-          "amount_cents"
+          "amount_cents",
+          "reason"
         ],
         "title": "PaymentWarning",
-        "description": "A Stripe payment that arrived after the order was cancelled or paid another way."
+        "description": "Something about an order that its owner must check in Stripe.\n\n`late_payment`: a payment arrived after the order was cancelled or paid another way.\n`access_lost`: the order was cancelled after the shop removed this app from Stripe, so a\ncustomer may have paid."
       },
       "PromoCreate": {
         "properties": {

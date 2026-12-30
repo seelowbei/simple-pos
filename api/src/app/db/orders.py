@@ -122,6 +122,23 @@ async def find_by_key(db: Database, *, owner_id: str, idempotency_key: str) -> R
     )
 
 
+async def pick_unpaid(db: Database, *, created_to: str, limit: int) -> list[tuple[str, str]]:
+    """Return the owner and order IDs of old unpaid orders of any shop, for the scheduled job.
+
+    The pick is random, so orders that keep failing cannot hold back the others.
+    """
+    rows = await db.fetch_all(
+        Statement(
+            """
+            SELECT owner_id, id FROM orders WHERE status = 'pending' AND created_at <= ?
+            ORDER BY random() LIMIT ?
+            """,
+            (created_to, limit),
+        )
+    )
+    return [(row["owner_id"], row["id"]) for row in rows]
+
+
 def select(*, owner_id: str, order_id: str) -> list[Statement]:
     """Pass the results of these statements to `to_order`, in the same order."""
     this_order = (order_id, owner_id)
@@ -265,14 +282,19 @@ def _conditions(owner_id: str, matching: OrderFilter) -> tuple[str, tuple[Param,
 def _select_warnings(where: str, params: tuple[Param, ...]) -> Statement:
     return Statement(
         f"""
-        SELECT o.id AS order_id, o.order_no, o.status AS order_status, a.amount_cents
+        SELECT o.id AS order_id, o.order_no, o.status AS order_status, a.amount_cents,
+          CASE a.status WHEN 'succeeded' THEN 'late_payment' ELSE 'access_lost' END AS reason
         FROM payment_attempts a
         JOIN orders o ON o.id = a.order_id
         LEFT JOIN invoices i ON i.order_id = o.id
-        WHERE a.status = 'succeeded'
-          AND (
-            o.status = 'cancelled'
-            OR (o.status = 'paid' AND o.payment_method <> 'paynow_stripe')
+        WHERE (
+            (a.status = 'cancelled' AND a.access_lost = 1)
+            OR (
+              a.status = 'succeeded' AND (
+                o.status = 'cancelled'
+                OR (o.status = 'paid' AND o.payment_method <> 'paynow_stripe')
+              )
+            )
           )
           AND {where}
         ORDER BY o.created_at DESC, o.order_no DESC, a.rowid DESC

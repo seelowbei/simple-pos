@@ -61,6 +61,17 @@ def set_cancelled(attempt_id: str) -> Statement:
     )
 
 
+def set_access_lost(attempt_id: str) -> Statement:
+    """Close an attempt whose payment Stripe no longer lets us see. Its order shows a warning."""
+    return Statement(
+        """
+        UPDATE payment_attempts SET status = 'cancelled', access_lost = 1
+        WHERE id = ? AND status IN ('creating', 'open', 'failed')
+        """,
+        (attempt_id,),
+    )
+
+
 def select(attempt_id: str) -> Statement:
     return Statement(f"{SELECT_ATTEMPT} WHERE a.id = ?", (attempt_id,))
 
@@ -82,6 +93,19 @@ async def find_live(db: Database, *, owner_id: str, order_id: str) -> PaymentAtt
         )
     )
     return to_attempt(row) if row else None
+
+
+async def list_live(db: Database, *, owner_id: str, limit: int) -> list[PaymentAttempt]:
+    rows = await db.fetch_all(
+        Statement(
+            f"""
+            {SELECT_ATTEMPT}
+            WHERE o.owner_id = ? AND a.status IN ('creating', 'open', 'failed') LIMIT ?
+            """,
+            (owner_id, limit),
+        )
+    )
+    return [to_attempt(row) for row in rows]
 
 
 def to_attempt(row: Row) -> PaymentAttempt:

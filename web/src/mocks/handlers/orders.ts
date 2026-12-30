@@ -97,6 +97,7 @@ const warning: Schemas["PaymentWarning"] = {
   order_no: "ORD-001045",
   order_status: "cancelled",
   amount_cents: 1285,
+  reason: "late_payment",
 };
 
 function fullyRefunded(order: Order): Order {

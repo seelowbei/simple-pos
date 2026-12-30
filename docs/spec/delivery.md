@@ -68,7 +68,7 @@ The steps are built as milestones, listed with their tasks in [tasks.md](../task
 | M4 Finish | 5 |
 | M5 Release | Production, with every acceptance check passing |
 
-The staging and production workflows shipped during step 1. Production is first deployed after step 2. The full schema also ships in step 2, so later steps do not need to change it.
+The staging and production workflows shipped during step 1. Production is first deployed after step 2. The full schema also ships in step 2. Since then, B14 added one column and some indexes.
 
 ## Testing
 

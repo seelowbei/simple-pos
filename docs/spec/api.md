@@ -63,7 +63,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 ### Orders
 
 - `GET /orders` returns the newest first, 50 at a time, with `next_cursor` for the next page. Its filters combine.
-- `payment_warnings` lists Stripe payments that arrived after an order was cancelled or paid another way. In the list it covers every order that matches the filters, not only the current page.
+- `payment_warnings` lists what the owner must check in Stripe. The reason is `late_payment` when a payment arrived after the order was cancelled or paid another way, and `access_lost` when the order was cancelled after [access to the account was lost](payments.md#lost-access). In the list it covers every order that matches the filters, not only the current page.
 - `stripe_payment` on an order is the status of its latest Stripe attempt, so the payment page can show a failed or expired QR.
 
 ### Field limits

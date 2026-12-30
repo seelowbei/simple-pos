@@ -38,6 +38,15 @@ class SystemQrCode:
     reference: str
 
 
+class AccountRefused(AppError):
+    """Stripe refuses this app the account of an attempt that is still live."""
+
+    def __init__(self, attempt: PaymentAttempt) -> None:
+        error = _uncertain()
+        super().__init__(error.code, error.message)
+        self.attempt = attempt
+
+
 async def pay_cash(
     db: Database, stripe: Stripe, owner_id: str, order_id: str, received_cents: int
 ) -> Order:
@@ -198,7 +207,8 @@ async def close_live_attempt(db: Database, stripe: Stripe, owner_id: str, order_
     """Make sure the order's Stripe QR can no longer be paid.
 
     If it was already paid, mark the order paid and stop the caller with ORDER_NOT_PENDING. If
-    Stripe gives no clear answer, stop with PAYMENT_UNCERTAIN and change nothing.
+    Stripe gives no clear answer, stop with PAYMENT_UNCERTAIN and change nothing. `AccountRefused`
+    is the PAYMENT_UNCERTAIN for an account that Stripe refuses us.
     """
     attempt = await payment_attempts.find_live(db, owner_id=owner_id, order_id=order_id)
     if attempt is None:
@@ -211,6 +221,8 @@ async def close_live_attempt(db: Database, stripe: Stripe, owner_id: str, order_
         intent = await _cancel_or_fetch(stripe, attempt)
     except StripeError as error:
         logger.warning("Closing Stripe attempt failed: %s", error)
+        if isinstance(error, StripeRefused) and error.account_refused:
+            raise AccountRefused(attempt) from None
         raise _uncertain() from None
     if intent.status == "canceled":
         await db.batch([payment_attempts.set_cancelled(attempt.id)])

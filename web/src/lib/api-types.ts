@@ -914,7 +914,11 @@ export interface components {
         };
         /**
          * PaymentWarning
-         * @description A Stripe payment that arrived after the order was cancelled or paid another way.
+         * @description Something about an order that its owner must check in Stripe.
+         *
+         *     `late_payment`: a payment arrived after the order was cancelled or paid another way.
+         *     `access_lost`: the order was cancelled after the shop removed this app from Stripe, so a
+         *     customer may have paid.
          */
         PaymentWarning: {
             /** Order Id */
@@ -928,6 +932,11 @@ export interface components {
             order_status: "paid" | "cancelled";
             /** Amount Cents */
             amount_cents: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "late_payment" | "access_lost";
         };
         /**
          * PromoCreate
