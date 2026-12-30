@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from rows import item, order, order_line
+from rows import item, order, order_line, promo
 
 from app.db.database import Database, Param, Result, Row, Statement
 from app.dependencies import get_db
@@ -153,6 +153,42 @@ def test_partial_refunds_follow_the_worked_example(shop: TestClient, db: Databas
     ]
     assert shop.get("/api/orders/order").json()["refunds"] == saved
     assert refunded(db) == (3, 3, 3, 4000, 330)
+
+
+def test_refunding_a_promo_order_adds_up_and_does_not_return_the_use(
+    open_shop: OpenShop, db: Database
+) -> None:
+    client = open_shop(shop_address="1 Test Street", gst_registered=1, gst_reg_no="M0-0000000-0")
+    save(
+        db,
+        item(id="lunch", price_cents=1500),
+        item(id="cake", price_cents=2000),
+        promo(max_uses=1),
+    )
+    cart = {
+        "lines": [{"item_id": "lunch", "qty": 2}, {"item_id": "cake", "qty": 1}],
+        "discount_percent": 10,
+        "promo_code": "SAVE5",
+    }
+    sale = client.post("/api/orders", json=cart, headers={"Idempotency-Key": "sale"}).json()
+    client.post(f"/api/orders/{sale['id']}/pay/cash", json={"received_cents": 4000})
+    lunch, cake = (line["id"] for line in sale["lines"])
+
+    made = [
+        refund(client, (line, 1), expected=amount, key=key, order_id=sale["id"]).json()
+        for key, line, amount in [("1", lunch, 1200), ("2", cake, 1600), ("3", lunch, 1200)]
+    ]
+
+    assert [(saved["amount_cents"], saved["gst_cents"]) for saved in made] == [
+        (1200, 99),
+        (1600, 132),
+        (1200, 99),
+    ]
+    after = client.get(f"/api/orders/{sale['id']}").json()
+    assert (after["refunded_cents"], after["refunded_gst_cents"]) == (4000, 330)
+    assert after["totals"] == sale["totals"]
+    assert (after["totals"]["promo_code"], after["totals"]["promo_cents"]) == ("SAVE5", 500)
+    assert rows(db, "SELECT used_count FROM promo_codes") == [(1,)]
 
 
 def test_uneven_single_units_add_up_to_the_amount_paid(signed_in: TestClient, db: Database) -> None:
