@@ -105,7 +105,7 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 - The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.
 - IP addresses are stored only as a keyed hash and deleted by the nightly job.
 - The address comes from `CF-Connecting-IP`, which Cloudflare sets. If that header or `IP_HASH_KEY` is missing, the demo sign-in returns `INTERNAL_ERROR` and the log says which one, so the limit is never skipped.
-- An email is counted before sending, and a failed send still counts. An image upload is counted before its file is saved in the same way, so the limit also covers KV writes.
+- An email is counted before sending, and a failed send still counts. An invitation that is refused, or that does not exist, sends nothing and is not counted. An image upload is counted before its file is saved in the same way, so the limit also covers KV writes.
 - The demo shop never calls Mailjet. Its invoice page hides the email option, and the API returns `DEMO_LOCKED`.
 
 ## Email

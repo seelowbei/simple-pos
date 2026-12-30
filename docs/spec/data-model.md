@@ -286,11 +286,11 @@ D1 receives Python integers as `REAL`, because they pass through JavaScript numb
 3. Set the session's shop, only if that membership exists.
 
 **Invite**
-1. Count the email towards the shop's daily limit.
-2. Insert the invitation, only if members and invitations together are below 20. No rows means `LIMIT_REACHED`, and the count from step 1 stays. A second invitation for the address breaks the unique key, which rolls back both.
+1. Insert the invitation, only if members and invitations together are below 20. No rows means `LIMIT_REACHED`. A second invitation for the address breaks the unique key.
+2. Count the email towards the shop's daily limit, only if step 1 saved the invitation. The `CHECK` rolls back both at the limit.
 3. After the batch, send the email.
 
-**Send an invitation again:** count the email, then renew the invitation, in one batch.
+**Send an invitation again:** renew the invitation, then count the email only if the invitation exists, in one batch.
 
 **Accept an invitation**
 1. Insert the cashier membership by selecting the invitation, only if its email is the user's and it has not expired. An existing member keeps their role.

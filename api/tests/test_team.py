@@ -358,7 +358,7 @@ def test_a_shop_has_at_most_20_members_and_invitations(
     assert refused(invite(boss)) == (429, "LIMIT_REACHED")
 
     assert len(table(db, "invitations")) == 10
-    assert emails_today(db) == [2]
+    assert emails_today(db) == [1]
     assert len(mail.messages) == 1
     assert invite(open_shop(id="other")).status_code == 201
     assert boss.delete("/api/team/members/member-0").status_code == 204
@@ -446,6 +446,7 @@ def test_another_shops_team_is_not_found(
     before = table(db, "memberships"), table(db, "invitations")
 
     for method, path in [
+        ("POST", "invitations/missing/resend"),
         ("POST", "invitations/invitation/resend"),
         ("DELETE", "invitations/invitation"),
         ("DELETE", "members/helper"),
@@ -455,7 +456,7 @@ def test_another_shops_team_is_not_found(
         assert refused(boss.request(method, f"/api/team/{path}")) == (404, "NOT_FOUND"), path
 
     assert (table(db, "memberships"), table(db, "invitations")) == before
-    assert mail.messages == []
+    assert emails_today(db) == mail.messages == []
 
 
 def test_a_removed_cashier_loses_access_on_the_next_request_in_every_browser(

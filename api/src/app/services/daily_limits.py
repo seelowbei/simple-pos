@@ -8,10 +8,14 @@ from app.domain.times import singapore_day
 from app.errors import AppError, ErrorCode
 
 
-def count_today(key: str, max_count: int) -> Statement:
-    """Put this in the batch it limits, so a refused use saves nothing."""
+def count_today(key: str, max_count: int, *, only_if: Statement | None = None) -> Statement:
+    """Put this in the batch it limits, so a refused use saves nothing.
+
+    A write that matches no rows does not stop the batch. To count only a write that worked, put
+    this after it and pass a query that finds what it saved.
+    """
     day = singapore_day(datetime.now(UTC))
-    return usage_counters.count_use(key=key, day=day, max_count=max_count)
+    return usage_counters.count_use(key=key, day=day, max_count=max_count, only_if=only_if)
 
 
 async def delete_old_counts(db: Database) -> None:

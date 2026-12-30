@@ -34,6 +34,12 @@ async def list_open(db: Database, *, email: str, now: str) -> list[ReceivedInvit
     return [ReceivedInvitation(**row) for row in rows]
 
 
+def select(*, shop_id: str, invitation_id: str) -> Statement:
+    return Statement(
+        f"SELECT {COLUMNS} FROM invitations WHERE id = ? AND shop_id = ?", (invitation_id, shop_id)
+    )
+
+
 def insert(
     *, invitation_id: str, shop_id: str, email: str, sent_at: str, expires_at: str
 ) -> Statement:

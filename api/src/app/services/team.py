@@ -46,8 +46,9 @@ async def invite(
         raise AppError(ErrorCode.VALIDATION, "This person is already in the shop.")
 
     now = datetime.now(UTC)
+    invitation_id = str(uuid4())
     insert = invitations.insert(
-        invitation_id=str(uuid4()),
+        invitation_id=invitation_id,
         shop_id=owner.id,
         email=email,
         sent_at=utc_text(now),
@@ -55,7 +56,7 @@ async def invite(
     )
     try:
         with refuse_over_limit(TOO_MANY_EMAILS):
-            _, saved = await db.batch([_count_email(owner), insert])
+            saved, _ = await db.batch([insert, _count_email(owner, invitation_id)])
     except ConstraintError as error:
         if not invitations.is_duplicate(error):
             raise
@@ -81,7 +82,7 @@ async def resend(
         expires_at=utc_text(now + INVITATION_LIFETIME),
     )
     with refuse_over_limit(TOO_MANY_EMAILS):
-        _, saved = await db.batch([_count_email(owner), renew])
+        saved, _ = await db.batch([renew, _count_email(owner, invitation_id)])
     if not saved.rows:
         raise invitation_not_found()
     invitation = invitations.to_invitation(saved.rows[0])
@@ -109,8 +110,13 @@ def invitation_not_found() -> AppError:
     return AppError(ErrorCode.NOT_FOUND, "This invitation was not found.")
 
 
-def _count_email(owner: Owner) -> Statement:
-    return count_today(f"invitation-emails:{owner.id}", MAX_INVITATION_EMAILS_PER_DAY)
+def _count_email(owner: Owner, invitation_id: str) -> Statement:
+    """Count the email only if the invitation was saved. Put this after the write that saves it."""
+    return count_today(
+        f"invitation-emails:{owner.id}",
+        MAX_INVITATION_EMAILS_PER_DAY,
+        only_if=invitations.select(shop_id=owner.id, invitation_id=invitation_id),
+    )
 
 
 async def _send(settings: Settings, mailjet: Mailjet, owner: Owner, invitation: Invitation) -> bool:
