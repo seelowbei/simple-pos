@@ -90,6 +90,21 @@ def delete(id_hash: str) -> Statement:
     return Statement("DELETE FROM member_sessions WHERE id_hash = ?", (id_hash,))
 
 
+def delete_all_of_user(user_id: str) -> list[Statement]:
+    """Also clear `sessions` of the user's own shop, or a rollback would bring them back."""
+    return [
+        Statement("DELETE FROM member_sessions WHERE user_id = ?", (user_id,)),
+        Statement(
+            """
+            DELETE FROM sessions WHERE owner_id IN (
+              SELECT shop_id FROM memberships WHERE user_id = ? AND role = 'owner'
+            )
+            """,
+            (user_id,),
+        ),
+    ]
+
+
 def delete_expired(now: str) -> list[Statement]:
     """Also clear `sessions`, which only the code from before memberships reads."""
     return [

@@ -96,6 +96,7 @@ def test_every_route_has_a_response_schema() -> None:
         ("GET", "/auth/google/login"),
         ("GET", "/auth/google/callback"),
         ("POST", "/auth/logout"),
+        ("POST", "/auth/logout-everywhere"),
         ("DELETE", "/me"),
         ("DELETE", "/team/invitations/{invitation_id}"),
         ("DELETE", "/team/members/{user_id}"),

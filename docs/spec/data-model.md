@@ -236,7 +236,7 @@ The migration that added memberships only made empty tables and one column. Noth
 - **Sessions:** the new code reads only `member_sessions`, so everyone signs in again once.
 - **Rollback:** the old code reads only `sessions`, so it never sees a cashier's session. If cashier sessions were kept there, the old code would treat every cashier as the owner. A cashier who signs in during a rollback gets their own empty shop.
 - New shops still fill in `google_sub`, `email` and `legal_accepted_at` in `owners`, because the old code and a `CHECK` need them.
-- `sessions` can be dropped in a later release, once a rollback past this change is no longer needed. Until then, deleting an account also deletes its rows there.
+- `sessions` can be dropped in a later release, once a rollback past this change is no longer needed. Until then, deleting an account or signing out everywhere also deletes the rows of the person's own shop there, so a rollback cannot bring those sessions back.
 
 ### Orders and invoices
 

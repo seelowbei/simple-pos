@@ -27,8 +27,11 @@ export default function LoginPage() {
   const legalSite =
     useEnvironment() === "staging" ? "https://main-staging.cellow.space" : "https://cellow.space";
   const { state } = useLocation() as {
-    state: { signedOut?: boolean; accountDeleted?: boolean } | null;
+    state: { signedOut?: boolean; signedOutEverywhere?: boolean; accountDeleted?: boolean } | null;
   };
+  const done =
+    (state?.accountDeleted && "Your account was deleted.") ||
+    (state?.signedOutEverywhere && "You’re signed out on every device.");
 
   const demo = useMutation({
     mutationFn: (role: Schemas["DemoStart"]["role"]) =>
@@ -44,10 +47,10 @@ export default function LoginPage() {
       <AppBanner />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-6">
         <h1 className="text-[42px] leading-tight font-semibold">Simple POS</h1>
-        {state?.accountDeleted && !demo.isError && !search.has("error") && (
+        {done && !demo.isError && !search.has("error") && (
           <p role="status" className="flex items-center gap-2 font-semibold">
             <Check aria-hidden className="size-5 shrink-0" />
-            Your account was deleted.
+            {done}
           </p>
         )}
         {demo.isError ? (

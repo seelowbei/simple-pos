@@ -33,6 +33,7 @@ LEVELS = {
     ("POST", "/public/invoice/email"): PUBLIC,
     ("POST", "/webhooks/stripe"): PUBLIC,
     ("POST", "/auth/logout"): PERSON,
+    ("POST", "/auth/logout-everywhere"): PERSON,
     ("GET", "/me"): PERSON,
     ("DELETE", "/me"): PERSON,
     ("POST", "/me/invitations/{invitation_id}/accept"): PERSON,
