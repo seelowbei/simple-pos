@@ -67,8 +67,11 @@ def test_session_routes_document_the_session_errors() -> None:
     access = {(m, without_names(path)): a for (m, path), a in spec_endpoints().items()}
 
     for (method, path), operation in OPERATIONS.items():
-        has_session = access[method, without_names(path)] == "S"
+        level = access[method, without_names(path)]
+        has_session = level in ("S", "M", "O")
         assert ("NOT_SIGNED_IN" in codes(operation)) == has_session, path
+        assert ("NO_SHOP" in codes(operation)) == (level in ("M", "O")), path
+        assert ("OWNER_ONLY" in codes(operation)) == (level == "O"), path
         assert ("BAD_ORIGIN" in codes(operation)) == (has_session and method != "GET"), path
 
 

@@ -83,25 +83,6 @@ def test_signing_in_opens_the_own_shop_before_one_joined_earlier(
     ]
 
 
-@pytest.mark.parametrize(
-    ("method", "path"),
-    [("GET", "/items"), ("GET", "/orders"), ("GET", "/settings"), ("POST", "/items")],
-)
-def test_only_the_owner_role_opens_owner_routes(
-    open_shop: OpenShop, app: FastAPI, db: Database, method: str, path: str
-) -> None:
-    open_shop(id="shop")
-    open_shop(id="helper")
-    join(db, "shop", "user-helper")
-    move_session(db, "user-helper", "shop")
-    cashier = TestClient(app, cookies={"session": "moved"}, headers=ORIGIN_HEADER)
-
-    assert me(cashier)["shop"]["role"] == "cashier"
-    refused = cashier.request(method, f"/api{path}", json={"name": "Kopi", "price_cents": 1})
-    assert refused.status_code == 401
-    assert table(db, "items") == []
-
-
 def test_a_session_without_a_membership_has_no_shop(
     open_shop: OpenShop, app: FastAPI, db: Database
 ) -> None:
@@ -112,7 +93,7 @@ def test_a_session_without_a_membership_has_no_shop(
 
     assert me(stranger)["shop"] is None
     assert [shop["id"] for shop in me(stranger)["shops"]] == ["stranger"]
-    assert stranger.get("/api/items").status_code == 401
+    assert stranger.get("/api/items").status_code == 403
     assert stranger.post("/api/auth/logout").status_code == 204
 
 
@@ -125,7 +106,7 @@ def test_a_demo_role_only_works_in_the_demo_shop(
         session(id_hash=hash_session_id("fake"), user_id=None, shop_id="shop", demo_role="owner"),
     )
 
-    assert client.get("/api/items", headers={"Cookie": "session=fake"}).status_code == 401
+    assert client.get("/api/items", headers={"Cookie": "session=fake"}).status_code == 403
 
 
 def test_deleting_an_account_keeps_other_shops_and_their_members(

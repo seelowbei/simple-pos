@@ -17,6 +17,15 @@ class User:
 
 
 @dataclass(frozen=True, slots=True)
+class Member:
+    """The owner or a cashier of the current shop. A demo visitor has no `user_id`."""
+
+    user_id: str | None
+    role: Role
+    shop: Owner
+
+
+@dataclass(frozen=True, slots=True)
 class Membership:
     shop_id: str
     shop_name: str

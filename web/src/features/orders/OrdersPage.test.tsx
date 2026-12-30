@@ -187,6 +187,7 @@ test("loads more orders from the cursor, and keeps the list when that fails", as
     refunded_cents: 0,
     created_at,
     paid_at: null,
+    sold_by: null,
   });
   server.use(
     http.get("/api/orders", ({ query, response }) => {

@@ -10,7 +10,6 @@ from app.db import items, orders, owners, promos
 from app.db.database import ConstraintError, Database, Statement
 from app.domain.item import Item
 from app.domain.order import Order, OrderSummary, PaymentWarning
-from app.domain.owner import Owner
 from app.domain.pricing import (
     PROMO_PROBLEMS,
     Cart,
@@ -23,6 +22,7 @@ from app.domain.pricing import (
 from app.domain.promo import PromoCode
 from app.domain.shop_settings import ShopSettings
 from app.domain.times import singapore_day_end, singapore_day_start, utc_text
+from app.domain.user import Member
 from app.errors import AppError, ErrorCode
 from app.services.daily_limits import count_today, refuse_over_limit
 
@@ -53,8 +53,9 @@ async def quote(db: Database, owner_id: str, cart: Cart) -> QuotedCart:
     return await _quote(db, owner_id, _normalized(cart), datetime.now(UTC))
 
 
-async def create(db: Database, owner: Owner, cart: Cart, idempotency_key: str) -> Order:
+async def create(db: Database, member: Member, cart: Cart, idempotency_key: str) -> Order:
     """Create an order, or return the one already made with the same key and cart."""
+    owner = member.shop
     cart = _normalized(cart)
     request_hash = _hash(cart)
     if repeated := await _find_repeated(db, owner.id, idempotency_key, request_hash):
@@ -95,6 +96,7 @@ async def create(db: Database, owner: Owner, cart: Cart, idempotency_key: str) -
             )
             for line in priced.lines
         ],
+        sold_by_user_id=member.user_id,
         created_at=utc_text(now),
     )
     if owner.is_demo:

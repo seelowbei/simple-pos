@@ -9,8 +9,26 @@
 - A failed or cancelled login returns to `/login?error=google`, which shows a message. The log says which check failed, without its value.
 - The session ID has 256 random bits and sits in a `__Host-session` cookie: `Secure`, `HttpOnly`, `SameSite=Lax`. D1 stores only its SHA-256 hash. Local development uses plain `session` and `google_login` cookies, because it runs over HTTP.
 - Sessions last 14 days, or 24 hours for the demo shop.
-- Every session request that changes data must have an `Origin` equal to `APP_ORIGIN`. `SameSite` alone does not protect against other `cellow.space` subdomains. `CurrentUser` checks this and `CurrentOwner` builds on it, so every route that uses either is covered.
-- A session is a person in a shop. The membership is read on every request, and `CurrentOwner` accepts only the `owner` role, so a session without that membership opens no shop data.
+- Every session request that changes data must have an `Origin` equal to `APP_ORIGIN`. `SameSite` alone does not protect against other `cellow.space` subdomains. `CurrentUser` checks this, and `CurrentMember` and `CurrentOwner` build on it, so every session route is covered.
+- A session is a person in a shop. The membership is read on every request, so access ends on the next request after it is removed, in every browser.
+
+## Roles
+
+A member of a shop is its owner or a cashier. Until [invitations](membership.md) are built, only the demo shop has cashiers.
+
+| | Owner | Cashier |
+| --- | --- | --- |
+| Sell: see items, quote, create an order | Yes | Yes |
+| Cart discount up to the shop's maximum, and promo codes | Yes | Yes |
+| Take any payment, check it, cancel an unpaid order | Yes | Yes |
+| Show the invoice QR after a sale | Yes | Yes |
+| Orders list, refunds, reports | Yes | No |
+| Change items, images and promo codes | Yes | No |
+| Settings and team | Yes | No |
+
+- The server enforces the roles. `CurrentMember` accepts the owner and cashiers, and `CurrentOwner` only the owner. Hiding a page is only for convenience.
+- A cashier can open any order of the shop by its ID, because another cashier may finish the sale. There is no list to find IDs from.
+- Only the owner sees who sold an order.
 
 ## Account deletion
 

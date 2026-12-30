@@ -3,8 +3,12 @@ from typing import Any
 from app.errors import STATUS_BY_CODE, ErrorCode
 from app.schemas.common import ErrorOut
 
-SESSION_READ = (ErrorCode.NOT_SIGNED_IN,)
-SESSION_WRITE = (ErrorCode.NOT_SIGNED_IN, ErrorCode.BAD_ORIGIN)
+PERSON_READ = (ErrorCode.NOT_SIGNED_IN,)
+PERSON_WRITE = (*PERSON_READ, ErrorCode.BAD_ORIGIN)
+MEMBER_READ = (*PERSON_READ, ErrorCode.NO_SHOP)
+MEMBER_WRITE = (*PERSON_WRITE, ErrorCode.NO_SHOP)
+OWNER_READ = (*MEMBER_READ, ErrorCode.OWNER_ONLY)
+OWNER_WRITE = (*MEMBER_WRITE, ErrorCode.OWNER_ONLY)
 
 
 def errors(*codes: ErrorCode) -> dict[int | str, dict[str, Any]]:

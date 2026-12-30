@@ -586,11 +586,16 @@ export interface components {
             /** Net Sales Cents */
             net_sales_cents: number;
         };
+        /** DemoStart */
+        DemoStart: {
+            /** @default owner */
+            role: components["schemas"]["Role"];
+        };
         /**
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "NOT_SIGNED_IN" | "DEMO_LOCKED" | "BAD_ORIGIN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "REQUEST_TOO_LARGE" | "ORDER_NOT_PENDING" | "PAYMENT_LIVE" | "PAYMENTS_PENDING" | "REFUND_CHANGED" | "IDEMPOTENCY_CONFLICT" | "VALIDATION" | "ITEM_UNAVAILABLE" | "DISCOUNT_TOO_HIGH" | "ORDER_TOO_LARGE" | "PROMO_INVALID" | "PROMO_USED_UP" | "CASH_TOO_LOW" | "PAYNOW_UNAVAILABLE" | "NOTHING_TO_REFUND" | "IMAGE_INVALID" | "LIMIT_REACHED" | "INTERNAL_ERROR" | "STRIPE_ERROR" | "PAYMENT_UNCERTAIN" | "EMAIL_FAILED" | "IMAGE_FAILED";
+        ErrorCode: "NOT_SIGNED_IN" | "OWNER_ONLY" | "NO_SHOP" | "DEMO_LOCKED" | "BAD_ORIGIN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "REQUEST_TOO_LARGE" | "ORDER_NOT_PENDING" | "PAYMENT_LIVE" | "PAYMENTS_PENDING" | "REFUND_CHANGED" | "IDEMPOTENCY_CONFLICT" | "VALIDATION" | "ITEM_UNAVAILABLE" | "DISCOUNT_TOO_HIGH" | "ORDER_TOO_LARGE" | "PROMO_INVALID" | "PROMO_USED_UP" | "CASH_TOO_LOW" | "PAYNOW_UNAVAILABLE" | "NOTHING_TO_REFUND" | "IMAGE_INVALID" | "LIMIT_REACHED" | "INTERNAL_ERROR" | "STRIPE_ERROR" | "PAYMENT_UNCERTAIN" | "EMAIL_FAILED" | "IMAGE_FAILED";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -783,6 +788,8 @@ export interface components {
         /**
          * OrderOut
          * @description `stripe_payment` is the latest Stripe attempt.
+         *
+         *     `sold_by` is the email address of who pressed Pay. It is null when unknown and for cashiers.
          */
         OrderOut: {
             /** Id */
@@ -814,6 +821,8 @@ export interface components {
             created_at: string;
             /** Paid At */
             paid_at: string | null;
+            /** Sold By */
+            sold_by: string | null;
             invoice: components["schemas"]["InvoiceLink"] | null;
             /** Refunds */
             refunds: components["schemas"]["RefundOut"][];
@@ -859,6 +868,8 @@ export interface components {
             created_at: string;
             /** Paid At */
             paid_at: string | null;
+            /** Sold By */
+            sold_by: string | null;
         };
         /** PayNowDetailsIn */
         PayNowDetailsIn: {
@@ -1360,7 +1371,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DemoStart"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1369,6 +1384,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description `VALIDATION` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description `LIMIT_REACHED` */
@@ -1532,6 +1556,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description `NO_SHOP` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     create_item: {
@@ -1565,7 +1598,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1623,7 +1656,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1685,7 +1718,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1756,7 +1789,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN`, `DEMO_LOCKED` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`, `DEMO_LOCKED` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1832,7 +1865,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN`, `DEMO_LOCKED` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`, `DEMO_LOCKED` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1899,6 +1932,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description `NO_SHOP` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description `NOT_FOUND` */
             404: {
                 headers: {
@@ -1955,6 +1997,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description `NO_SHOP`, `OWNER_ONLY` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     create_promo: {
@@ -1988,7 +2039,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2037,7 +2088,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2099,7 +2150,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2159,7 +2210,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2211,6 +2262,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description `NO_SHOP`, `OWNER_ONLY` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description `VALIDATION` */
             422: {
                 headers: {
@@ -2255,7 +2315,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2322,6 +2382,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description `NO_SHOP` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description `NOT_FOUND` */
             404: {
                 headers: {
@@ -2371,7 +2440,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2451,7 +2520,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2531,7 +2600,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2607,7 +2676,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2674,7 +2743,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2741,7 +2810,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2812,7 +2881,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2876,7 +2945,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2941,6 +3010,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description `NO_SHOP`, `OWNER_ONLY` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     update_shop_settings: {
@@ -2974,7 +3052,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN`, `DEMO_LOCKED` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`, `DEMO_LOCKED` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3021,6 +3099,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description `NO_SHOP` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     save_paynow_details: {
@@ -3054,7 +3141,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `BAD_ORIGIN`, `DEMO_LOCKED` */
+            /** @description `BAD_ORIGIN`, `NO_SHOP`, `OWNER_ONLY`, `DEMO_LOCKED` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3097,6 +3184,15 @@ export interface operations {
             };
             /** @description `NOT_SIGNED_IN` */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description `NO_SHOP`, `OWNER_ONLY` */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

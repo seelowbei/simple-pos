@@ -122,10 +122,14 @@ class OrderSummary(BaseModel):
     refunded_cents: int
     created_at: Timestamp
     paid_at: Timestamp | None
+    sold_by: str | None
 
 
 class OrderOut(BaseModel):
-    """`stripe_payment` is the latest Stripe attempt."""
+    """`stripe_payment` is the latest Stripe attempt.
+
+    `sold_by` is the email address of who pressed Pay. It is null when unknown and for cashiers.
+    """
 
     id: str
     order_no: str
@@ -139,6 +143,7 @@ class OrderOut(BaseModel):
     change_cents: int | None
     created_at: Timestamp
     paid_at: Timestamp | None
+    sold_by: str | None
     invoice: InvoiceLink | None
     refunds: list[RefundOut]
     stripe_payment: StripePaymentOut | None

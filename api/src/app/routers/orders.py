@@ -2,12 +2,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.dependencies import CurrentOwner, CurrentSettings, Db, StripeClient
+from app.dependencies import CurrentMember, CurrentOwner, CurrentSettings, Db, StripeClient
 from app.domain.order import OrderSummary, format_invoice_no, format_order_no
 from app.domain.pricing import Cart, CartLine
 from app.errors import ErrorCode
 from app.routers.order_out import order_out, warning_out
-from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
+from app.routers.responses import MEMBER_READ, MEMBER_WRITE, OWNER_READ, errors
 from app.schemas.common import IdempotencyKey, Totals
 from app.schemas.orders import (
     CartIn,
@@ -76,19 +76,20 @@ def summary_out(order: OrderSummary) -> OrderSummaryOut:
         refunded_cents=order.refunded_cents,
         created_at=order.created_at,
         paid_at=order.paid_at,
+        sold_by=order.sold_by,
     )
 
 
-@router.post("/cart/quote", responses=errors(*SESSION_WRITE, ErrorCode.VALIDATION))
-async def quote_cart(body: CartIn, owner: CurrentOwner, db: Db) -> QuoteOut:
-    return quote_out(await orders.quote(db, owner.id, to_cart(body)))
+@router.post("/cart/quote", responses=errors(*MEMBER_WRITE, ErrorCode.VALIDATION))
+async def quote_cart(body: CartIn, member: CurrentMember, db: Db) -> QuoteOut:
+    return quote_out(await orders.quote(db, member.shop.id, to_cart(body)))
 
 
 @router.post(
     "/orders",
     status_code=201,
     responses=errors(
-        *SESSION_WRITE,
+        *MEMBER_WRITE,
         ErrorCode.IDEMPOTENCY_CONFLICT,
         ErrorCode.VALIDATION,
         ErrorCode.ITEM_UNAVAILABLE,
@@ -102,14 +103,16 @@ async def quote_cart(body: CartIn, owner: CurrentOwner, db: Db) -> QuoteOut:
 async def create_order(
     body: CartIn,
     idempotency_key: IdempotencyKey,
-    owner: CurrentOwner,
+    member: CurrentMember,
     db: Db,
     settings: CurrentSettings,
 ) -> OrderOut:
-    return order_out(settings, await orders.create(db, owner, to_cart(body), idempotency_key))
+    return order_out(
+        settings, member, await orders.create(db, member, to_cart(body), idempotency_key)
+    )
 
 
-@router.get("/orders", responses=errors(*SESSION_READ, ErrorCode.VALIDATION))
+@router.get("/orders", responses=errors(*OWNER_READ, ErrorCode.VALIDATION))
 async def list_orders(
     filters: Annotated[OrderFilters, Query()], owner: CurrentOwner, db: Db
 ) -> OrderPage:
@@ -129,18 +132,18 @@ async def list_orders(
 
 
 @router.get(
-    "/orders/{order_id}", responses=errors(*SESSION_READ, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION)
+    "/orders/{order_id}", responses=errors(*MEMBER_READ, ErrorCode.NOT_FOUND, ErrorCode.VALIDATION)
 )
 async def get_order(
-    order_id: str, owner: CurrentOwner, db: Db, settings: CurrentSettings
+    order_id: str, member: CurrentMember, db: Db, settings: CurrentSettings
 ) -> OrderOut:
-    return order_out(settings, await orders.get(db, owner.id, order_id))
+    return order_out(settings, member, await orders.get(db, member.shop.id, order_id))
 
 
 @router.post(
     "/orders/{order_id}/cancel",
     responses=errors(
-        *SESSION_WRITE,
+        *MEMBER_WRITE,
         ErrorCode.NOT_FOUND,
         ErrorCode.ORDER_NOT_PENDING,
         ErrorCode.PAYMENT_LIVE,
@@ -150,9 +153,11 @@ async def get_order(
 )
 async def cancel_order(
     order_id: str,
-    owner: CurrentOwner,
+    member: CurrentMember,
     db: Db,
     settings: CurrentSettings,
     stripe: StripeClient,
 ) -> OrderOut:
-    return order_out(settings, await payments.cancel_order(db, stripe, owner.id, order_id))
+    return order_out(
+        settings, member, await payments.cancel_order(db, stripe, member.shop.id, order_id)
+    )

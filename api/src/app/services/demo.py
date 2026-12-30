@@ -9,6 +9,7 @@ from app.db import owners, payment_attempts, sessions, shop_data
 from app.db.database import ConstraintError, Database, Statement
 from app.domain.demo_shop import DEMO_OWNER_ID, DEMO_SHOP
 from app.domain.times import utc_text
+from app.domain.user import Role
 from app.errors import AppError, ErrorCode
 from app.services import demo_seed
 from app.services.daily_limits import count_today, refuse_over_limit
@@ -24,7 +25,9 @@ ATTEMPTS_PER_RESET = 15
 logger = logging.getLogger(__name__)
 
 
-async def start_session(db: Database, settings: Settings, client_ip: str | None) -> NewSession:
+async def start_session(
+    db: Database, settings: Settings, client_ip: str | None, role: Role
+) -> NewSession:
     limit_key = _limit_key(settings, client_ip)
     session = new_session(SESSION_LIFETIME)
     if not await owners.exists(db, DEMO_OWNER_ID):
@@ -37,7 +40,7 @@ async def start_session(db: Database, settings: Settings, client_ip: str | None)
                 sessions.insert_for_demo(
                     id_hash=session.id_hash,
                     shop_id=DEMO_OWNER_ID,
-                    role="owner",
+                    role=role,
                     expires_at=session.expires_at,
                 ),
             ]

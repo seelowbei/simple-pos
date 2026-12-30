@@ -76,7 +76,7 @@ class PaymentWarning:
 
 @dataclass(frozen=True, slots=True)
 class Order:
-    """`stripe_attempt` is the latest one."""
+    """`stripe_attempt` is the latest one. `sold_by` is an email address, only for the owner."""
 
     id: str
     order_no: int
@@ -97,6 +97,7 @@ class Order:
     system_qr_shown_at: str | None
     created_at: str
     paid_at: str | None
+    sold_by: str | None
     lines: tuple[OrderLine, ...]
     invoice: Invoice | None
     refunds: tuple[SavedRefund, ...]
@@ -115,6 +116,7 @@ class OrderSummary:
     refunded_cents: int
     created_at: str
     paid_at: str | None
+    sold_by: str | None
 
 
 def format_order_no(order_no: int) -> str:

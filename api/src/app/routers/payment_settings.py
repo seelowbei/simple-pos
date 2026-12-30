@@ -1,9 +1,9 @@
 from fastapi import APIRouter
 
-from app.dependencies import CurrentOwner, CurrentSettings, Db, StripeClient, UnlockedOwner
+from app.dependencies import CurrentMember, CurrentSettings, Db, StripeClient, UnlockedOwner
 from app.domain.paynow_qr import PayNowDetails, preview_text
 from app.errors import ErrorCode
-from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
+from app.routers.responses import MEMBER_READ, OWNER_WRITE, errors
 from app.schemas.payment_settings import (
     PaymentSettingsOut,
     PayNowDetailsIn,
@@ -28,17 +28,17 @@ def payment_settings_out(stripe_ready: bool, details: PayNowDetails | None) -> P
     )
 
 
-@router.get("/settings/payments", responses=errors(*SESSION_READ))
+@router.get("/settings/payments", responses=errors(*MEMBER_READ))
 async def get_payment_settings(
-    owner: CurrentOwner, db: Db, settings: CurrentSettings, stripe: StripeClient
+    member: CurrentMember, db: Db, settings: CurrentSettings, stripe: StripeClient
 ) -> PaymentSettingsOut:
-    stripe_ready = await stripe_account.is_ready(db, stripe, owner)
-    return payment_settings_out(stripe_ready, await paynow.get_details(db, settings, owner))
+    stripe_ready = await stripe_account.is_ready(db, stripe, member.shop)
+    return payment_settings_out(stripe_ready, await paynow.get_details(db, settings, member.shop))
 
 
 @router.put(
     "/settings/paynow",
-    responses=errors(*SESSION_WRITE, ErrorCode.DEMO_LOCKED, ErrorCode.VALIDATION),
+    responses=errors(*OWNER_WRITE, ErrorCode.DEMO_LOCKED, ErrorCode.VALIDATION),
 )
 async def save_paynow_details(
     body: PayNowDetailsIn, owner: UnlockedOwner, db: Db

@@ -10,7 +10,7 @@ from app.cookies import SESSION, read_cookie
 from app.db.database import Database
 from app.db.images import ImageFiles
 from app.domain.owner import Owner
-from app.domain.user import User
+from app.domain.user import Member, User
 from app.errors import AppError, ErrorCode
 from app.services import sessions
 
@@ -86,10 +86,19 @@ async def get_unlocked_user(user: CurrentUser) -> User:
 UnlockedUser = Annotated[User, Depends(get_unlocked_user)]
 
 
-async def get_current_owner(user: CurrentUser) -> Owner:
-    if user.shop is None or user.role != "owner":
-        raise AppError(ErrorCode.NOT_SIGNED_IN, "Sign in to continue.")
-    return user.shop
+async def get_current_member(user: CurrentUser) -> Member:
+    if user.shop is None or user.role is None:
+        raise AppError(ErrorCode.NO_SHOP, "You do not have access to this shop.")
+    return Member(user_id=user.id, role=user.role, shop=user.shop)
+
+
+CurrentMember = Annotated[Member, Depends(get_current_member)]
+
+
+async def get_current_owner(member: CurrentMember) -> Owner:
+    if member.role != "owner":
+        raise AppError(ErrorCode.OWNER_ONLY, "Only the shop owner can do this.")
+    return member.shop
 
 
 CurrentOwner = Annotated[Owner, Depends(get_current_owner)]

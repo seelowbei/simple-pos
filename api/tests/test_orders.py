@@ -125,6 +125,7 @@ def test_a_new_order_is_unpaid(shop: TestClient) -> None:
         "change_cents": None,
         "created_at": created["created_at"],
         "paid_at": None,
+        "sold_by": "owner@example.test",
         "invoice": None,
         "refunds": [],
         "stripe_payment": None,
@@ -532,6 +533,7 @@ def test_the_list_is_newest_first_and_shows_a_summary(signed_in: TestClient, db:
                 "refunded_cents": 0,
                 "created_at": "2026-01-02T00:00:00Z",
                 "paid_at": "2026-01-02T00:01:00Z",
+                "sold_by": None,
             },
             {
                 "id": "order",
@@ -543,6 +545,7 @@ def test_the_list_is_newest_first_and_shows_a_summary(signed_in: TestClient, db:
                 "refunded_cents": 0,
                 "created_at": "2026-01-01T00:00:00Z",
                 "paid_at": None,
+                "sold_by": None,
             },
         ],
         "next_cursor": None,

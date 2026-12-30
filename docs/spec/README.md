@@ -58,7 +58,9 @@ These fill gaps in the product spec. Change any of them before the related build
 ## Known limits
 
 - **Credit notes:** IRAS guidance appears to require one when goods are returned after a tax invoice. A real GST-registered shop would need this added.
-- **Shared login:** there are no staff accounts, so the maximum discount prevents mistakes, not misuse. [Shop membership](membership.md) will add cashiers.
+- **Staff accounts:** cashiers cannot be invited yet, so until [shop membership](membership.md) is finished a shop's staff share the owner's login. Only the demo shop has cashiers.
+- **Finding a sale again:** cashiers have no Orders page. If the tab closes, only the owner can reopen an unpaid order or show a paid order's invoice.
+- **Discounts:** any cashier can give the shop's maximum discount, so it prevents mistakes, not misuse. The API tells the owner who sold an order, but the report has no figures for each cashier.
 - **Shared demo data:** demo visitors see each other's items and orders until the nightly reset.
 - **Demo invoice links:** they stop working at the nightly reset. Links from other shops work until the owner deletes the account.
 - **Email volume:** a signed-in owner can create any number of invoices and send 3 emails for each, so the limit does not stop deliberate spam.
