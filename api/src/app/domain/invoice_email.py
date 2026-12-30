@@ -7,8 +7,6 @@ from app.domain.money import format_cents
 from app.domain.order import PaymentMethod, format_invoice_no
 from app.domain.times import SINGAPORE, from_utc_text
 
-DEMO_MARK = "Demo: not a valid tax document"
-
 PAID_BY: dict[PaymentMethod, str] = {
     "cash": "Paid by cash.",
     "paynow_stripe": "Paid by PayNow.",
@@ -96,7 +94,6 @@ def _text(
         return "\n".join(f"{label}: {value}" for label, value in rows)
 
     blocks = [
-        DEMO_MARK,
         "\n".join(heading),
         "\n".join(details),
         table(items),
@@ -139,7 +136,6 @@ def _html(
         '<body style="margin:0;padding:24px;font-family:Arial,sans-serif;font-size:15px;'
         'line-height:1.5;color:#111111;background:#ffffff">'
         '<div style="max-width:480px;margin:0 auto">'
-        f"<p><strong>{escape(DEMO_MARK)}</strong></p>"
         f'<h1 style="margin:0;font-size:22px">{escape(shop)}</h1>'
         f"<p>{lines(shop_details)}</p>"
         f"<p>{lines(details)}</p>"
