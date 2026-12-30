@@ -36,7 +36,7 @@ scripts/             dev.sh, which the Makefile uses to run the local servers
 ## Commands
 
 ```bash
-make start                              # API and web servers in the background; installs dependencies, applies new local migrations, builds web/dist if missing
+make start                              # API and web servers in the background; installs dependencies, applies new local migrations, builds web/dist if missing; emails appear in Mailpit on localhost:8025 if it is installed
 make start-mock                         # web server only, in the background, with mocked API responses; needs no API server
 make stop                               # stop whichever are running
 make logs                               # follow their logs, kept in tmp/dev/
@@ -92,7 +92,7 @@ Add the install, run, test and lint commands here when the build step that creat
 - **Multi-step writes are one D1 `batch()`.** An update that matches no rows does not roll back, so use the guards in `docs/spec/data-model.md`.
 - **Every query is scoped to the owner ID from the session.** Another shop's data is a 404.
 - **Demo labels stay.** The demo shop's system PayNow QR shows "Demo: do not pay", and its invoices are marked "Demo". Other shops' QRs and invoices are not. A system QR moves real money.
-- **Email:** at most 3 per invoice, one welcome email per new Google account, and never from the demo shop. Staging emails only allowed addresses; local sends none.
+- **Email:** at most 3 per invoice, one welcome email per new Google account, and never from the demo shop. Staging emails only allowed addresses; local emails go only to Mailpit.
 - **Environments stay separate.** Never share data or secrets between them, and never hard-code an address; use `APP_ORIGIN`. Migrations must work with both the old and new code.
 - **Secrets never live in the repo.** They are Worker secrets in staging and production, and `.dev.vars` locally.
 

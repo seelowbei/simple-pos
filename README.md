@@ -43,9 +43,11 @@ Needs [uv](https://docs.astral.sh/uv/) and Node with pnpm.
 make start
 ```
 
-This installs the dependencies and starts both servers in the background. The app is on `http://localhost:5173` and reloads as you edit. `make stop` stops both, and `make logs` follows their output.
+This installs the dependencies and starts both servers in the background. The app is on `http://localhost:5173` and reloads as you edit. `make stop` stops them, and `make logs` follows their output.
 
 The API runs on `http://localhost:8787`, with interactive docs at `/api/docs`. To work on the frontend without the API, run `make start-mock`, which serves the app with mocked responses. Other commands are in [AGENTS.md](AGENTS.md#commands).
+
+To see the emails the app sends, install [Mailpit](https://mailpit.axllent.org/) with `brew install mailpit`. `make start` then runs it, or uses one that is already running, with the inbox on `http://localhost:8025`. Local emails are never delivered.
 
 ## Docs
 
