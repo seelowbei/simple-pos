@@ -199,7 +199,7 @@ Cron runs in UTC.
 | Schedule | Job |
 | --- | --- |
 | Every 10 minutes | Cancel orders pending for over 1 hour, at most 10 per run. Close any Stripe payment first. If Stripe says it succeeded, mark the order paid instead. If the shop removed this app from Stripe, see [payments.md](payments.md#lost-access). |
-| 20:00 UTC (04:00 Singapore) | Reset the demo shop; delete expired sessions and old usage counters |
+| 20:00 UTC (04:00 Singapore) | Reset the demo shop; delete expired sessions, old usage counters and [invitations](security.md#invitations) that expired over 7 days ago |
 
 `services/scheduled_jobs.py` maps each schedule to its jobs, and a test checks that the schedules match `wrangler.jsonc`.
 
@@ -214,6 +214,7 @@ The demo shop is one `owners` row with `is_demo = 1`, a stable ID and seeded ite
 
 - `POST /api/auth/demo` starts a 24-hour session for it, as the owner or a cashier. Both count towards the same daily sign-in limit.
 - Settings and PayNow details are read-only; changes return `DEMO_LOCKED`.
+- Its team is a fixed sample from `domain/team.py`, not in the database, and cannot change.
 - It is the only shop with [Stripe PayNow](payments.md#stripe-paynow).
 - Items, promo codes, orders and refunds work normally, except that item images cannot be uploaded or removed.
 - Seeded items use drawings served as static files, so they use no KV operations. The drawings are in `web/public/demo-items/`. Items that visitors add show the first letter of the name.

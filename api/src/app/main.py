@@ -14,12 +14,15 @@ from app.routers import (
     refunds,
     reports,
     settings,
+    shops,
+    team,
     webhooks,
 )
 
 ROUTERS = (
     health,
     auth,
+    shops,
     items,
     promos,
     orders,
@@ -27,6 +30,7 @@ ROUTERS = (
     refunds,
     settings,
     payment_settings,
+    team,
     reports,
     invoices,
     webhooks,

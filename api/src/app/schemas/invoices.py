@@ -1,8 +1,6 @@
-from typing import Annotated
+from pydantic import BaseModel
 
-from pydantic import BaseModel, StringConstraints
-
-from app.schemas.common import PaymentMethod, RequestBody, Timestamp, Totals
+from app.schemas.common import EmailAddress, PaymentMethod, RequestBody, Timestamp, Totals
 
 
 class InvoiceLineOut(BaseModel):
@@ -36,12 +34,7 @@ class InvoiceOut(BaseModel):
 
 
 class InvoiceEmailIn(RequestBody):
-    email: Annotated[
-        str,
-        StringConstraints(
-            strip_whitespace=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
-        ),
-    ]
+    email: EmailAddress
 
 
 class InvoiceEmailOut(BaseModel):

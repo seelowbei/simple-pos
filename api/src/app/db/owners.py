@@ -8,22 +8,43 @@ from app.domain.stripe import StripeLink, StripeStatus
 SETTINGS_COLUMNS = tuple(field.name for field in fields(ShopSettings))
 
 
-def save_google_owner(
-    *, owner_id: str, google_sub: str, email: str, shop_name: str, signed_in_at: str
-) -> Statement:
-    """Create the owner, or only update the email and agreement time of an existing one.
-
-    Return the saved ID, which is `owner_id` only if the owner is new.
-    """
+def update_google_owner(*, google_sub: str, email: str, signed_in_at: str) -> Statement:
     return Statement(
-        """
+        "UPDATE owners SET email = ?, legal_accepted_at = ? WHERE google_sub = ?",
+        (email, signed_in_at, google_sub),
+    )
+
+
+def create_for_user(
+    *,
+    owner_id: str,
+    user_id: str,
+    shop_name: str,
+    created_at: str,
+    unless_invited: str | None = None,
+) -> Statement:
+    """Create the user's own shop and return its ID.
+
+    Matches no rows if the user does not exist or has a shop, or if the address in
+    `unless_invited` has an open invitation.
+    """
+    invited = ""
+    params: tuple[Param, ...] = (owner_id, shop_name, created_at, user_id)
+    if unless_invited is not None:
+        invited = "AND NOT EXISTS (SELECT 1 FROM invitations WHERE email = ? AND expires_at > ?)"
+        params += (unless_invited, created_at)
+    return Statement(
+        f"""
         INSERT INTO owners (id, google_sub, email, shop_name, created_at, legal_accepted_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT (google_sub) DO UPDATE
-        SET email = excluded.email, legal_accepted_at = excluded.legal_accepted_at
+        SELECT ?, u.google_sub, u.email, ?, ?, u.legal_accepted_at
+        FROM users u
+        WHERE u.id = ?
+          AND NOT EXISTS (SELECT 1 FROM memberships WHERE user_id = u.id AND role = 'owner')
+          {invited}
+        ON CONFLICT (google_sub) DO NOTHING
         RETURNING id
         """,
-        (owner_id, google_sub, email, shop_name, signed_in_at, signed_in_at),
+        params,
     )
 
 

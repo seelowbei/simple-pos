@@ -121,7 +121,7 @@ The design is in [membership.md](spec/membership.md). Do these in order, one PR 
 
 - [x] **T1 Accounts and memberships:** the migration, users, memberships and the new sessions, the new `/me` with the web app reading it, and account deletion. Owners notice only that they sign in again once. The end-to-end checks start from the new session table.
 - [x] **T2 Cashier access:** the three access levels, `OWNER_ONLY` and `NO_SHOP`, `sold_by`, and the demo cashier session. Needs T1.
-- [ ] **T3 Invitations and team:** team, invitation, switching and leaving routes, the invitation email, limits and the nightly clean-up. Needs T2.
+- [x] **T3 Invitations and team:** team, invitation, switching and leaving routes, the invitation email, limits and the nightly clean-up. Needs T2.
 - [ ] **T4 Web pages:** Team tab, invitations and start pages, shop switcher, cashier menu and wording, "Try it as a cashier", and an end-to-end check of a cashier's sale. Needs T3.
 - [ ] **Privacy policy** (maintainer): before T3 reaches production, say that the app stores the addresses of invited people and shows members' addresses to the shop owner. The policy is on `cellow.space`, not in this repo.
 

@@ -131,6 +131,7 @@ def test_the_first_login_creates_a_shop_named_after_the_email(
             "max_discount_percent": 20,
         },
         "shops": [{"id": ANY, "shop_name": "owner@example.test", "role": "owner"}],
+        "invitations": [],
     }
     [owner] = rows(db, "SELECT * FROM owners")
     [user] = rows(db, "SELECT * FROM users")

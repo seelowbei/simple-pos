@@ -12,6 +12,11 @@ Quantity = Annotated[int, Field(strict=True, ge=1, le=999)]
 RecordId = Annotated[str, StringConstraints(min_length=1, max_length=64)]
 IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=100)]
 
+EmailAddress = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"),
+]
+
 PaymentMethod = Literal["cash", "paynow_stripe", "paynow_manual", "none"]
 
 Timestamp = AwareDatetime

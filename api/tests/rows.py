@@ -32,6 +32,18 @@ def membership(**values: Param) -> Statement:
     return insert("memberships", defaults, values)
 
 
+def invitation(**values: Param) -> Statement:
+    defaults = {
+        "id": "invitation",
+        "shop_id": "owner",
+        "email": "helper@example.test",
+        "created_at": NOW,
+        "sent_at": NOW,
+        "expires_at": "2099-01-01T00:00:00Z",
+    }
+    return insert("invitations", defaults, values)
+
+
 def session(**values: Param) -> Statement:
     defaults = {
         "id_hash": "hash",

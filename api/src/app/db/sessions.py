@@ -59,6 +59,33 @@ def insert_for_demo(*, id_hash: str, shop_id: str, role: Role, expires_at: str) 
     )
 
 
+def open_shop(*, id_hash: str, shop_id: str) -> Statement:
+    """Matches no rows if the session's user is not a member of the shop."""
+    return Statement(
+        """
+        UPDATE member_sessions SET shop_id = ?
+        WHERE id_hash = ? AND EXISTS (
+          SELECT 1 FROM memberships m WHERE m.shop_id = ? AND m.user_id = member_sessions.user_id
+        )
+        RETURNING shop_id
+        """,
+        (shop_id, id_hash, shop_id),
+    )
+
+
+def open_invited_shop(*, id_hash: str, invitation_id: str, email: str, now: str) -> Statement:
+    """Open the shop of an accepted invitation. Matches no rows without the membership."""
+    return Statement(
+        """
+        UPDATE member_sessions SET shop_id = i.shop_id
+        FROM invitations i JOIN memberships m ON m.shop_id = i.shop_id
+        WHERE member_sessions.id_hash = ? AND m.user_id = member_sessions.user_id
+          AND i.id = ? AND i.email = ? AND i.expires_at > ?
+        """,
+        (id_hash, invitation_id, email, now),
+    )
+
+
 def delete(id_hash: str) -> Statement:
     return Statement("DELETE FROM member_sessions WHERE id_hash = ?", (id_hash,))
 

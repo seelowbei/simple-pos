@@ -224,7 +224,7 @@ CREATE TABLE usage_counters (
 );
 ```
 
-`owners` is the shop table, and `owner_id` in other tables means the shop. A person is in `users`, and `memberships` links people to shops. A shop has one owner, and a person owns at most one shop. `invitations` is for [shop membership](membership.md) and not used yet.
+`owners` is the shop table, and `owner_id` in other tables means the shop. A person is in `users`, and `memberships` links people to shops. A shop has one owner, and a person owns at most one shop. `invitations` holds the open and recently expired [invitations](security.md#invitations), with the address in lower case.
 
 A session is in `member_sessions`. A demo session has no user, and its role comes from `demo_role`.
 
@@ -275,9 +275,31 @@ D1 receives Python integers as `REAL`, because they pass through JavaScript numb
 
 **Sign in with Google**
 1. Insert the user, or update the email and agreement time of an existing one.
-2. Do the same for the shop with that `google_sub`.
-3. Insert the owner membership if it is missing, selected from `owners`.
-4. Insert the session. Its shop is the person's own, or else the one they joined first.
+2. Update the same in the shop with that `google_sub`, if there is one.
+3. Insert the shop, only if step 1 made a new user and their address has no open invitation.
+4. Insert the owner membership if it is missing, selected from `owners`.
+5. Insert the session. Its shop is the person's own, or else the one they joined first.
+
+**Create your own shop**
+1. Insert the shop by selecting the user, only if they own none.
+2. Insert the owner membership, selected from the new shop.
+3. Set the session's shop, only if that membership exists.
+
+**Invite**
+1. Count the email towards the shop's daily limit.
+2. Insert the invitation, only if members and invitations together are below 20. No rows means `LIMIT_REACHED`, and the count from step 1 stays. A second invitation for the address breaks the unique key, which rolls back both.
+3. After the batch, send the email.
+
+**Send an invitation again:** count the email, then renew the invitation, in one batch.
+
+**Accept an invitation**
+1. Insert the cashier membership by selecting the invitation, only if its email is the user's and it has not expired. An existing member keeps their role.
+2. Set the session's shop, only if that membership exists.
+3. Delete the invitation, only if that membership exists.
+
+Every step finds the shop through the open invitation. If step 3 matches nothing, the answer is `NOT_FOUND`. An invitation cancelled at the same moment therefore either adds the member or does nothing.
+
+**Remove a cashier, or leave:** delete the membership, only if its role is `cashier`.
 
 **Add or show an item:** the insert, or the update that makes a hidden item active, counts the shop's active items in its own `WHERE`. It matches no rows when there are already 100, so two requests at once cannot pass the limit.
 
@@ -318,4 +340,4 @@ After [lost access](payments.md#lost-access), the same batch first sets the atte
 2. Insert refund lines and increase each line's `refunded_qty`.
 3. Increase `refunded_cents` and `refunded_gst_cents` on the order.
 
-**Usage counters** are upserted in a batch. They hold the daily limits for demo sign-ins, demo orders and image uploads. The `CHECK` rejects the write when a limit is reached. A day starts at midnight in Singapore.
+**Usage counters** are upserted in a batch. They hold the daily limits for demo sign-ins, demo orders, image uploads and invitation emails. The `CHECK` rejects the write when a limit is reached. A day starts at midnight in Singapore.

@@ -19,7 +19,7 @@ IP = "203.0.113.7"
 def demo_visitor(shop_name: str = "Demo shop", role: str = "owner") -> dict[str, Any]:
     summary = {"id": "demo", "shop_name": shop_name, "role": role}
     details = {"is_demo": True, "gst_registered": True, "max_discount_percent": 20}
-    return {"email": None, "shop": summary | details, "shops": [summary]}
+    return {"email": None, "shop": summary | details, "shops": [summary], "invitations": []}
 
 
 def use_settings(app: FastAPI, **values: Any) -> None:
