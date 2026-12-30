@@ -183,7 +183,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 
 | Page | Notes beyond the product spec |
 | --- | --- |
-| `/login` | Google sign-in, with a notice that continuing confirms the person is 18 or over and agrees to the terms of use and privacy policy; "Try the demo", and "Try it as a cashier" below it |
+| `/login` | Google sign-in, with a notice that continuing confirms the person is 18 or over and agrees to the terms of use and privacy policy; the demo shop, with "Try it as the owner" and "Try it as a cashier" |
 | `/invitations` | Any person. One card for each invitation, with "Join" and "Decline". "Not now" if the person has a shop. "Delete account" is below "Sign out" |
 | `/start` | A person with no current shop. Their other shops, or "You're not in a shop", with "Create your own shop" if they own none. "Delete account" is below "Sign out" |
 | `/items` | Image upload, hidden in the demo shop |

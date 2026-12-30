@@ -88,9 +88,16 @@ At the same width, tables become lists, and whatever the side panel holds opens 
 - The main button of a form stays fixed at the bottom. Payment settings is the exception, because its buttons act on separate sections.
 - The refund total stays above the refund button, which names the amount: "Refund $5.45 in cash".
 
+### Login page
+
+Two parts: signing in, and the demo shop on a grey panel. They sit side by side, and the demo shop goes below on narrow screens. No menu.
+
+- **Signing in:** logo, "Simple POS", what the app is, and "Sign in with Google" with Google's logo, followed by the age and terms notice. Messages such as "You've been signed out" sit above the button.
+- **Demo shop:** says that no account is needed and when it resets, then one button for each role, with what that role can do. If the demo does not open, the reason sits above these buttons.
+
 ### Invitations and start pages
 
-One narrow column without the menu, like the login page. The address the person signed in with and "Sign out" are at the bottom. A small "Delete account" section is below them.
+One narrow column without the menu. The address the person signed in with and "Sign out" are at the bottom. A small "Delete account" section is below them.
 
 ### Confirmation dialogs
 

@@ -21,7 +21,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 
 | # | Topic | Decision |
 | --- | --- | --- |
-| 1 | Visitor access | A shared, seeded demo shop opens from "Try the demo". Its settings are locked and its data resets nightly. Google sign-in creates a separate shop. |
+| 1 | Visitor access | A shared, seeded demo shop opens from the login page, as the owner or a cashier. Its settings are locked and its data resets nightly. Google sign-in creates a separate shop. |
 | 2 | Refund documents | No credit notes. Refunds appear on the original invoice, and demo shop invoices are marked "Demo". |
 | 3 | Email | At most 3 emails per invoice, and per owner 50 invoice emails and 20 cashier invitations a day. The demo shop has no email option. The sender name includes "via Simple POS". A new owner gets one welcome email, from "Simple POS". |
 | 4 | System PayNow QR | The demo shop uses the maintainer's number. Other owners use their own mobile number or UEN. Only the demo shop's QR is labelled "Demo: do not pay". |
