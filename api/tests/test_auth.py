@@ -127,6 +127,7 @@ def test_the_first_login_creates_a_shop_named_after_the_email(
     }
     [owner] = rows(db, "SELECT * FROM owners")
     assert (owner["google_sub"], owner["email"]) == ("google-sub-1", "owner@example.test")
+    assert owner["legal_accepted_at"] == owner["created_at"]
 
 
 def test_a_second_login_keeps_the_shop_and_its_name(
@@ -135,13 +136,31 @@ def test_a_second_login_keeps_the_shop_and_its_name(
     sign_in(client, google)
     [before] = rows(db, "SELECT * FROM owners")
     run(db, "UPDATE owners SET shop_name = ?", "Kopi Shop")
+    before.pop("legal_accepted_at")
     google.claims["email"] = "renamed@example.test"
 
     sign_in(client, google)
 
     assert client.get("/api/me").json()["shop_name"] == "Kopi Shop"
     changed = {"shop_name": "Kopi Shop", "email": "renamed@example.test"}
-    assert rows(db, "SELECT * FROM owners") == [before | changed]
+    [after] = rows(db, "SELECT * FROM owners")
+    after.pop("legal_accepted_at")
+    assert after == before | changed
+
+
+def test_every_login_records_when_the_owner_agreed_to_the_terms(
+    client: TestClient, google: FakeGoogle, db: Database
+) -> None:
+    sign_in(client, google)
+    old = "2026-01-01T00:00:00Z"
+    run(db, "UPDATE owners SET created_at = ?, legal_accepted_at = NULL", old)
+    before = utc_text(datetime.now(UTC))
+
+    sign_in(client, google)
+
+    [owner] = rows(db, "SELECT * FROM owners")
+    assert owner["created_at"] == old
+    assert before <= owner["legal_accepted_at"] <= utc_text(datetime.now(UTC))
 
 
 def test_the_same_email_with_another_google_id_is_another_shop(
