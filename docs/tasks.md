@@ -87,7 +87,7 @@ After B1, separate agents can take B2, B3 and B4. After B6, they can take B7, B8
 All need F3 and use mocks until integration. Merge F4 before the first page, so every page reaches staging when it merges. Until its backend task merges, a page on staging shows its error state. Each task follows [design.md](spec/design.md) and its mockups, in both themes, on wide and narrow screens.
 
 - [x] **W1 Shared states:** loading, empty and error states
-- [ ] **W2 Login:** login page, session handling, sign out, demo and environment banners
+- [x] **W2 Login:** login page, session handling, sign out, demo and environment banners
 - [ ] **W3 Settings:** shop details, GST, discount limit; read-only for the demo shop
 - [ ] **W4 Items:** list, edit form, photo crop and upload
 - [ ] **W5 Sale page:** item tiles, search, cart, discount and promo fields
@@ -125,4 +125,4 @@ Production's services can be set up, and production first deployed, after M1.
 The spec does not have these yet. Each is added in the PR for its task.
 
 - **B1, shop name:** it defaults to the owner's Google email, so `SHOP_SETUP_REQUIRED` is removed and long names are shortened in the menu. The name appears on public invoices, so settings (B3 and W3) are in M1 to let owners change it first.
-- **B1, login:** a verified Google email is required, a later login never changes the shop name, and a failed login returns to `/login` with a message.
+- **B1, login:** a verified Google email is required, a later login never changes the shop name, and a failed login returns to `/login?error=google`, which shows a message.
