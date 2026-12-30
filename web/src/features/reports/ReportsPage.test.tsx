@@ -102,6 +102,7 @@ test("shows the last seven Singapore days after a loading state", async () => {
     }),
   );
   openPage();
+  await screen.findByLabelText("From");
   expect(await screen.findByText("Loading")).toBeDefined();
   expect(field("From").value).toBe("2026-12-24");
   expect(field("To").value).toBe("2026-12-30");

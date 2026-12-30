@@ -151,6 +151,7 @@ test("a sale from another shop is not kept after signing in again", async () => 
 
 test("a removed cashier is told so, and gets the start page", async () => {
   const router = open("cashier");
+  await screen.findAllByText("Teh House");
   await screen.findByRole("button", { name: /^Kopi O/ });
   changeMe({ shop: null, shops: [] });
   server.use(http.post("/api/cart/quote", ({ response }) => response(403).json(noShop)));

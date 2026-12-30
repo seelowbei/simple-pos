@@ -30,14 +30,14 @@ test.each([
 ])("%s shows %s with the menus", async (path, title) => {
   open(path);
   expect(await screen.findAllByRole("heading", { level: 1, name: title })).not.toHaveLength(0);
-  expect((await topMenu()).getAllByRole("link")).toHaveLength(6);
+  expect(await (await topMenu()).findAllByRole("link")).toHaveLength(6);
   expect(screen.getByRole("button", { name: "Menu" })).toBeDefined();
 });
 
 test("the payment page has Cancel order in place of the phone menu", async () => {
   open("/pay/order-1048");
   expect(await screen.findByRole("button", { name: "Cancel order" })).toBeDefined();
-  expect((await topMenu()).getAllByRole("link")).toHaveLength(6);
+  expect(await (await topMenu()).findAllByRole("link")).toHaveLength(6);
   expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
 });
 
@@ -59,7 +59,7 @@ test("the home page goes to the sale page", async () => {
 test("the menu shows the shop name and opens pages", async () => {
   const router = open("/pos");
   await waitFor(() => expect(screen.getAllByText("Tiong Lane Cafe")).toHaveLength(2));
-  await userEvent.click((await topMenu()).getByRole("link", { name: "Orders" }));
+  await userEvent.click(await (await topMenu()).findByRole("link", { name: "Orders" }));
   expect(await screen.findAllByRole("heading", { level: 1, name: "Orders" })).toHaveLength(2);
   expect(router.state.location.pathname).toBe("/orders");
 });
