@@ -44,7 +44,7 @@
 - The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes.
 - The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.
 - IP addresses are stored only as a keyed hash and deleted by the nightly job.
-- An email is counted before sending, and a failed send still counts.
+- An email is counted before sending, and a failed send still counts. An image upload is counted before its file is saved in the same way, so the limit also covers KV writes.
 - The demo shop never calls Mailjet. Its invoice page hides the email option, and the API returns `DEMO_LOCKED`.
 
 ## Email

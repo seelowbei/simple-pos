@@ -3,13 +3,15 @@ from collections.abc import Callable, Iterator
 
 import pytest
 from fake_d1 import FakeD1
+from fake_kv import FakeKV
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from rows import owner, session
 
 from app.config import Settings
 from app.db.database import Database, Param
-from app.dependencies import get_db, get_settings
+from app.db.images import ImageFiles
+from app.dependencies import get_db, get_images, get_settings
 from app.main import create_app
 from app.services.sessions import hash_session_id
 
@@ -28,13 +30,22 @@ def db() -> Iterator[Database]:
 
 
 @pytest.fixture
-def app(db: Database) -> FastAPI:
+def kv() -> FakeKV:
+    return FakeKV()
+
+
+@pytest.fixture
+def app(db: Database, kv: FakeKV) -> FastAPI:
     async def test_db() -> Database:
         return db
+
+    async def test_images() -> ImageFiles:
+        return ImageFiles(kv)
 
     app = create_app()
     app.dependency_overrides[get_settings] = local_settings
     app.dependency_overrides[get_db] = test_db
+    app.dependency_overrides[get_images] = test_images
     return app
 
 
