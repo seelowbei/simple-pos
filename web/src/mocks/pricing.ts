@@ -6,7 +6,7 @@ import { settings } from "./handlers/settings.ts";
 
 const MAX_TOTAL_CENTS = 50_000;
 
-const divRound = (n: number, d: number) => Math.floor((2 * n + d) / (2 * d));
+export const divRound = (n: number, d: number) => Math.floor((2 * n + d) / (2 * d));
 
 export function priceCart(cart: Schemas["CartIn"]): Schemas["QuoteOut"] {
   const problems: Schemas["CartProblem"][] = [];

@@ -1,8 +1,18 @@
 import type { Schemas } from "../../lib/api.ts";
 import { http, notFound } from "../http.ts";
 import { priceCart, splitTotal } from "../pricing.ts";
+import { quoteRefund, withRefund } from "../refunds.ts";
 
 type Order = Schemas["OrderOut"];
+
+const singaporeDay = (date: Date) =>
+  new Date(date.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+/** Orders are dated today, or the page would open with an empty list. */
+const today = (time: string) =>
+  new Date(`${singaporeDay(new Date())}T${time}:00+08:00`).toISOString();
+const daysBefore = (iso: string, days: number) =>
+  new Date(Date.parse(iso) - days * 24 * 60 * 60 * 1000).toISOString();
 
 const line = (
   item: string,
@@ -46,7 +56,7 @@ const pending: Order = {
   refunded_gst_cents: 0,
   cash_received_cents: null,
   change_cents: null,
-  created_at: "2026-12-29T08:10:00Z",
+  created_at: today("16:10"),
   paid_at: null,
   invoice: null,
   refunds: [],
@@ -58,10 +68,10 @@ const paid = (order: Order, payment_method: Order["payment_method"]): Order => (
   ...order,
   status: "paid",
   payment_method,
-  paid_at: "2026-12-29T08:12:00Z",
+  paid_at: order.created_at,
   invoice: {
     invoice_no: order.order_no.replace("ORD", "INV"),
-    issued_at: "2026-12-29T08:12:00Z",
+    issued_at: order.created_at,
     url: `${window.location.origin}/invoice#mock-token`,
   },
 });
@@ -79,7 +89,7 @@ const refund: Schemas["RefundOut"] = {
   amount_cents: 171,
   gst_cents: 14,
   reason: "Dropped",
-  created_at: "2026-12-29T08:30:00Z",
+  created_at: today("16:30"),
 };
 
 const warning: Schemas["PaymentWarning"] = {
@@ -89,15 +99,26 @@ const warning: Schemas["PaymentWarning"] = {
   amount_cents: 1285,
 };
 
+function fullyRefunded(order: Order): Order {
+  const everything = order.lines.map(({ id, qty }) => ({ line_id: id, qty }));
+  const reason = "Order made twice";
+  return withRefund(order, { ...refund, ...quoteRefund(order, everything)!, reason });
+}
+
 export const orders: Order[] = [
   pending,
-  paidCash({ ...pending, id: "order-1047", order_no: "ORD-001047" }, 1500),
+  paidCash(
+    { ...pending, id: "order-1047", order_no: "ORD-001047", created_at: today("15:58") },
+    1500,
+  ),
   {
-    ...paid({ ...pending, id: "order-1046", order_no: "ORD-001046" }, "paynow_stripe"),
-    lines: pending.lines.map((l) => (l.id === "line-curry-puff" ? { ...l, refunded_qty: 1 } : l)),
-    refunded_cents: refund.amount_cents,
-    refunded_gst_cents: refund.gst_cents,
-    refunds: [refund],
+    ...withRefund(
+      paid(
+        { ...pending, id: "order-1046", order_no: "ORD-001046", created_at: today("15:41") },
+        "paynow_stripe",
+      ),
+      refund,
+    ),
     stripe_payment: { status: "succeeded", expires_at: "2026-12-29T09:10:00Z" },
   },
   {
@@ -105,9 +126,49 @@ export const orders: Order[] = [
     id: warning.order_id,
     order_no: warning.order_no,
     status: "cancelled",
+    created_at: today("15:30"),
     stripe_payment: { status: "succeeded", expires_at: "2026-12-29T09:10:00Z" },
     payment_warnings: [warning],
   },
+  paid(
+    { ...pending, id: "order-1044", order_no: "ORD-001044", created_at: today("15:02") },
+    "paynow_manual",
+  ),
+  fullyRefunded(
+    paidCash(
+      { ...pending, id: "order-1043", order_no: "ORD-001043", created_at: today("14:47") },
+      1285,
+    ),
+  ),
+  paid(
+    {
+      ...pending,
+      id: "order-1042",
+      order_no: "ORD-001042",
+      created_at: today("14:31"),
+      lines: [line("kopi-o", "Kopi O", 160, 1, 0)],
+      totals: {
+        subtotal_cents: 160,
+        discount_percent: 0,
+        discount_cents: 0,
+        promo_code: "WELCOME2",
+        promo_cents: 160,
+        total_cents: 0,
+        gst_rate_bp: 900,
+        gst_cents: 0,
+      },
+    },
+    "none",
+  ),
+  paidCash(
+    {
+      ...pending,
+      id: "order-1041",
+      order_no: "ORD-001041",
+      created_at: daysBefore(today("14:10"), 1),
+    },
+    2000,
+  ),
 ];
 
 const summary = (order: Order): Schemas["OrderSummary"] => ({
@@ -123,6 +184,14 @@ const summary = (order: Order): Schemas["OrderSummary"] => ({
 });
 
 const find = (id: string) => orders.find((order) => order.id === id);
+
+const nothingToRefund = {
+  error: { code: "NOTHING_TO_REFUND", message: "These items have already been refunded." },
+} as const;
+
+const refundChanged = {
+  error: { code: "REFUND_CHANGED", message: "The refund amount has changed." },
+} as const;
 
 export const orderHandlers = [
   http.post("/api/cart/quote", async ({ request, response }) =>
@@ -149,13 +218,22 @@ export const orderHandlers = [
       totals,
     });
   }),
-  http.get("/api/orders", ({ response }) =>
-    response(200).json({
-      orders: orders.map(summary),
+  http.get("/api/orders", ({ query, response }) => {
+    const [from, to] = [query.get("from"), query.get("to")];
+    const text = (query.get("q") ?? "").toUpperCase();
+    const found = orders.filter(({ order_no, invoice, created_at }) => {
+      const day = singaporeDay(new Date(created_at));
+      const numbers = [order_no, invoice?.invoice_no ?? ""];
+      return (
+        (!from || day >= from) && (!to || day <= to) && numbers.some((no) => no.includes(text))
+      );
+    });
+    return response(200).json({
+      orders: found.map(summary),
       next_cursor: null,
-      payment_warnings: [warning],
-    }),
-  ),
+      payment_warnings: found.flatMap((order) => order.payment_warnings),
+    });
+  }),
   http.get("/api/orders/{order_id}", ({ params, response }) => {
     const order = find(params.order_id);
     return order ? response(200).json(order) : response(404).json(notFound);
@@ -201,14 +279,27 @@ export const orderHandlers = [
     if (!order) return response(404).json(notFound);
     return response(200).json(paid(order, "paynow_stripe"));
   }),
-  http.post("/api/orders/{order_id}/refunds/quote", ({ params, response }) => {
-    if (!find(params.order_id)) return response(404).json(notFound);
-    const { lines, amount_cents, gst_cents } = refund;
-    return response(200).json({ lines, amount_cents, gst_cents });
+  http.post("/api/orders/{order_id}/refunds/quote", async ({ params, request, response }) => {
+    const order = find(params.order_id);
+    if (!order) return response(404).json(notFound);
+    const quote = quoteRefund(order, (await request.json()).lines);
+    return quote ? response(200).json(quote) : response(422).json(nothingToRefund);
   }),
   http.post("/api/orders/{order_id}/refunds", async ({ params, request, response }) => {
-    if (!find(params.order_id)) return response(404).json(notFound);
-    const { reason } = await request.json();
-    return response(201).json({ ...refund, reason });
+    const order = find(params.order_id);
+    if (!order) return response(404).json(notFound);
+    const { lines, reason, expected_cents } = await request.json();
+    const quote = quoteRefund(order, lines);
+    if (!quote) return response(422).json(nothingToRefund);
+    if (quote.amount_cents !== expected_cents) return response(409).json(refundChanged);
+    const refund_no = order.refunds.length + 1;
+    const created_at = new Date().toISOString();
+    return response(201).json({
+      ...quote,
+      id: `refund-${refund_no}`,
+      refund_no,
+      reason,
+      created_at,
+    });
   }),
 ];
