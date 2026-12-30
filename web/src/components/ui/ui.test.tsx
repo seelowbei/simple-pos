@@ -58,6 +58,17 @@ test("a problem notice is announced as an alert", () => {
   expect(screen.getByRole("alert").textContent).toBe("Not saved.");
 });
 
+test("a warning notice interrupts only when it is an error", () => {
+  const { rerender } = render(<Notice tone="warning">You’re offline.</Notice>);
+  expect(screen.getByRole("status").textContent).toBe("You’re offline.");
+  rerender(
+    <Notice tone="warning" alert>
+      You’re offline.
+    </Notice>,
+  );
+  expect(screen.getByRole("alert").textContent).toBe("You’re offline.");
+});
+
 test.each(["good", "warning", "problem", "neutral"] as const)(
   "a %s status has an icon beside its text",
   (tone) => {
