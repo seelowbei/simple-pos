@@ -31,7 +31,7 @@ test("production has no banner outside the demo shop", async () => {
     }),
   );
   open("/pos");
-  await screen.findByText("Tiong Lane Cafe");
+  await screen.findAllByText("Tiong Lane Cafe");
   await waitFor(() => expect(asked).toBe(true));
   expect(screen.queryByText(/LOCAL|STAGING|demo shop/)).toBeNull();
 });

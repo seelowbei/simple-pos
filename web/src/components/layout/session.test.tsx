@@ -31,7 +31,7 @@ test.each(["/", "/orders"])("a first visit to %s goes to login without a warning
 test("a session that ends goes to login, says so, and keeps the sale", async () => {
   sessionStorage.setItem("sale", "kept");
   const router = open("/pos");
-  await screen.findByText("Tiong Lane Cafe");
+  await screen.findAllByText("Tiong Lane Cafe");
   server.use(meSignedOut);
   await router.navigate("/orders");
   expect((await screen.findByRole("alert")).textContent).toContain("You’ve been signed out.");
@@ -57,7 +57,7 @@ test("the invoice page needs no session", async () => {
 test("signing out clears the sale and shows no warning, even if the session had ended", async () => {
   sessionStorage.setItem("sale", "gone");
   const router = open("/pos");
-  await screen.findByText("Tiong Lane Cafe");
+  await screen.findAllByText("Tiong Lane Cafe");
   server.use(http.post("/api/auth/logout", ({ response }) => response(401).json(notSignedIn)));
   await userEvent.click(await menuButton("Sign out"));
   await screen.findByRole("heading", { name: "Simple POS" });

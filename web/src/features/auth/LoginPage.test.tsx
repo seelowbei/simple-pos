@@ -39,7 +39,7 @@ test("the demo opens the sale page and cannot be started twice", async () => {
   const router = open();
   await tryDemo();
   await userEvent.click(screen.getByRole("button", { name: "Opening the demo…" }));
-  expect(await screen.findByText("Demo shop")).toBeDefined();
+  expect(await screen.findAllByText("Demo shop")).not.toHaveLength(0);
   expect(router.state.location.pathname).toBe("/pos");
   expect(calls).toBe(1);
 });
@@ -65,7 +65,7 @@ test("says when the demo cannot reach the server, and can be tried again", async
   await tryDemo();
   expect((await screen.findByRole("alert")).textContent).toContain("Check your connection");
   await tryDemo();
-  expect(await screen.findByText("Demo shop")).toBeDefined();
+  expect(await screen.findAllByText("Demo shop")).not.toHaveLength(0);
   expect(router.state.location.pathname).toBe("/pos");
 });
 
