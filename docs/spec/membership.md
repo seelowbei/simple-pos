@@ -1,25 +1,12 @@
 # Shop membership
 
-**Partly built.** T1, accounts and memberships, is done and described in the other spec files, which show the app as it is today. The rest of this file is planned. Each [task](../tasks.md#6-shop-membership) moves its part of this file into them when it ships, because a test compares the tables in [api.md](api.md) with the real routes.
+**Partly built.** T1, accounts and memberships, and T2, cashier access, are done and described in the other spec files, which show the app as it is today. Until T3, only the demo shop has cashiers. The rest of this file is planned. Each [task](../tasks.md#6-shop-membership) moves its part of this file into them when it ships, because a test compares the tables in [api.md](api.md) with the real routes.
 
 An owner invites cashiers by email and removes them at any time. A person has one account and can belong to several shops.
 
 ## Roles
 
-| | Owner | Cashier |
-| --- | --- | --- |
-| Sell: see items, quote, create an order | Yes | Yes |
-| Cart discount up to the shop's maximum, and promo codes | Yes | Yes |
-| Take any payment, check it, cancel an unpaid order | Yes | Yes |
-| Show the invoice QR after a sale | Yes | Yes |
-| Orders list, refunds, reports | Yes | No |
-| Change items, images and promo codes | Yes | No |
-| Settings and team | Yes | No |
-
-- A shop has exactly one owner, who cannot be removed or leave. Ownership cannot be transferred.
-- A person can own at most one shop, and be a cashier in any number of others.
-- The server enforces the roles. Hiding a page is only for convenience.
-- A cashier can open any order of the shop by its ID, because another cashier may finish the sale. There is no list to find IDs from.
+The two roles and what each can do are in [security.md](security.md#roles). A shop has exactly one owner, who cannot be removed or leave. Ownership cannot be transferred. A person can own at most one shop, and be a cashier in any number of others.
 
 ## Joining a shop
 
@@ -63,7 +50,7 @@ The welcome email is sent when a person's own shop is created, whichever way tha
 
 ## Data model
 
-The tables are in [data-model.md](data-model.md#schema), and nothing uses `invitations` or `orders.sold_by_user_id` yet. `sold_by_user_id` will hold the person who pressed Pay. It stays empty for older orders, the demo shop, and people who deleted their account.
+The tables are in [data-model.md](data-model.md#schema), and nothing uses `invitations` yet.
 
 ### Atomic writes
 
@@ -89,21 +76,7 @@ If step 1 matches nothing, return `NOT_FOUND`. An invitation cancelled at the sa
 
 [`GET /me`](api.md#me) adds `invitations`, a list of `id`, `shop_name` and `expires_at`. Its `shop` is then `null` for someone without a shop, including after they were removed from it.
 
-### Access
-
-| Level | Dependency | Meaning |
-| --- | --- | --- |
-| Person | `CurrentUser` | Signed in, with or without a shop |
-| Member | `CurrentMember` | Owner or cashier of the current shop |
-| Owner | `CurrentOwner` | Owner of the current shop |
-
-`CurrentUser` and `CurrentOwner` exist. `CurrentOwner` already refuses a cashier, with `NOT_SIGNED_IN` until T2 adds `OWNER_ONLY`, so a route is closed to cashiers unless it is changed on purpose. All three check the `Origin`. `UnlockedOwner` builds on `CurrentOwner`, as now.
-
-**Member routes:** `GET /items`, `GET /images/{image_id}`, `POST /cart/quote`, `POST /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel`, the three `POST /orders/{id}/pay/…` routes, `POST /orders/{id}/confirm-paynow`, `POST /orders/{id}/payment-check` and `GET /settings/payments`, which the payment page needs to know if PayNow is set up.
-
-**Person routes:** `GET /me`, `DELETE /me`, `POST /auth/logout`, and those marked below.
-
-Every other session route is for the owner. A test lists the level of every route, so a new one cannot be opened by accident.
+The access levels are in [api.md](api.md). Below, "Person" is S and "Owner" is O.
 
 ### New routes
 
@@ -120,18 +93,9 @@ Every other session route is for the owner. A test lists the level of every rout
 | `DELETE /me/shops/{shop_id}` | Person | Leave a shop as a cashier |
 | `POST /me/shops` | Person | Create the person's own shop, if they have none |
 
-- `POST /auth/demo` takes an optional `{"role": "cashier"}`. The default is `owner`.
 - Inviting and sending again return the invitation with `email_sent`. If the email fails, the invitation still works and `email_sent` is false, so the page asks the owner to tell the person themself.
-- `GET /orders/{id}` and the orders list add `sold_by`, an email address. It is `null` for a cashier and never on an invoice.
 - Another shop's member or invitation, and an invitation for another address, return `NOT_FOUND`.
 - In the demo shop, all team changes, `DELETE /me` and the `/me/…` routes return `DEMO_LOCKED`.
-
-### New errors
-
-| Status | Code | Meaning |
-| --- | --- | --- |
-| 403 | `OWNER_ONLY` | A cashier used an owner route |
-| 403 | `NO_SHOP` | The person has no current shop, or was removed from it |
 
 ## Email
 
@@ -153,7 +117,7 @@ Both limits return `LIMIT_REACHED`. The daily one uses `usage_counters`, and a f
 
 ## Demo shop
 
-- The login page offers "Try the demo", and "Try it as a cashier" below it. Both count towards the same daily sign-in limit.
+- The login page offers "Try the demo", and "Try it as a cashier" below it.
 - The Team page shows fixed sample members and one sample invitation, which are not in the database. Every button is off, with a notice that the demo shop's team cannot change.
 
 ## Pages
@@ -174,14 +138,12 @@ Both limits return `LIMIT_REACHED`. The daily one uses `usage_counters`, and a f
 
 ## Known limits
 
-- **Finding a sale again:** cashiers have no Orders page. If the tab closes, only the owner can reopen an unpaid order or show a paid order's invoice.
-- **Discounts:** any cashier can give the shop's maximum discount. `sold_by` shows who did, but the report has no figures for each cashier.
 - **Email ownership:** for an address outside Gmail or Google Workspace, Google checked the address in the past and may not know that it has changed hands. The owner sees every member's address and can remove them.
 - **Unwanted emails:** an owner can invite strangers, up to 20 a day.
 
 ## Acceptance checks
 
-- [ ] A cashier can complete a sale with each payment method, and gets `OWNER_ONLY` from every owner route.
+- [x] A cashier can complete a sale with each payment method, and gets `OWNER_ONLY` from every owner route.
 - [ ] A removed cashier's next request is refused, in every open browser.
 - [ ] A person signed in with another address cannot see or accept an invitation.
 - [ ] An expired or cancelled invitation cannot be accepted.
