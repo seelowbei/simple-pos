@@ -419,3 +419,22 @@ test("a full shop says to hide an item", async () => {
     "Not saved. The shop already has 100 items on sale. Hide one to make room.",
   );
 });
+
+test("the demo shop also names its daily limit", async () => {
+  server.use(
+    http.get("/api/me", ({ response }) =>
+      response(200).json(signedInTo({ ...shop, is_demo: true })),
+    ),
+    http.post("/api/items", ({ response }) =>
+      response(429).json({ error: { code: "LIMIT_REACHED", message: "Limit reached." } }),
+    ),
+  );
+  open("/items?item=new");
+  await editor("Add item");
+  await userEvent.type(field("Name"), "Teh");
+  await userEvent.type(await screen.findByLabelText("Price, including GST"), "1.60");
+  await save();
+  expect((await screen.findByText("Not saved.")).parentElement!.textContent).toContain(
+    "today’s limit of new items",
+  );
+});

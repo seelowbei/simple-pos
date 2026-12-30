@@ -110,7 +110,7 @@ export function ItemEditor({ item, onClose, onSaved }: ItemEditorProps) {
       </Button>
     );
 
-  const problem = describeProblem(errors, save.error, setActive.error, saved);
+  const problem = describeProblem(errors, save.error, setActive.error, saved, shop?.is_demo);
   const canChangePhoto = !shopPending && !shop?.is_demo;
 
   return (
@@ -184,6 +184,7 @@ function describeProblem(
   saveError: Error | null,
   activeError: Error | null,
   saved: Item | null,
+  isDemo = false,
 ) {
   const count = Object.values(errors).filter(Boolean).length;
   if (count > 0) {
@@ -196,10 +197,10 @@ function describeProblem(
       advice: photoAdviceFor(saveError.cause),
     };
   }
-  if (saveError) return { title: "Not saved.", advice: adviceFor(saveError) };
+  if (saveError) return { title: "Not saved.", advice: adviceFor(saveError, isDemo) };
   if (activeError) {
     const title = saved?.active ? "Not hidden." : "Still hidden.";
-    return { title, advice: adviceFor(activeError) };
+    return { title, advice: adviceFor(activeError, isDemo) };
   }
   return null;
 }

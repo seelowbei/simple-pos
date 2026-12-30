@@ -82,6 +82,8 @@ export function adviceFor(error: unknown, invalid = "Check the details and try a
       return "This code is no longer in the shop.";
     case "VALIDATION":
       return invalid;
+    case "LIMIT_REACHED":
+      return "The demo shop has reached today’s limit of new codes. Try again tomorrow.";
     default:
       return "Something went wrong on our side. Try again.";
   }

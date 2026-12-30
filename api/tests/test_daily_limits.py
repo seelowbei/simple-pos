@@ -1,8 +1,11 @@
 import asyncio
+from collections.abc import Callable
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
-from rows import item, owner, usage
+from fastapi.testclient import TestClient
+from rows import item, owner, promo, usage
 
 from app.db.database import ConstraintError, Database, Statement
 from app.db.usage_counters import count_use
@@ -65,6 +68,42 @@ def test_a_changed_limit_applies_to_the_same_day(db: Database) -> None:
     save(db, count_use(key="a", day="2026-01-01", max_count=2))
 
     assert counters(db) == [("a", "2026-01-01", 2, 2)]
+
+
+@pytest.mark.parametrize(
+    ("path", "key", "body"),
+    [
+        ("/api/items", "demo-items", {"name": "Teh", "price_cents": 100}),
+        ("/api/promos", "demo-promos", {"type": "percent", "value": 5}),
+    ],
+)
+def test_only_the_demo_shop_limits_new_items_and_promo_codes(
+    open_shop: Callable[..., TestClient], db: Database, path: str, key: str, body: dict[str, Any]
+) -> None:
+    demo = open_shop(id="demo", google_sub=None, is_demo=1)
+    save(db, usage(key=key, day=singapore_day(datetime.now(UTC)), count=199, max_count=200))
+
+    last, over = demo.post(path, json=body), demo.post(path, json=body)
+
+    assert (last.status_code, over.status_code) == (201, 429)
+    assert over.json()["error"]["code"] == "LIMIT_REACHED"
+    assert len(demo.get(path).json()) == 1
+    assert open_shop(id="other").post(path, json=body).status_code == 201
+    assert [row[2] for row in counters(db)] == [200]
+
+
+def test_a_refused_item_or_promo_code_is_not_counted(
+    open_shop: Callable[..., TestClient], db: Database
+) -> None:
+    demo = open_shop(id="demo", google_sub=None, is_demo=1)
+    save(db, *[item(id=str(number), owner_id="demo") for number in range(100)])
+    save(db, promo(owner_id="demo", code="SAVE5"))
+
+    full = demo.post("/api/items", json={"name": "Teh", "price_cents": 100})
+    repeated = demo.post("/api/promos", json={"code": "SAVE5", "type": "percent", "value": 5})
+
+    assert (full.status_code, repeated.status_code) == (429, 422)
+    assert counters(db) == []
 
 
 def test_other_broken_constraints_are_not_limits(db: Database) -> None:

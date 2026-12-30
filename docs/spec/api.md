@@ -61,6 +61,7 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 - **Idempotency:** `POST /orders` and `POST /orders/{id}/refunds` require an `Idempotency-Key` header. The same key and body return the original result; the same key with a different body returns `IDEMPOTENCY_CONFLICT`.
 - **Item images:** items return `image_url`, or `null` without an image. `PUT` takes the raw JPEG as `image/jpeg` and returns the item. Save a new item first, then upload its image.
 - **Item limit:** a shop can have at most 100 active items. Adding an item, or showing a hidden one, then returns `LIMIT_REACHED`. Hidden items do not count.
+- **Demo shop limits:** adding an item, a promo code or an order returns `LIMIT_REACHED` after the day's [limit](security.md#limits).
 - **Promo limit:** `max_uses` cannot be set below the current `used_count`.
 
 ## Contract
