@@ -94,7 +94,7 @@ All need F3 and use mocks until integration. Merge F4 before the first page, so 
 - [ ] **W6 Payment and done:** cash, PayNow with status checks, shop's own QR, change, invoice QR
 - [ ] **W7 Orders and refunds:** search, details, payment warnings, refund form
 - [ ] **W8 Promo codes:** list and edit form
-- [ ] **W9 Reports:** totals, daily chart, top items and breakdowns
+- [x] **W9 Reports:** totals, daily chart, top items and breakdowns
 - [ ] **W10 Payment settings:** Stripe connection, PayNow details and QR preview
 - [x] **W11 Invoice page:** public page, PDF and email form; loads separately from the cashier app
 
