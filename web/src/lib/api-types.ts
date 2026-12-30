@@ -599,7 +599,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "NOT_SIGNED_IN" | "DEMO_LOCKED" | "BAD_ORIGIN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "ORDER_NOT_PENDING" | "PAYMENT_LIVE" | "PAYMENTS_PENDING" | "REFUND_CHANGED" | "IDEMPOTENCY_CONFLICT" | "VALIDATION" | "SHOP_SETUP_REQUIRED" | "ITEM_UNAVAILABLE" | "DISCOUNT_TOO_HIGH" | "ORDER_TOO_LARGE" | "PROMO_INVALID" | "PROMO_USED_UP" | "CASH_TOO_LOW" | "PAYNOW_UNAVAILABLE" | "NOTHING_TO_REFUND" | "IMAGE_INVALID" | "LIMIT_REACHED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED" | "STRIPE_ERROR" | "PAYMENT_UNCERTAIN" | "EMAIL_FAILED" | "IMAGE_FAILED";
+        ErrorCode: "NOT_SIGNED_IN" | "DEMO_LOCKED" | "BAD_ORIGIN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "ORDER_NOT_PENDING" | "PAYMENT_LIVE" | "PAYMENTS_PENDING" | "REFUND_CHANGED" | "IDEMPOTENCY_CONFLICT" | "VALIDATION" | "ITEM_UNAVAILABLE" | "DISCOUNT_TOO_HIGH" | "ORDER_TOO_LARGE" | "PROMO_INVALID" | "PROMO_USED_UP" | "CASH_TOO_LOW" | "PAYNOW_UNAVAILABLE" | "NOTHING_TO_REFUND" | "IMAGE_INVALID" | "LIMIT_REACHED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED" | "STRIPE_ERROR" | "PAYMENT_UNCERTAIN" | "EMAIL_FAILED" | "IMAGE_FAILED";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -2178,7 +2178,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description `VALIDATION`, `SHOP_SETUP_REQUIRED`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP` */
+            /** @description `VALIDATION`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP` */
             422: {
                 headers: {
                     [name: string]: unknown;

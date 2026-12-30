@@ -126,5 +126,4 @@ Production's services can be set up, and production first deployed, after M1.
 
 The spec does not have these yet. Each is added in the PR for its task.
 
-- **B1, shop name:** it defaults to the owner's Google email, so `SHOP_SETUP_REQUIRED` is removed and long names are shortened in the menu. The name appears on public invoices, so settings (B3 and W3) are in M1 to let owners change it first.
 - **B1, login:** a verified Google email is required, a later login never changes the shop name, and a failed login returns to `/login?error=google`, which shows a message.

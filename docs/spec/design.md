@@ -34,7 +34,7 @@ Outfit, in weights 400 to 700, served from our own files so visitors' browsers d
 
 ## Layout
 
-- **Top menu:** shop name, then Sell, Orders, Items, Promos, Reports, Settings and "Sign out". The demo banner sits above it.
+- **Top menu:** shop name, then Sell, Orders, Items, Promos, Reports, Settings and "Sign out". A long shop name is shortened with "…". The demo banner sits above it.
 - **Main area and side panel:** the panel holds the current sale, order details or an edit form. On narrow screens it becomes a screen of its own.
 - **Item tile:** image on the left, then name, price and SKU. The quantity in the cart shows on the corner of the image.
 - **Corners:** 18 px for tiles, 14 px for main buttons, 10 px for fields.
