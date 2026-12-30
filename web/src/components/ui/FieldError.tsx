@@ -4,7 +4,6 @@ import { cn } from "../../lib/cn.ts";
 
 type FieldErrorProps = { className?: string; children: ReactNode };
 
-/** The icon stays beside the first line when the text wraps. */
 export function FieldError({ className, children }: FieldErrorProps) {
   return (
     <p
