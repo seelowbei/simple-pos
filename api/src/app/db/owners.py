@@ -19,6 +19,21 @@ def save_google_owner(
     )
 
 
+def create_demo_owner(
+    *, owner_id: str, shop_name: str, shop_address: str, gst_reg_no: str, created_at: str
+) -> Statement:
+    """Create the demo shop, or leave an existing one unchanged."""
+    return Statement(
+        """
+        INSERT INTO owners
+          (id, is_demo, shop_name, shop_address, gst_registered, gst_reg_no, created_at)
+        VALUES (?, 1, ?, ?, 1, ?, ?)
+        ON CONFLICT (id) DO NOTHING
+        """,
+        (owner_id, shop_name, shop_address, gst_reg_no, created_at),
+    )
+
+
 async def get_settings(db: Database, owner_id: str) -> ShopSettings:
     row = await db.fetch_one(
         Statement(f"SELECT {', '.join(SETTINGS_COLUMNS)} FROM owners WHERE id = ?", (owner_id,))

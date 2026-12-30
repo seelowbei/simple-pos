@@ -66,7 +66,7 @@ F4 in more detail:
 ## 3. Backend tasks
 
 - [x] **B1 Login and sessions:** Google login, account creation, logout, `/me`, owner and `Origin` checks. Needs F1, F2 and S8.
-- [ ] **B2 Demo sign-in:** demo shop, 24-hour sessions, daily limits. Needs B1.
+- [x] **B2 Demo sign-in:** demo shop, 24-hour sessions, daily limits. Needs B1.
 - [x] **B3 Shop settings:** name, address, GST, maximum discount. Needs B1.
 - [x] **B4 Items and images:** item list and edits, image upload and serving. Needs B1 and S1.
 - [x] **B5 Pricing rules:** pure functions for discounts, promo codes, GST, line shares and refunds

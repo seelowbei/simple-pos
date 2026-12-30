@@ -13,12 +13,21 @@ from app.cookies import (
     set_google_login_cookie,
     set_session_cookie,
 )
-from app.dependencies import CurrentOwner, CurrentSettings, Db, GoogleClient, SessionId
-from app.errors import ErrorCode, NotBuiltYet
+from app.dependencies import (
+    ClientIp,
+    CurrentOwner,
+    CurrentSettings,
+    Db,
+    GoogleClient,
+    SessionId,
+    get_current_owner,
+)
+from app.domain.owner import Owner
+from app.errors import ErrorCode
 from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
 from app.schemas.shop import ShopOut
+from app.services import demo, sessions
 from app.services import google_login as google_logins
-from app.services import sessions
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +37,15 @@ router = APIRouter(tags=["auth"])
 def redirect(url: str) -> RedirectResponse:
     headers = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
     return RedirectResponse(url, status_code=302, headers=headers)
+
+
+def shop_out(owner: Owner) -> ShopOut:
+    return ShopOut(
+        shop_name=owner.shop_name,
+        is_demo=owner.is_demo,
+        gst_registered=owner.gst_registered,
+        max_discount_percent=owner.max_discount_percent,
+    )
 
 
 def login_failed(settings: Settings, error: GoogleError) -> RedirectResponse:
@@ -76,8 +94,13 @@ async def google_callback(
 
 
 @router.post("/auth/demo", responses=errors(ErrorCode.LIMIT_REACHED))
-async def start_demo() -> ShopOut:
-    raise NotBuiltYet
+async def start_demo(
+    response: Response, settings: CurrentSettings, db: Db, client_ip: ClientIp
+) -> ShopOut:
+    session = await demo.start_session(db, settings, client_ip)
+    shop = shop_out(await get_current_owner(session.id, db))
+    set_session_cookie(response, settings, session)
+    return shop
 
 
 @router.post("/auth/logout", status_code=204, responses=errors(*SESSION_WRITE))
@@ -94,9 +117,4 @@ async def logout(
 
 @router.get("/me", responses=errors(*SESSION_READ))
 async def get_me(owner: CurrentOwner) -> ShopOut:
-    return ShopOut(
-        shop_name=owner.shop_name,
-        is_demo=owner.is_demo,
-        gst_registered=owner.gst_registered,
-        max_discount_percent=owner.max_discount_percent,
-    )
+    return shop_out(owner)
