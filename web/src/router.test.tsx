@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -51,4 +51,10 @@ test("an invoice that did not load shows the error without the cashier menus", a
   expect(await pageError()).toBeDefined();
   expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
   expect(screen.queryByRole("navigation")).toBeNull();
+});
+
+test("an unknown address links to the sale page", async () => {
+  const router = open("/nothing-here");
+  await userEvent.click(await screen.findByRole("link", { name: "Go to Sell" }));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/pos"));
 });
