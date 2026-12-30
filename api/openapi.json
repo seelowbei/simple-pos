@@ -362,6 +362,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`LIMIT_REACHED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
           }
         }
       }
@@ -437,6 +447,16 @@
           },
           "422": {
             "description": "`VALIDATION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`LIMIT_REACHED`",
             "content": {
               "application/json": {
                 "schema": {

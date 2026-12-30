@@ -80,7 +80,7 @@ At the same width, tables become lists, and whatever the side panel holds opens 
 | Page | List or main screen | Opens as its own screen |
 | --- | --- | --- |
 | Orders | Search, dates and payment warnings, then order number, status, time, method and total | Order details, then "Refund items" |
-| Items | Search and "Add item", then image, name, SKU, price and a "Hidden" label | Add or edit an item. A dialog confirms a new $0.00 price |
+| Items | Search and "Add item", then image, name, SKU, price and a "Hidden" label. A notice when 100 items are on sale | Add or edit an item. A dialog confirms a new $0.00 price |
 | Promos | "New promo code", then code, status, use, dates and value | Add or edit a code |
 | Reports | One column. Net sales first, then a bar for each day, top items and the breakdowns | |
 | Settings | Shop, Payments and Account as tabs, with one column of fields | |

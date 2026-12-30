@@ -394,3 +394,22 @@ test("does not ask again when the item is already $0", async () => {
   await waitFor(() => expect(router.state.location.search).toBe(""));
   expect(calls.map(({ body }) => body)).toEqual([{ name: "Tap water" }]);
 });
+
+test("a full shop says to hide an item", async () => {
+  const full = Array.from({ length: 100 }, (_, n) => ({ ...items[0]!, id: `item-${n}` }));
+  server.use(
+    http.get("/api/items", ({ response }) => response(200).json(full)),
+    http.post("/api/items", ({ response }) =>
+      response(429).json({ error: { code: "LIMIT_REACHED", message: "Limit reached." } }),
+    ),
+  );
+  open("/items?item=new");
+  expect(await screen.findByText("The shop is full.")).toBeDefined();
+  await editor("Add item");
+  await userEvent.type(field("Name"), "Teh");
+  await userEvent.type(await screen.findByLabelText("Price, including GST"), "1.60");
+  await save();
+  expect((await screen.findByText("Not saved.")).parentElement!.textContent).toBe(
+    "Not saved. The shop already has 100 items on sale. Hide one to make room.",
+  );
+});

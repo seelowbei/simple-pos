@@ -8,6 +8,7 @@ export type ItemErrors = Partial<Record<keyof ItemDraft, string>>;
 const MAX_NAME = 100;
 const MAX_SKU = 50;
 const MAX_PRICE_CENTS = 100_000;
+export const MAX_ACTIVE_ITEMS = 100;
 
 export const draftOf = (item: Item | null): ItemDraft => ({
   name: item?.name ?? "",
@@ -53,8 +54,14 @@ export function adviceFor(error: unknown): string {
     case "IMAGE_INVALID":
       return "Choose another photo.";
     case "LIMIT_REACHED":
-      return "The shop has reached its limit of 50 photos a day. Try again tomorrow.";
+      return `The shop already has ${MAX_ACTIVE_ITEMS} items on sale. Hide one to make room.`;
     default:
       return "Something went wrong on our side. Try again.";
   }
+}
+
+export function photoAdviceFor(error: unknown): string {
+  return error instanceof ApiError && error.code === "LIMIT_REACHED"
+    ? "The shop has reached its limit of 50 photos a day. Try again tomorrow."
+    : adviceFor(error);
 }

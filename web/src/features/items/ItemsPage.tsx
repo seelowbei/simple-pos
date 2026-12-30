@@ -5,9 +5,10 @@ import { PhoneMenuHeader } from "../../components/layout/PhoneMenuHeader.tsx";
 import { StateMessage } from "../../components/StateMessage.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Input } from "../../components/ui/controls.tsx";
+import { Notice } from "../../components/ui/Notice.tsx";
 import { cn } from "../../lib/cn.ts";
 import { EditorPanel } from "./EditorPanel.tsx";
-import { adviceFor } from "./item-form.ts";
+import { adviceFor, MAX_ACTIVE_ITEMS } from "./item-form.ts";
 import { itemLink, NEW_ITEM } from "./item-link.ts";
 import { ItemEditor } from "./ItemEditor.tsx";
 import { ItemList, ItemListLoading } from "./ItemList.tsx";
@@ -39,6 +40,7 @@ export default function ItemsPage() {
   const text = search.trim();
   const found = items?.filter(matches(text)) ?? [];
   const isEmpty = items?.length === 0;
+  const isFull = (items?.filter(({ active }) => active).length ?? 0) >= MAX_ACTIVE_ITEMS;
 
   const content = () => {
     if (!items) {
@@ -125,6 +127,12 @@ export default function ItemsPage() {
           <div role="status" className="sr-only">
             {message}
           </div>
+          {isFull && (
+            <Notice tone="warning" className="mt-4 wide:mt-0 wide:mb-4">
+              <strong>The shop is full.</strong> It has {MAX_ACTIVE_ITEMS} items on sale. Hide one
+              to add or show another.
+            </Notice>
+          )}
           {content()}
         </section>
         {editing &&

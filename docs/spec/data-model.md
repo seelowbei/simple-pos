@@ -211,6 +211,8 @@ A broken constraint reaches the service as a `ConstraintError`, with its kind an
 
 D1 receives Python integers as `REAL`, because they pass through JavaScript numbers. `INTEGER` columns turn them back, but an expression does not: `? / 2` gives a fraction. Work out amounts in `domain/`, or use `CAST(? AS INTEGER)`. The SQLite test setup does the same.
 
+**Add or show an item:** the insert, or the update that makes a hidden item active, counts the shop's active items in its own `WHERE`. It matches no rows when there are already 100, so two requests at once cannot pass the limit.
+
 **Create order**
 1. `UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ? AND owner_id = ? AND active = 1`. The `CHECK` fails if the limit is reached.
 2. Increase `owners.next_order_no`.

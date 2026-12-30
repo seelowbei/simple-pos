@@ -9,7 +9,14 @@ import { Notice } from "../../components/ui/Notice.tsx";
 import { useShop } from "../../lib/shop.ts";
 import { EditorPanel } from "./EditorPanel.tsx";
 import { FreeItemDialog } from "./FreeItemDialog.tsx";
-import { adviceFor, draftOf, readDraft, type ItemDraft, type ItemErrors } from "./item-form.ts";
+import {
+  adviceFor,
+  draftOf,
+  photoAdviceFor,
+  readDraft,
+  type ItemDraft,
+  type ItemErrors,
+} from "./item-form.ts";
 import {
   PhotoNotSavedError,
   useSaveItem,
@@ -182,7 +189,7 @@ function describeProblem(
   if (saveError instanceof PhotoNotSavedError) {
     return {
       title: "The item is saved, but its photo isn’t.",
-      advice: adviceFor(saveError.cause),
+      advice: photoAdviceFor(saveError.cause),
     };
   }
   if (saveError) return { title: "Not saved.", advice: adviceFor(saveError) };

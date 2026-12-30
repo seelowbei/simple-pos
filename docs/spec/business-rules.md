@@ -9,6 +9,8 @@ def div_round(n: int, d: int) -> int:
 
 ## Items
 
+A shop can have at most 100 items on sale. Hidden items do not count, so hiding one makes room, and showing one again needs room. A shop already over the limit keeps its items.
+
 An item can cost $0.00. The page asks the owner to confirm when an item is added at $0.00 or its price changes to $0.00; the API does not.
 
 ## Cart pricing

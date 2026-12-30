@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from rows import item, usage
 
 from app.db.database import Database, Statement
-from app.domain.item import MAX_IMAGE_BYTES
+from app.domain.item import MAX_ACTIVE_ITEMS, MAX_IMAGE_BYTES
 from app.services import daily_limits
 
 JPEG = b"\xff\xd8\xff\xe0 a photo"
@@ -108,6 +108,43 @@ def test_an_item_can_be_free(signed_in: TestClient) -> None:
     created = signed_in.post("/api/items", json={"name": "Tap water", "price_cents": 0})
 
     assert (created.status_code, created.json()["price_cents"]) == (201, 0)
+
+
+def fill(db: Database, owner_id: str = "owner") -> None:
+    save(db, *(item(id=f"{owner_id}-{n}", owner_id=owner_id) for n in range(MAX_ACTIVE_ITEMS)))
+
+
+def test_a_full_shop_cannot_add_an_item_until_one_is_hidden(
+    signed_in: TestClient, open_shop: OpenShop, db: Database
+) -> None:
+    other = open_shop(id="other")
+    fill(db)
+    body = {"name": "Teh", "price_cents": 160}
+
+    assert failure(signed_in.post("/api/items", json=body)) == (429, "LIMIT_REACHED")
+    assert len(signed_in.get("/api/items").json()) == MAX_ACTIVE_ITEMS
+    assert other.post("/api/items", json=body).status_code == 201
+
+    signed_in.delete("/api/items/owner-0")
+    assert signed_in.post("/api/items", json=body).status_code == 201
+    assert failure(signed_in.post("/api/items", json=body)) == (429, "LIMIT_REACHED")
+
+
+def test_a_full_shop_cannot_show_a_hidden_item(signed_in: TestClient, db: Database) -> None:
+    fill(db)
+    save(db, item(id="hidden", active=0))
+    path = "/api/items/hidden"
+
+    refused = signed_in.patch(path, json={"name": "Teh", "active": True})
+
+    assert failure(refused) == (429, "LIMIT_REACHED")
+    assert rows(db, "SELECT name, active FROM items WHERE id = 'hidden'") == [("Kopi O", 0)]
+    assert signed_in.patch(path, json={"name": "Teh"}).status_code == 200
+    assert signed_in.patch("/api/items/owner-0", json={"active": True}).status_code == 200
+    assert failure(signed_in.patch("/api/items/gone", json={"active": True})) == (404, "NOT_FOUND")
+
+    signed_in.delete("/api/items/owner-0")
+    assert signed_in.patch(path, json={"active": True}).json()["active"] is True
 
 
 def test_a_hidden_item_keeps_its_image_and_can_be_shown_again(shop: TestClient, kv: FakeKV) -> None:

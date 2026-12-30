@@ -4,7 +4,7 @@ from uuid import uuid4
 from app.db import items
 from app.db.database import Database, Param, Result
 from app.db.images import ImageFiles, ImageStorageError
-from app.domain.item import Item, is_jpeg
+from app.domain.item import MAX_ACTIVE_ITEMS, Item, is_jpeg
 from app.errors import AppError, ErrorCode
 from app.services.daily_limits import count_today, refuse_over_limit
 
@@ -31,6 +31,8 @@ async def create_item(
             )
         ]
     )
+    if not created.rows:
+        raise too_many_items()
     return found(created)
 
 
@@ -42,8 +44,15 @@ async def get_item(db: Database, owner_id: str, item_id: str) -> Item:
 async def update_item(db: Database, owner_id: str, item_id: str, changes: dict[str, Param]) -> Item:
     if not changes:
         return await get_item(db, owner_id, item_id)
-    [result] = await db.batch([items.update(owner_id=owner_id, item_id=item_id, changes=changes)])
-    return found(result)
+    before, after = await db.batch(
+        [
+            items.select(owner_id=owner_id, item_id=item_id),
+            items.update(owner_id=owner_id, item_id=item_id, changes=changes),
+        ]
+    )
+    if before.rows and not after.rows:
+        raise too_many_items()
+    return found(after)
 
 
 async def replace_image(
@@ -112,6 +121,11 @@ def found(result: Result) -> Item:
     if not result.rows:
         raise AppError(ErrorCode.NOT_FOUND, "This item was not found.")
     return items.to_item(result.rows[0])
+
+
+def too_many_items() -> AppError:
+    message = f"A shop can have at most {MAX_ACTIVE_ITEMS} items on sale. Hide one first."
+    return AppError(ErrorCode.LIMIT_REACHED, message)
 
 
 def image_failed(action: str, image_id: str, error: ImageStorageError) -> AppError:
