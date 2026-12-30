@@ -23,14 +23,10 @@ const QUOTE_DELAY_MS = 300;
 
 export type SaleLine = {
   itemId: string;
-  /** Null while the item list loads. */
   name: string | null;
   qty: number;
-  /** Null until the server or the item list gives it. */
   unitPriceCents: number | null;
-  /** The server's amount, or null before the first quote with this item. */
   amountCents: number | null;
-  /** The amount is for the quantity before the latest change. */
   amountIsOld: boolean;
   unavailable: boolean;
 };
@@ -43,10 +39,7 @@ export const useOnline = () =>
     () => onlineManager.isOnline(),
   );
 
-/**
- * Shares its query key with the items page, so an edit there refreshes this list.
- * Call it once per page: a component that mounts with it after an error loads the items again.
- */
+/** Call once per page: a component that mounts with this after an error refetches, which can loop. */
 export function useItems() {
   return useQuery({
     queryKey: ["items"],
@@ -56,7 +49,6 @@ export function useItems() {
 
 export type ItemsQuery = ReturnType<typeof useItems>;
 
-/** Waits for a pause in tapping and typing, so a burst of changes is one request. */
 function useSettled(text: string) {
   const [settled, setSettled] = useState(text);
   useEffect(() => {
@@ -66,7 +58,6 @@ function useSettled(text: string) {
   return settled;
 }
 
-/** The cart with the server's prices, totals and problems. */
 export function useSale({ data: items, isLoading: itemsLoading }: ItemsQuery) {
   const cart = useCart();
   const online = useOnline();
@@ -129,10 +120,8 @@ export function useSale({ data: items, isLoading: itemsLoading }: ItemsQuery) {
     count: itemCount(cart),
     online,
     status,
-    /** While updating, these are the totals from before the latest change. */
     totals: status === "ready" || status === "updating" ? (latest?.totals ?? null) : null,
     problemCount,
-    /** Too large is about the whole sale, so it has no line or field to mark. */
     saleProblem: messageFor("ORDER_TOO_LARGE"),
     discountError: typedDiscountError ?? messageFor("DISCOUNT_TOO_HIGH"),
     promoError: messageFor("PROMO_INVALID", "PROMO_USED_UP"),
@@ -142,7 +131,6 @@ export function useSale({ data: items, isLoading: itemsLoading }: ItemsQuery) {
 
 export type Sale = ReturnType<typeof useSale>;
 
-/** Whether a problem from the last quote is worth showing until the next one arrives. */
 function stillApplies(
   { code, item_id }: Schemas["CartProblem"],
   before: Schemas["CartIn"],
@@ -161,7 +149,7 @@ function stillApplies(
   }
 }
 
-/** Creates the order and opens its payment page. The cart stays, so cancelling the order returns to it. */
+/** Does not clear the cart, so cancelling the order returns to it. */
 export function usePay() {
   const cart = useCart();
   const navigate = useNavigate();
@@ -184,7 +172,6 @@ export function usePay() {
 
   return {
     paying: createOrder.isPending,
-    /** Hidden once the cart changes, because it was about the cart before. */
     error: createOrder.variables === JSON.stringify(toRequest(cart)) ? createOrder.error : null,
     pay: () =>
       createOrder.mutate(JSON.stringify(toRequest(readCart())), {

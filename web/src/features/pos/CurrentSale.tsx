@@ -16,7 +16,6 @@ import type { Payment, Sale, SaleLine } from "./use-sale.ts";
 
 type SaleProps = { sale: Sale; payment: Payment };
 
-/** The lines, discount and promo code, with whatever is wrong shown above them. */
 export function SaleDetails({ sale, payment, wide }: SaleProps & { wide: boolean }) {
   const details = useRef<HTMLDivElement>(null);
   const change = (itemId: string, quantity: number) => {
@@ -176,7 +175,6 @@ function Line({ line, wide, onChange }: LineProps) {
   );
 }
 
-/** Subtotal and discounts. Empty while there is no total. */
 export function SaleBreakdown({ sale: { totals, status } }: { sale: Sale }) {
   if (!totals) return null;
   const tone = status === "ready" ? "normal" : "muted";

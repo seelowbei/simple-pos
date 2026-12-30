@@ -34,7 +34,6 @@ const isDisabled = (element: HTMLElement) => (element as HTMLButtonElement).disa
 const serverError = (code: Schemas["ErrorCode"], status: number, message = "Not for cashiers.") =>
   HttpResponse.json({ error: { code, message } }, { status });
 
-/** Records what the page sends, and leaves the answer to the usual mock. */
 function recordRequests(method: "quote" | "order") {
   const sent: { body: unknown; key: string | null }[] = [];
   const path = method === "quote" ? "/api/cart/quote" : "/api/orders";

@@ -64,7 +64,6 @@ function WideSale({ items, sale, payment, search, onSearch }: LayoutProps) {
   );
 }
 
-/** The items and the current sale as separate screens. `/pos?view=sale` is the sale. */
 function NarrowSale({ items, sale, payment, search, onSearch }: LayoutProps) {
   const [params] = useSearchParams();
   const showSale = params.get("view") === "sale";

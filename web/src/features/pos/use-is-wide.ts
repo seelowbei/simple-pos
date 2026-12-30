@@ -8,6 +8,5 @@ function subscribe(listener: () => void) {
   return () => wide.removeEventListener("change", listener);
 }
 
-/** Whether the items and the current sale fit next to each other. */
 export const useIsWide = () =>
   useSyncExternalStore(subscribe, () => window.matchMedia(query).matches);

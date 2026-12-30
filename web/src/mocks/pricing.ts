@@ -8,7 +8,6 @@ const MAX_TOTAL_CENTS = 50_000;
 
 const divRound = (n: number, d: number) => Math.floor((2 * n + d) / (2 * d));
 
-/** Stands in for `price_cart` in the API, and follows docs/spec/business-rules.md. */
 export function priceCart(cart: Schemas["CartIn"]): Schemas["QuoteOut"] {
   const problems: Schemas["CartProblem"][] = [];
   const lines: Schemas["SaleLine"][] = [];
@@ -85,7 +84,6 @@ function promoProblem(promo: Schemas["PromoOut"] | undefined, subtotal: number) 
   return message && ({ code: "PROMO_INVALID", message } as const);
 }
 
-/** Each line's share of the total. Leftover cents go to the largest remainders. */
 export function splitTotal(total: number, amounts: number[]): number[] {
   const subtotal = amounts.reduce((sum, amount) => sum + amount, 0);
   const shares = amounts.map((amount) => Math.floor((total * amount) / subtotal));

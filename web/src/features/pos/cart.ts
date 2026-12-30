@@ -5,13 +5,11 @@ export const CART_KEY = "simple-pos.cart";
 export const MAX_ITEMS = 50;
 export const MAX_QUANTITY = 999;
 
-/** The sale before it is paid. It never holds a price: those come from the server's quote. */
 export type Cart = {
   lines: Schemas["CartLine"][];
-  /** As typed, so a value that is not a valid percentage can be shown and explained. */
   discount: string;
   promoCode: string;
-  /** Sent with this exact cart when it becomes an order, so pressing Pay again after a lost answer does not create a second one. */
+  /** Reset only when the cart changes or its order exists, or a retried Pay creates a second order. */
   orderKey: string | null;
 };
 
@@ -74,7 +72,6 @@ export const quantityOf = (cart: Cart, itemId: string) =>
 
 export const itemCount = (cart: Cart) => cart.lines.reduce((sum, line) => sum + line.qty, 0);
 
-/** A quantity of 0 removes the item. Removing the last one starts a new sale. */
 export function setQuantity(itemId: string, quantity: number) {
   const { lines } = readCart();
   const qty = Math.min(quantity, MAX_QUANTITY);
@@ -100,7 +97,6 @@ export function clearCart() {
   listeners.forEach((listener) => listener());
 }
 
-/** The key for turning this cart into an order. It stays the same until the cart changes. */
 export function getOrderKey(): string {
   const cart = readCart();
   const orderKey = cart.orderKey ?? crypto.randomUUID();
@@ -108,10 +104,8 @@ export function getOrderKey(): string {
   return orderKey;
 }
 
-/** Call it once the order exists, so paying for the same cart again makes a new order. */
 export const forgetOrderKey = () => save({ ...readCart(), orderKey: null });
 
-/** The typed discount as a whole percentage, or null if it is not one. */
 export function parseDiscount(discount: string): number | null {
   const text = discount.trim();
   if (text === "") return 0;
