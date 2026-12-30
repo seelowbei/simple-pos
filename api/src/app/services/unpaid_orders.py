@@ -9,6 +9,7 @@ from app.domain.stripe import PaymentAttempt
 from app.domain.times import utc_text
 from app.errors import AppError, ErrorCode
 from app.services import payments
+from app.services.failures import describe_failure
 
 UNPAID_LIFETIME = timedelta(hours=1)
 ORDERS_PER_RUN = 10
@@ -33,7 +34,7 @@ async def cancel_old(db: Database, stripe: Stripe) -> None:
             if error.code != ErrorCode.ORDER_NOT_PENDING:
                 logger.warning("Old order %s is still unpaid: %s", order_id, error.code)
         except Exception as error:
-            logger.error("Old order %s failed: %s", order_id, type(error).__name__)
+            logger.error("Old order %s failed: %s", order_id, describe_failure(error))
 
     expired = [attempt for attempt in refused if _expires_at(attempt) <= utc_text(now)]
     if expired and await _platform_key_works(stripe):
@@ -70,6 +71,6 @@ async def _cancel_without_access(db: Database, attempt: PaymentAttempt) -> None:
     try:
         await db.batch(writes)
     except Exception as error:
-        logger.error("Old order %s failed: %s", attempt.order_id, type(error).__name__)
+        logger.error("Old order %s failed: %s", attempt.order_id, describe_failure(error))
     else:
         logger.warning("Order %s was closed without access to its Stripe account", attempt.order_id)

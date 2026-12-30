@@ -215,6 +215,7 @@ Cron runs in UTC.
 
 - One failing order must not stop the rest. It stays pending and is retried on a later run. Each run picks its orders at random, so orders that keep failing cannot hold back the others.
 - One failing nightly job does not stop the next. The deletes run before the reset.
+- A failure is logged with the error's type and the calls that led to it, but not its message, which may hold personal data.
 - Every job can run twice, or overlap, without a different result.
 - Usage counters, which include the hashed IP addresses, are deleted once their Singapore day is over.
 
