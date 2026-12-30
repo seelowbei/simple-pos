@@ -73,10 +73,18 @@ def mark_paid(
 
 
 def cancel(*, owner_id: str, order_id: str) -> list[Statement]:
-    """Cancel the order, or change nothing if it is not unpaid or has a live attempt."""
+    """Cancel the order and return its promo use, or change nothing if the guard does not hold."""
+    guard = (order_id, owner_id, None)
     return [
         Statement(
+            f"""
+            UPDATE promo_codes SET used_count = used_count - 1
+            WHERE id = (SELECT promo_code_id FROM orders WHERE id = ({UNPAID_ORDER}))
+            """,
+            guard,
+        ),
+        Statement(
             f"UPDATE orders SET status = 'cancelled' WHERE id = ({UNPAID_ORDER})",
-            (order_id, owner_id, None),
-        )
+            guard,
+        ),
     ]

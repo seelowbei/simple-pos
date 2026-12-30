@@ -22,18 +22,6 @@ TOKEN = {"X-Invoice-Token": "token-1"}
 
 # Remove a request from this list when its route stops returning 501.
 NOT_BUILT = {
-    ("GET", "/promos"): {},
-    ("POST", "/promos"): {
-        "json": {
-            "code": "save5",
-            "type": "percent",
-            "value": 5,
-            "starts_on": "2027-01-01",
-            "ends_on": "2027-01-01",
-        }
-    },
-    ("PATCH", "/promos/{promo_id}"): {"json": {"max_uses": None, "ends_on": "2027-01-31"}},
-    ("DELETE", "/promos/{promo_id}"): {},
     ("POST", "/orders/{order_id}/pay/paynow"): {"json": {"method": "auto"}},
     ("POST", "/orders/{order_id}/confirm-paynow"): {},
     ("POST", "/orders/{order_id}/payment-check"): {},

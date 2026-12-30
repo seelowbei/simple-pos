@@ -1,8 +1,8 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from typing import Literal
 
-from app.domain.times import utc_text
+from app.domain.times import from_utc_text, utc_text
 
 type OrderStatus = Literal["pending", "paid", "cancelled"]
 type PaymentMethod = Literal["cash", "paynow_stripe", "paynow_manual", "none"]
@@ -55,8 +55,7 @@ class StripeAttempt:
 
     @property
     def expires_at(self) -> str:
-        created = datetime.strptime(self.created_at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
-        return utc_text(created + STRIPE_QR_LIFETIME)
+        return utc_text(from_utc_text(self.created_at) + STRIPE_QR_LIFETIME)
 
 
 @dataclass(frozen=True, slots=True)

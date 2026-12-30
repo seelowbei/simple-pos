@@ -8,6 +8,13 @@ def utc_text(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def from_utc_text(text: str) -> datetime:
+    """Read a time from the database. Empty text is the start of the first possible day."""
+    if not text:
+        return datetime.min.replace(tzinfo=UTC)
+    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+
+
 def singapore_day(moment: datetime) -> str:
     return moment.astimezone(SINGAPORE).date().isoformat()
 

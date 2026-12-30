@@ -13,6 +13,16 @@ MAX_TOTAL_CENTS = 50_000
 
 SINGAPORE = timezone(timedelta(hours=8))
 
+type PromoType = Literal["percent", "fixed"]
+type PromoStatus = Literal["active", "scheduled", "used_up", "ended", "inactive"]
+
+PROMO_PROBLEMS: dict[PromoStatus, tuple[str, str]] = {
+    "inactive": ("PROMO_INVALID", "This code is not active."),
+    "scheduled": ("PROMO_INVALID", "This code has not started yet."),
+    "ended": ("PROMO_INVALID", "This code has ended."),
+    "used_up": ("PROMO_USED_UP", "This code has reached its limit."),
+}
+
 
 @dataclass(frozen=True, slots=True)
 class CartLine:
@@ -31,7 +41,7 @@ class Cart:
 
 @dataclass(frozen=True, slots=True)
 class Promo:
-    type: Literal["percent", "fixed"]
+    type: PromoType
     value: int
     active: bool = True
     max_uses: int | None = None
@@ -39,6 +49,14 @@ class Promo:
     starts_at: datetime | None = None
     ends_at: datetime | None = None
     min_spend_cents: int = 0
+
+    @property
+    def starts_on(self) -> date | None:
+        return None if self.starts_at is None else _singapore_day(self.starts_at)
+
+    @property
+    def ends_on(self) -> date | None:
+        return None if self.ends_at is None else _singapore_day(self.ends_at)
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,16 +124,22 @@ def merge_lines(lines: Iterable[CartLine]) -> tuple[CartLine, ...]:
     return tuple(CartLine(item_id, qty) for item_id, qty in quantities.items())
 
 
-def check_promo_is_usable(promo: Promo, now: datetime) -> None:
+def promo_status(promo: Promo, now: datetime) -> PromoStatus:
     today = _singapore_day(now)
     if not promo.active:
-        raise DomainError("PROMO_INVALID", "This code is not active.")
-    if promo.starts_at is not None and today < _singapore_day(promo.starts_at):
-        raise DomainError("PROMO_INVALID", "This code has not started yet.")
-    if promo.ends_at is not None and today > _singapore_day(promo.ends_at):
-        raise DomainError("PROMO_INVALID", "This code has ended.")
+        return "inactive"
+    if promo.starts_on is not None and today < promo.starts_on:
+        return "scheduled"
+    if promo.ends_on is not None and today > promo.ends_on:
+        return "ended"
     if promo.max_uses is not None and promo.used_count >= promo.max_uses:
-        raise DomainError("PROMO_USED_UP", "This code has reached its limit.")
+        return "used_up"
+    return "active"
+
+
+def check_promo_is_usable(promo: Promo, now: datetime) -> None:
+    if problem := PROMO_PROBLEMS.get(promo_status(promo, now)):
+        raise DomainError(*problem)
 
 
 def promo_discount(promo: Promo, subtotal_cents: int, remaining_cents: int, now: datetime) -> int:
