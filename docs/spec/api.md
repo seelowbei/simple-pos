@@ -54,13 +54,13 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 | `DELETE /team/invitations/{id}` | O | Cancel an invitation |
 | `DELETE /team/members/{user_id}` | O | Remove a cashier |
 | `GET /public/invoice` | P | Invoice data |
-| `POST /public/invoice/email` | P | Send a copy, at most 3 per invoice; not available for the demo shop |
+| `POST /public/invoice/email` | P | Send a copy, at most 3 per invoice and 50 a day per owner; not available for the demo shop |
 | `POST /webhooks/stripe` | Signature | Stripe events |
 
 - **Invoice token:** sent in the `X-Invoice-Token` header, never in the API path, so it stays out of request logs.
 - **Idempotency:** `POST /orders` and `POST /orders/{id}/refunds` require an `Idempotency-Key` header. The same key and body return the original result; the same key with a different body returns `IDEMPOTENCY_CONFLICT`.
 - **Item images:** items return `image_url`, or `null` without an image. `PUT` takes the raw JPEG as `image/jpeg` and returns the item. Save a new item first, then upload its image.
-- **Item limit:** a shop can have at most 100 active items. Adding an item, or showing a hidden one, then returns `LIMIT_REACHED`. Hidden items do not count.
+- **Item limit:** a shop can have at most 100 active items. Adding an item, or showing a hidden one, then returns `LIMIT_REACHED`. Hidden items do not count, but adding one also returns it at 500 items in total. The message says which limit it is, and the page shows it.
 - **Demo shop limits:** adding an item, a promo code or an order returns `LIMIT_REACHED` after the day's [limit](security.md#limits).
 - **Promo limit:** `max_uses` cannot be set below the current `used_count`.
 

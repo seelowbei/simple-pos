@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
+from app.docs_page import DOCS_URL, OPENAPI_URL, show_docs
 from app.error_handlers import add_error_handlers
 from app.response_headers import ApiHeaders
 from app.routers import (
@@ -19,8 +20,6 @@ from app.routers import (
     team,
     webhooks,
 )
-
-DOCS_URL = "/api/docs"
 
 ROUTERS = (
     health,
@@ -47,12 +46,13 @@ def operation_id(route: APIRoute) -> str:
 def create_app() -> FastAPI:
     app = FastAPI(
         title="Simple POS API",
-        docs_url=DOCS_URL,
+        docs_url=None,
         redoc_url=None,
-        openapi_url="/api/openapi.json",
+        openapi_url=OPENAPI_URL,
         generate_unique_id_function=operation_id,
     )
-    app.add_middleware(ApiHeaders, docs_url=DOCS_URL)
+    app.add_middleware(ApiHeaders)
+    app.add_route(DOCS_URL, show_docs, include_in_schema=False)
     add_error_handlers(app)
     for module in ROUTERS:
         app.include_router(module.router, prefix="/api")

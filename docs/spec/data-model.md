@@ -287,10 +287,15 @@ D1 receives Python integers as `REAL`, because they pass through JavaScript numb
 
 **Invite**
 1. Insert the invitation, only if members and invitations together are below 20. No rows means `LIMIT_REACHED`. A second invitation for the address breaks the unique key.
-2. Count the email towards the shop's daily limit, only if step 1 saved the invitation. The `CHECK` rolls back both at the limit.
+2. Count the email towards the owner's daily limit, only if step 1 saved the invitation. The `CHECK` rolls back both at the limit.
 3. After the batch, send the email.
 
 **Send an invitation again:** renew the invitation, then count the email only if the invitation exists, in one batch.
+
+**Email an invoice**
+1. Count the email towards the owner's daily limit, only if the invoice has emails left. The `CHECK` fails the batch at the limit.
+2. Add 1 to `email_count`, only if it is below 3. No rows means `LIMIT_REACHED`.
+3. After the batch, send the email.
 
 **Accept an invitation**
 1. Insert the cashier membership by selecting the invitation, only if its email is the user's and it has not expired. An existing member keeps their role.

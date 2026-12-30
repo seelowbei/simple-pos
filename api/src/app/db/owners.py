@@ -74,6 +74,15 @@ async def exists(db: Database, owner_id: str) -> bool:
     )
 
 
+async def get_google_sub(db: Database, owner_id: str) -> str:
+    """Every shop except the demo one has a Google account."""
+    row = await db.fetch_one(Statement("SELECT google_sub FROM owners WHERE id = ?", (owner_id,)))
+    if row is None or row["google_sub"] is None:
+        raise LookupError("The shop has no Google account.")
+    google_sub: str = row["google_sub"]
+    return google_sub
+
+
 def select_settings(owner_id: str) -> Statement:
     return Statement(f"SELECT {', '.join(SETTINGS_COLUMNS)} FROM owners WHERE id = ?", (owner_id,))
 

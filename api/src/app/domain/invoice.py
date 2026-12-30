@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from app.domain.order import PaymentMethod
 
 MAX_EMAILS = 3
+MAX_EMAILS_PER_DAY = 50
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,8 +22,12 @@ class InvoiceRefund:
 
 @dataclass(frozen=True, slots=True)
 class PublicInvoice:
-    """What anyone with the link may see. The shop's details are those saved on the order."""
+    """What anyone with the link may see, except `owner_id`, which the API never returns.
 
+    The shop's details are those saved on the order.
+    """
+
+    owner_id: str
     invoice_no: int
     issued_at: str
     email_count: int

@@ -5,12 +5,17 @@ from app.config import Settings
 from app.db import invoices
 from app.db.database import Database
 from app.domain.errors import ErrorCode
-from app.domain.invoice import MAX_EMAILS, PublicInvoice
+from app.domain.invoice import MAX_EMAILS, MAX_EMAILS_PER_DAY, PublicInvoice
 from app.domain.invoice_email import write_invoice_email
 from app.errors import AppError
 from app.services import emails
+from app.services.daily_limits import count_today, owner_key, refuse_over_limit
 
 logger = logging.getLogger(__name__)
+
+TOO_MANY_TODAY = (
+    "The shop has sent all its invoice emails for today. Try again tomorrow, or download the PDF."
+)
 
 
 def link(settings: Settings, token: str) -> str:
@@ -32,7 +37,14 @@ async def email_copy(
     if invoice.is_demo_shop:
         raise AppError(ErrorCode.DEMO_LOCKED, "Demo shop invoices cannot be emailed.")
 
-    [counted] = await db.batch([invoices.count_email(token=token, max_count=MAX_EMAILS)])
+    count_for_owner = count_today(
+        await owner_key(db, "invoice-emails", invoice.owner_id),
+        MAX_EMAILS_PER_DAY,
+        only_if=invoices.select_with_emails_left(token=token, max_count=MAX_EMAILS),
+    )
+    count_for_invoice = invoices.count_email(token=token, max_count=MAX_EMAILS)
+    with refuse_over_limit(TOO_MANY_TODAY):
+        _, counted = await db.batch([count_for_owner, count_for_invoice])
     if not counted.rows:
         message = "All the emails for this invoice have been used."
         raise AppError(ErrorCode.LIMIT_REACHED, message)

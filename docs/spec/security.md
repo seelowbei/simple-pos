@@ -66,7 +66,7 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 - Invoice links that customers already have stop working. The page says to save any records first.
 - It is refused while a Stripe payment is open, so money cannot arrive for an order that no longer exists.
 - Signing in with the same Google account later creates a new, empty shop.
-- Backups outlast the deletion: D1 Time Travel can restore the database for up to 30 days on Workers Paid. The privacy policy must say so. The day's image upload and invitation email counts, which hold the owner ID, go in the nightly cleanup.
+- Backups outlast the deletion: D1 Time Travel can restore the database for up to 30 days on Workers Paid. The privacy policy must say so. The day's image upload and invitation email counts are kept, so deleting the account does not restart them. They hold only a hash of the Google account ID, and go in the nightly cleanup.
 
 ## Shop separation
 
@@ -94,19 +94,23 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 | Action | Limit |
 | --- | --- |
 | Email, per invoice | 3 in total |
+| Invoice emails, per owner | 50 a day |
 | Email, demo shop | Not available |
-| Demo sign-in, per IP address | 50 a day |
+| Demo sign-in, per IPv4 address or IPv6 /64 network | 50 a day |
 | New orders in the demo shop | 500 a day |
 | New items in the demo shop | 100 a day, the same as the items a shop can have on sale |
 | New promo codes in the demo shop | 50 a day |
-| Image uploads, per shop | 50 a day |
-| Invitation emails, per shop | 20 a day, including sending again |
+| Items, per shop | 100 on sale and 500 in total, including hidden ones |
+| Image uploads, per owner | 50 a day |
+| Invitation emails, per owner | 20 a day, including sending again |
 | Members and invitations, per shop | 20 in total, including the owner and expired invitations |
 
-- The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes.
+- The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes. The same batch counts it towards the owner's daily limit first, only if the invoice has emails left.
+- The daily limit on invoice emails stops an owner from sending spam by creating many invoices. The customer sees a message to try again tomorrow or download the PDF, and the invoice keeps its emails.
 - The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.
+- The limits per owner count by a SHA-256 hash of the Google account ID, not by the shop ID. Deleting the account and signing in again makes a new shop, but does not restart the day's count.
 - IP addresses are stored only as a keyed hash and deleted by the nightly job.
-- The address comes from `CF-Connecting-IP`, which Cloudflare sets. If that header or `IP_HASH_KEY` is missing, the demo sign-in returns `INTERNAL_ERROR` and the log says which one, so the limit is never skipped.
+- The address comes from `CF-Connecting-IP`, which Cloudflare sets. IPv6 addresses are counted by their /64 network, because one connection can use any address in it. If the header is missing or unreadable, or `IP_HASH_KEY` is missing, the demo sign-in returns `INTERNAL_ERROR` and the log says which one, so the limit is never skipped.
 - An email is counted before sending, and a failed send still counts. An invitation that is refused, or that does not exist, sends nothing and is not counted. An image upload is counted before its file is saved in the same way, so the limit also covers KV writes.
 - The demo shop never calls Mailjet. Its invoice page hides the email option, and the API returns `DEMO_LOCKED`.
 
@@ -142,8 +146,8 @@ The sender is the same as for the welcome email, and the subject is "You're invi
 
 - A request body over 1 MB is refused on every route before it is loaded, with or without a session.
 - Secrets are Worker secrets and are never logged. Do not log tokens, email addresses, cookies or full webhook bodies.
-- `web/public/_headers` sets the headers for the web app. Scripts, styles, fonts and requests may only use our own address, and inline scripts and `<style>` tags are blocked. Images may also be `data:` or `blob:`, for QR codes and photo previews. No other site may show the app in a frame.
-- Those headers do not cover `/api` responses, which get theirs from `response_headers.py`, errors included: a content security policy that allows nothing, `nosniff`, `noindex`, `Referrer-Policy: same-origin` and `Cache-Control: no-store`. A route that sets one of these itself, such as an item image, keeps its own.
-- Only `/api/docs` has a wider policy, for the Swagger scripts and styles it loads from jsDelivr.
+- `web/public/_headers` sets the headers for the web app. Scripts, styles, fonts and requests may only use our own address, and inline scripts and `<style>` tags are blocked. Images may also be `data:` or `blob:`, for QR codes and photo previews. No other site may show the app in a frame. `Strict-Transport-Security` makes a browser that has opened the app use only HTTPS for it for the next year; browsers ignore it on local HTTP.
+- Those headers do not cover `/api` responses, which get theirs from `response_headers.py`, errors included: a content security policy that allows nothing, the same `Strict-Transport-Security`, `nosniff`, `noindex`, `Referrer-Policy: same-origin` and `Cache-Control: no-store`. A route that sets one of these itself, such as an item image, keeps its own.
+- Only `/api/docs` has a wider policy, for the Swagger script and styles it loads from jsDelivr. Both are pinned to one version with an integrity hash, because the page is on the app's own address and a changed file could act as whoever opens it. To update them, change the version and both hashes in `docs_page.py`.
 - The app sends `Referrer-Policy: same-origin`, and only the invoice page sends `no-referrer`.
 - All SQL uses bound parameters.

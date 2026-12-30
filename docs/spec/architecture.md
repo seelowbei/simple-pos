@@ -44,6 +44,7 @@ api/
       errors.py        app errors and the status of each code
       error_handlers.py  turns every error into the standard shape
       response_headers.py  security headers of every API response
+      docs_page.py     the interactive API docs
       routers/         one file per area in api.md
       schemas/         Pydantic request and response shapes
       services/        use cases: create order, mark paid, cancel, refund, reports, demo
@@ -219,7 +220,7 @@ Cron runs in UTC.
 - One failing nightly job does not stop the next. The deletes run before the reset.
 - A failure is logged with the error's type and the calls that led to it, but not its message, which may hold personal data.
 - Every job can run twice, or overlap, without a different result.
-- Usage counters, which include the hashed IP addresses, are deleted once their Singapore day is over.
+- Usage counters, which include the hashed IP addresses and Google account IDs, are deleted once their Singapore day is over.
 
 ## Demo shop
 

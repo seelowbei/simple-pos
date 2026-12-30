@@ -23,7 +23,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | --- | --- | --- |
 | 1 | Visitor access | A shared, seeded demo shop opens from "Try the demo". Its settings are locked and its data resets nightly. Google sign-in creates a separate shop. |
 | 2 | Refund documents | No credit notes. Refunds appear on the original invoice, and demo shop invoices are marked "Demo". |
-| 3 | Email | At most 3 emails per invoice, and 20 cashier invitations a day per shop. The demo shop has no email option. The sender name includes "via Simple POS". A new owner gets one welcome email, from "Simple POS". |
+| 3 | Email | At most 3 emails per invoice, and per owner 50 invoice emails and 20 cashier invitations a day. The demo shop has no email option. The sender name includes "via Simple POS". A new owner gets one welcome email, from "Simple POS". |
 | 4 | System PayNow QR | The demo shop uses the maintainer's number. Other owners use their own mobile number or UEN. Only the demo shop's QR is labelled "Demo: do not pay". |
 | 5 | Missing webhook | The server may also check Stripe, including from a cashier "Check payment" button. The browser can never mark an order paid. |
 | 6 | Tax invoice | Simplified tax invoices only, with no customer name or address. Their title is "Tax invoice". Orders above $500 are rejected. |
@@ -61,6 +61,6 @@ These fill gaps in the product spec. Change any of them before the related build
 - **Discounts:** any cashier can give the shop's maximum discount, so it prevents mistakes, not misuse. The order details tell the owner who sold it, but the report has no figures for each cashier.
 - **Shared demo data:** demo visitors see each other's items and orders until the nightly reset.
 - **Demo invoice links:** they stop working at the nightly reset. Links from other shops work until the owner deletes the account.
-- **Email volume:** a signed-in owner can create any number of invoices and send 3 emails for each, so the limit does not stop deliberate spam.
+- **Email volume:** a signed-in owner can still send 50 invoice emails a day to strangers, with their own shop name in the sender name and subject. Someone with several Google accounts can send more.
 - **Image uploads:** Workers Free allows 1,000 KV writes a day, assumed to be shared by staging and production. Past that, uploads fail until 00:00 UTC. Sales are not affected.
 - **System QR:** it moves real money if someone ignores the label, and the demo shop's number is visible to anyone who scans it.

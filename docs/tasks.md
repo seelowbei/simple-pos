@@ -123,7 +123,7 @@ The design is in [security.md](spec/security.md#roles), with the pages in [api.m
 - [x] **T2 Cashier access:** the three access levels, `OWNER_ONLY` and `NO_SHOP`, `sold_by`, and the demo cashier session. Needs T1.
 - [x] **T3 Invitations and team:** team, invitation, switching and leaving routes, the invitation email, limits and the nightly clean-up. Needs T2.
 - [x] **T4 Web pages:** Team tab, invitations and start pages, shop switcher, cashier menu and wording, "Try it as a cashier", and an end-to-end check of a cashier's sale. Needs T3.
-- [ ] **Privacy policy** (maintainer): before T3 reaches production, say that the app stores the addresses of invited people and shows members' addresses to the shop owner. The policy is on `cellow.space`, not in this repo.
+- [ ] **Privacy policy** (maintainer): before T3 reaches production, say that the app stores the addresses of invited people and shows members' addresses to the shop owner, and that a hash of a deleted account's Google ID stays for up to a day. The policy is on `cellow.space`, not in this repo.
 
 ## Suggested first round
 

@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import Callable
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from typing import Any
 
@@ -7,7 +8,7 @@ import pytest
 from fake_mailjet import API_KEY, SECRET_KEY, FakeMailjet
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from rows import invoice, item, order, order_line, owner, promo, refund
+from rows import invoice, item, order, order_line, owner, promo, refund, usage
 
 from app.clients import http
 from app.clients.mailjet import Mailjet
@@ -15,8 +16,10 @@ from app.config import Settings
 from app.db.database import Database, Param, Statement
 from app.dependencies import get_settings
 from app.domain.errors import ErrorCode
+from app.domain.times import singapore_day
 from app.errors import AppError
 from app.services import invoices
+from app.services.daily_limits import owner_key
 
 TOKEN = "a-token-that-only-the-customer-has"
 ADDRESS = "customer@example.test"
@@ -314,6 +317,67 @@ def test_each_invoice_has_its_own_limit(
     assert [message["Subject"] for message in mailjet.messages] == [
         "Invoice INV-000002 from Kopi Shop"
     ]
+
+
+def second_invoice(token: str, **values: Param) -> list[Statement]:
+    paid = {"status": "paid", "payment_method": "cash", "paid_at": "2026-01-01T00:05:00Z"}
+    return [
+        order(**{"id": token, "order_no": 2, "idempotency_key": token} | paid | values),
+        invoice(
+            **{"id": token, "order_id": token, "invoice_no": 2, "token": token} | values,
+        ),
+    ]
+
+
+def emails_today(db: Database) -> list[int]:
+    found = "SELECT count FROM usage_counters WHERE key LIKE 'invoice-emails:%'"
+    return [row["count"] for row in asyncio.run(db.fetch_all(Statement(found)))]
+
+
+def set_emails_today(db: Database, count: int) -> None:
+    today = singapore_day(datetime.now(UTC))
+    key = asyncio.run(owner_key(db, "invoice-emails", "owner"))
+    save(db, usage(key=key, day=today, count=count, max_count=50))
+
+
+@pytest.mark.usefixtures("live")
+def test_an_owner_sends_50_invoice_emails_a_day(
+    client: TestClient, db: Database, mailjet: FakeMailjet
+) -> None:
+    save_invoice(db)
+    save(db, *second_invoice("second"), owner(id="other", google_sub="other"))
+    save(db, *second_invoice("third", owner_id="other"))
+    set_emails_today(db, 49)
+
+    assert send(client).json() == {"emails_left": 2}
+    refused = send(client, token="second")
+
+    assert error_code(refused) == (429, "LIMIT_REACHED")
+    assert "Try again tomorrow" in refused.json()["error"]["message"]
+    shown = client.get("/api/public/invoice", headers={"X-Invoice-Token": "second"})
+    assert shown.json()["emails_left"] == 3
+    assert (len(mailjet.messages), emails_today(db)) == (1, [50])
+    assert send(client, token="third").status_code == 200
+
+
+@pytest.mark.usefixtures("live")
+def test_an_email_over_the_invoice_limit_does_not_count_for_the_day(
+    client: TestClient, db: Database, mailjet: FakeMailjet
+) -> None:
+    save_invoice(db, email_count=2)
+
+    assert [send(client).status_code for _ in range(3)] == [200, 429, 429]
+
+    assert (len(mailjet.messages), emails_today(db)) == (1, [1])
+
+
+@pytest.mark.usefixtures("live")
+def test_the_invoice_never_shows_the_shop_id(client: TestClient, db: Database) -> None:
+    save_invoice(db)
+
+    shown = client.get("/api/public/invoice", headers={"X-Invoice-Token": TOKEN})
+
+    assert "owner_id" not in shown.json()
 
 
 @pytest.mark.usefixtures("live")

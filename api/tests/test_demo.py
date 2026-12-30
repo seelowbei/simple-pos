@@ -208,6 +208,15 @@ def test_each_address_can_sign_in_50_times_a_day(client: TestClient, db: Databas
     assert sorted(row["count"] for row in rows(db, "usage_counters")) == [1, 1, 50]
 
 
+def test_one_ipv6_network_shares_the_limit(client: TestClient, db: Database) -> None:
+    for number in range(50):
+        assert start(client, f"2001:db8:1:2::{number:x}").status_code == 200
+
+    assert start(client, "2001:db8:1:2:aaaa:bbbb:cccc:dddd").status_code == 429
+    assert start(client, "2001:db8:1:3::1").status_code == 200
+    assert sorted(row["count"] for row in rows(db, "usage_counters")) == [1, 50]
+
+
 def test_the_limit_starts_again_the_next_day(client: TestClient, db: Database) -> None:
     start(client)
     run(db, Statement("UPDATE usage_counters SET day = '2026-01-01', count = 50"))
@@ -233,7 +242,11 @@ def test_the_address_is_stored_only_as_a_keyed_hash(
 
 @pytest.mark.parametrize(
     ("key", "ip", "reason"),
-    [(None, IP, "IP_HASH_KEY is not set"), ("fake-key", None, "no client IP address")],
+    [
+        (None, IP, "IP_HASH_KEY is not set"),
+        ("fake-key", None, "no client IP address"),
+        ("fake-key", "unknown", "could not be read"),
+    ],
 )
 def test_a_sign_in_that_cannot_be_counted_is_refused(
     app: FastAPI,

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiError, request } from "../../lib/api.ts";
+import { api, request } from "../../lib/api.ts";
 import type { Invoice } from "./invoice-text.ts";
 
 const key = (token: string) => ["invoice", token];
@@ -30,10 +30,7 @@ export function useSendInvoice(token: string) {
       request(api.POST("/api/public/invoice/email", { params: header(token), body: { email } })),
     networkMode: "always",
     onSuccess: ({ emails_left }) => setEmailsLeft(emails_left),
-    onError: (error) => {
-      if (error instanceof ApiError && error.code === "LIMIT_REACHED") return setEmailsLeft(0);
-      // A failed send still counts, and the error does not say how many are left.
-      return queryClient.invalidateQueries({ queryKey: key(token) });
-    },
+    // A failed send still counts, and the error does not say how many are left.
+    onError: () => queryClient.invalidateQueries({ queryKey: key(token) }),
   });
 }
