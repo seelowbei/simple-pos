@@ -66,6 +66,7 @@ pnpm dev                                # app on localhost:5173; /api goes to lo
 pnpm dev:mock                           # the same app with mocked API responses; needs no API server
 pnpm api-types                          # regenerate src/lib/api-types.ts after api/openapi.json changes; api-types:check to only check
 pnpm test                               # Vitest
+pnpm test:e2e                           # Playwright against the built app and real API on localhost:8807; run pnpm build first, and once: pnpm exec playwright install --only-shell chromium
 pnpm lint
 pnpm typecheck
 pnpm format                             # Prettier; format:check to only check
