@@ -115,10 +115,11 @@ class Stripe:
             raise StripeNoAnswer(f"{action} returned {response.status_code} without an object")
         if response.status_code == 200:
             return body
-        raise _failure(action, response.status_code, body.get("error"))
+        request_id = response.headers.get("Request-Id")
+        raise _failure(action, response.status_code, body.get("error"), request_id)
 
 
-def _failure(action: str, status: int, error: Any) -> StripeError:
+def _failure(action: str, status: int, error: Any, request_id: str | None) -> StripeError:
     details = error if isinstance(error, dict) else {}
     code = details.get("code")
     message = f"{action} returned {status} {code or details.get('type') or ''}".rstrip()
@@ -133,3 +134,5 @@ def _read[T: (StripeAccount, PaymentIntent)](shape: type[T], body: dict[str, Any
         return shape.read(body)
     except AttributeError, KeyError, TypeError:
         raise StripeNoAnswer(f"Stripe's {shape.__name__} could not be read") from None
+    if request_id:
+        message += f" ({request_id})"

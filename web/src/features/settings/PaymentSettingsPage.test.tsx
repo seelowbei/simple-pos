@@ -132,7 +132,7 @@ test("going back from Stripe frees the button and reads the status again", async
 });
 
 test.each([
-  ["Stripe", () => failure("STRIPE_ERROR", 502), /Stripe isn’t responding/],
+  ["Stripe", () => failure("STRIPE_ERROR", 502), /Stripe refused the request or didn’t answer/],
   ["the server", () => failure("INTERNAL_ERROR", 500), /Something went wrong on our side/],
   ["the connection", () => HttpResponse.error(), /Check your connection/],
 ])("says so when %s fails while connecting", async (_name, answer, message) => {

@@ -129,6 +129,18 @@ def test_connecting_while_stripe_does_not_answer(
 
 
 def test_an_unreadable_account_is_not_replaced(
+def test_a_refused_connect_logs_where_to_find_it_in_stripe(
+    signed_in: TestClient, stripe: FakeStripe, caplog: Any
+) -> None:
+    answer = refusal(403, "more_permissions_required")
+    answer.headers["Request-Id"] = "req_fake"
+    stripe.answers["POST accounts"] = answer
+
+    assert failure(signed_in.post("/api/stripe/connect")) == (502, "STRIPE_ERROR")
+    assert "POST accounts returned 403 more_permissions_required (req_fake)" in caplog.text
+    assert "private" not in caplog.text
+
+
     open_shop: Callable[..., TestClient], db: Database, stripe: FakeStripe
 ) -> None:
     shop = open_shop(**INCOMPLETE)
