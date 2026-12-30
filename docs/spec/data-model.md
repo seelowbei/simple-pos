@@ -209,6 +209,7 @@ D1 receives Python integers as `REAL`, because they pass through JavaScript numb
 2. Increase `owners.next_order_no`.
 3. Insert the order with `order_no = next_order_no - 1`. Set `promo_code_id` with a subquery that only finds an active code; a missing code breaks the promo `CHECK`.
 4. Insert the lines.
+5. In the demo shop, count the order towards the daily limit. This is last, so a repeated request fails on its idempotency key and not on the limit.
 
 **Mark paid**, shared by every payment method. All three writes repeat the same guard: the order is `pending`, and no attempt is live except the one being paid.
 1. Insert the invoice by selecting from the guarded order and `owners.next_invoice_no`.

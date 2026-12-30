@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from app.db.database import Database, Param, Row, Statement
 from app.domain.item import Item
 
@@ -21,6 +23,14 @@ async def list_all(db: Database, *, owner_id: str) -> list[Item]:
 def select(*, owner_id: str, item_id: str) -> Statement:
     return Statement(
         f"SELECT {COLUMNS} FROM items WHERE id = ? AND owner_id = ?", (item_id, owner_id)
+    )
+
+
+def select_on_sale(*, owner_id: str, item_ids: Sequence[str]) -> Statement:
+    marks = ", ".join("?" * len(item_ids))
+    return Statement(
+        f"SELECT {COLUMNS} FROM items WHERE owner_id = ? AND active = 1 AND id IN ({marks})",
+        (owner_id, *item_ids),
     )
 
 
