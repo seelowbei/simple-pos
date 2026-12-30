@@ -49,8 +49,6 @@ NOT_BUILT = {
         "json": REFUND_LINES | {"reason": "Wrong item", "expected_cents": 160},
         "headers": KEY,
     },
-    ("GET", "/settings"): {},
-    ("PATCH", "/settings"): {"json": {"shop_name": "Test shop", "shop_address": None}},
     ("GET", "/settings/payments"): {},
     ("PUT", "/settings/paynow"): {
         "json": {
