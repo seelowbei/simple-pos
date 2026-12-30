@@ -6,9 +6,10 @@ import {
   demoMark,
   discountRows,
   formatDate,
+  gstNote,
   gstRow,
   invoiceTitle,
-  paymentNote,
+  paidBy,
   refundRows,
   type Invoice,
 } from "./invoice-text.ts";
@@ -28,41 +29,40 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
       )}
 
       <header>
-        <h1 className="text-3xl leading-tight font-semibold wrap-anywhere">{invoice.shop_name}</h1>
+        <h1 className="text-2xl leading-tight font-semibold wrap-anywhere">{invoice.shop_name}</h1>
         <div className="mt-1 text-[15px] leading-snug wrap-anywhere text-muted-foreground">
           {invoice.shop_address && <p className="whitespace-pre-line">{invoice.shop_address}</p>}
           {invoice.gst_registered && <p>GST reg. no. {invoice.gst_reg_no}</p>}
         </div>
       </header>
 
-      <section className="mt-4 border-y border-foreground py-3.5">
-        <h2 className="text-lg font-semibold">{invoiceTitle(invoice)}</h2>
-        <dl className="mt-1 space-y-1">
-          <Detail label="Invoice" value={invoice.invoice_no} />
+      <section className="mt-5 border-t border-b border-t-foreground py-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-lg font-semibold">
+          <h2>{invoiceTitle(invoice)}</h2>
+          <p className="tabular-nums">{invoice.invoice_no}</p>
+        </div>
+        <dl className="mt-1.5 space-y-1 text-[15px]">
           <Detail label="Date" value={formatDate(invoice.issued_at)} />
+          <Detail label="Payment" value={paidBy[invoice.payment_method]} />
         </dl>
       </section>
 
       <Table className="mt-3">
         <thead>
           <tr>
-            <TableHead className="pl-0">Item</TableHead>
-            <TableHead className="text-right">Qty</TableHead>
-            <TableHead className="pr-0 text-right">Amount</TableHead>
+            <TableHead className="border-foreground pl-0">Item</TableHead>
+            <TableHead className="border-foreground pr-0 text-right">Amount</TableHead>
           </tr>
         </thead>
         <tbody>
           {invoice.lines.map((line, index) => (
-            <TableRow key={index} className="align-top">
+            <TableRow key={index} className="align-top last:border-b">
               <TableCell className="pl-0 wrap-anywhere">
-                <span className="font-semibold">{line.name}</span>{" "}
-                {line.qty > 1 && (
-                  <span className="inline-block text-sm text-muted-foreground tabular-nums">
-                    {formatCents(line.unit_price_cents)} each
-                  </span>
-                )}
+                {line.name}{" "}
+                <span className="block text-sm text-muted-foreground tabular-nums">
+                  {line.qty} × {formatCents(line.unit_price_cents)}
+                </span>
               </TableCell>
-              <TableCell className="text-right tabular-nums">{line.qty}</TableCell>
               <TableCell className="pr-0 text-right tabular-nums">
                 {formatCents(line.amount_cents)}
               </TableCell>
@@ -72,18 +72,19 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
       </Table>
 
       <AmountList className="mt-3">
-        {discountRows(invoice).map((row) => (
-          <AmountRow key={row.label} {...row} />
+        {discountRows(invoice).map(({ label, cents }) => (
+          <AmountRow
+            key={label}
+            label={<span className="text-muted-foreground">{label}</span>}
+            cents={cents}
+          />
         ))}
-        <div className="flex items-baseline justify-between gap-4 font-semibold">
-          <dt className="text-lg">Total</dt>
-          <dd className="text-[40px] leading-none tabular-nums">
-            {formatCents(invoice.totals.total_cents)}
-          </dd>
+        <div className="flex items-baseline justify-between gap-4 mt-2.5 border-t border-foreground pt-2.5 text-2xl font-semibold first:mt-0 first:border-t-0 first:pt-0">
+          <dt>Total</dt>
+          <dd className="tabular-nums">{formatCents(invoice.totals.total_cents)}</dd>
         </div>
         {gst && <AmountRow tone="muted" {...gst} />}
       </AmountList>
-      <p className="mt-1.5 text-[15px] text-muted-foreground">{paymentNote(invoice)}</p>
 
       {refunds.length > 0 && (
         <section className="mt-4 border-t border-foreground pt-3.5">
@@ -96,6 +97,8 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
           ))}
         </section>
       )}
+
+      {invoice.gst_registered && <p className="mt-4 text-sm text-muted-foreground">{gstNote}</p>}
     </article>
   );
 }
@@ -103,7 +106,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt>{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="text-right">{value}</dd>
     </div>
   );

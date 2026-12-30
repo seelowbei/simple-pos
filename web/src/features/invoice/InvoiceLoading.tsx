@@ -19,8 +19,8 @@ export function InvoiceLoading() {
           </div>
         ))}
         <div className="mt-6 flex justify-between">
-          <Skeleton className="h-9 w-1/5" />
-          <Skeleton className="h-9 w-1/3" />
+          <Skeleton className="h-7 w-1/5" />
+          <Skeleton className="h-7 w-1/3" />
         </div>
       </Loading>
     </>

@@ -5,17 +5,16 @@ export type Invoice = Schemas["InvoiceOut"];
 export const demoMark = { label: "Demo:", text: "not a valid tax document" };
 
 export const invoiceTitle = (invoice: Invoice) =>
-  invoice.gst_registered ? "Simplified tax invoice" : "Invoice";
+  invoice.gst_registered ? "Tax invoice" : "Invoice";
 
-const paidBy: Record<Invoice["payment_method"], string> = {
-  cash: "Paid by cash.",
-  paynow_stripe: "Paid by PayNow.",
-  paynow_manual: "Paid by PayNow.",
-  none: "No payment needed.",
+export const paidBy: Record<Invoice["payment_method"], string> = {
+  cash: "Paid by cash",
+  paynow_stripe: "Paid by PayNow",
+  paynow_manual: "Paid by PayNow",
+  none: "No payment needed",
 };
 
-export const paymentNote = (invoice: Invoice) =>
-  (invoice.gst_registered ? "Price payable includes GST. " : "") + paidBy[invoice.payment_method];
+export const gstNote = "Price payable includes GST.";
 
 const dateFormat = new Intl.DateTimeFormat("en-SG", {
   day: "numeric",
@@ -50,7 +49,7 @@ export function discountRows({ totals }: Invoice): Amount[] {
 export function gstRow({ gst_registered, totals }: Invoice): Amount | null {
   if (!gst_registered) return null;
   const rate = totals.gst_rate_bp === null ? "" : ` ${totals.gst_rate_bp / 100}%`;
-  return { label: `GST${rate}`, cents: totals.gst_cents };
+  return { label: `Includes GST${rate}`, cents: totals.gst_cents };
 }
 
 export const refundRows = (invoice: Invoice) =>

@@ -33,7 +33,7 @@ def write_invoice_email(invoice: PublicInvoice, url: str) -> InvoiceEmail:
         *([_one_line(invoice.shop_address)] if invoice.shop_address else []),
         *([f"GST reg. no. {invoice.gst_reg_no}"] if invoice.gst_registered else []),
     ]
-    title = "Simplified tax invoice" if invoice.gst_registered else "Invoice"
+    title = "Tax invoice" if invoice.gst_registered else "Invoice"
     details = [f"{title} {number}", _format_time(invoice.issued_at)]
     items = [
         (

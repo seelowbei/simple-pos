@@ -37,8 +37,8 @@ Every paid order gets one invoice, including $0 orders. Demo shop invoices, on t
 
 | Shop | Title | Contents |
 | --- | --- | --- |
-| Not GST-registered | Invoice | Shop name, address if set, invoice number, date, items, each discount, total, payment method |
-| GST-registered | Simplified tax invoice | All of the above, plus address, GST number, GST amount and "Price payable includes GST" |
+| Not GST-registered | Invoice | Shop name, address if set, invoice number, date, payment method, items with quantity and unit price, each discount, total |
+| GST-registered | Tax invoice | All of the above, plus address, GST number, GST amount and "Price payable includes GST" |
 
 After a refund, the original amounts stay the same. Each refund's date, amount and GST appear below the total.
 
