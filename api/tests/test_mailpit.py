@@ -37,7 +37,7 @@ def mailpit(monkeypatch: pytest.MonkeyPatch) -> FakeMailpit:
 
 def send(url: str | None = URL) -> None:
     settings = Settings(environment="local", app_origin="http://localhost:5173", mailpit_url=url)
-    asyncio.run(emails.send(settings, Mailjet(settings), ADDRESS, CONTENT))
+    asyncio.run(emails.send(settings, Mailjet(settings), None, ADDRESS, CONTENT))
 
 
 def test_local_emails_go_to_mailpit(mailpit: FakeMailpit) -> None:

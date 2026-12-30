@@ -40,7 +40,8 @@ def sign_in(app: FastAPI, google: FakeGoogle, mailjet: FakeMailjet) -> Callable[
         defaults = {
             "google_client_id": CLIENT_ID,
             "google_client_secret": CLIENT_SECRET,
-            "sender_address": "pos@example.test",
+            "sender_address": "invoices@example.test",
+            "welcome_sender_address": "welcome@example.test",
             "mailjet_api_key": API_KEY,
             "mailjet_secret_key": SECRET_KEY,
         }
@@ -70,7 +71,7 @@ def test_a_new_owner_gets_a_welcome_email(
     [message] = mailjet.messages
     text, html = message.pop("TextPart"), message.pop("HTMLPart")
     assert message == {
-        "From": {"Email": "pos@example.test", "Name": "Simple POS"},
+        "From": {"Email": "welcome@example.test", "Name": "Simple POS"},
         "To": [{"Email": ADDRESS}],
         "Subject": "Welcome to Simple POS",
         "TrackClicks": "disabled",
@@ -112,6 +113,7 @@ def test_signing_up_again_after_deleting_the_account_sends_another(
         ({}, 500, None, "returned 500"),
         ({}, 200, http.ConnectionFailed("ReadTimeout"), "did not complete: ReadTimeout"),
         ({"mailjet_api_key": None}, 200, None, "MAILJET_API_KEY"),
+        ({"welcome_sender_address": None}, 200, None, "the sender address is missing"),
     ],
 )
 def test_a_failed_send_does_not_stop_the_login(

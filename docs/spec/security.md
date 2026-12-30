@@ -65,7 +65,7 @@ The sender is `SENDER_ADDRESS`, which differs between [staging and production](e
 
 ### Welcome email
 
-The Google login that creates a shop also sends one email to the owner's Google address, from `SENDER_ADDRESS` with the name "Simple POS". It says the account was created, lists the first steps and links to the app. It holds no shop text.
+The Google login that creates a shop also sends one email to the owner's Google address, from `WELCOME_SENDER_ADDRESS` with the name "Simple POS". It says the account was created, lists the first steps and links to the app. It holds no shop text.
 
 - Later logins send nothing. Deleting the account and signing in again creates a new shop, so it sends another.
 - The demo shop never sends one, because it does not use Google login.

@@ -99,6 +99,7 @@ async def finish_login(
 async def _send_welcome(settings: Settings, mailjet: Mailjet, address: str) -> None:
     """Email a new owner. A failed send is only logged, because the shop already exists."""
     try:
-        await emails.send(settings, mailjet, address, write_welcome_email(settings.app_origin))
+        content = write_welcome_email(settings.app_origin)
+        await emails.send(settings, mailjet, settings.welcome_sender_address, address, content)
     except MailjetError as error:
         logger.error("Welcome email failed: %s", error)
