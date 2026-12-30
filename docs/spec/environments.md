@@ -11,7 +11,7 @@ Three environments run the same code. Only configuration and data differ. Stripe
 | Item images | Local KV | KV `simple-pos-staging-images` | KV `simple-pos-production-images` |
 | Google login | Client with a localhost redirect | Own client | Own client |
 | Stripe (one shared sandbox, a secret key and webhook secret for each) | Webhook forwarded by the Stripe CLI | Registered webhook | Registered webhook |
-| Email | Not sent, but counted; the log shows only that a send was requested | Sent only to allowed addresses, with "[Staging]" in the subject | Sent to customers |
+| Email | Not sent, but invoice emails are counted; the log shows only that a send was requested | Sent only to allowed addresses, with "[Staging]" in the subject | Sent to customers and new owners |
 | Secrets | `.dev.vars` | Worker secrets | Worker secrets |
 | Terms and privacy links | `https://cellow.space/pos/` | `https://main-staging.cellow.space/pos/` | `https://cellow.space/pos/` |
 | Banner | "LOCAL" | "STAGING" | Demo shop banner only |
@@ -28,7 +28,7 @@ Three environments run the same code. Only configuration and data differ. Stripe
 | --- | --- | --- |
 | `ENVIRONMENT` | Variable | `local`, `staging` or `production` |
 | `APP_ORIGIN` | Variable | The address above. Used for the `Origin` check, Google redirect, Stripe return links and invoice links. |
-| `SENDER_ADDRESS` | Variable, not local | The address that invoice emails come from: `invoices-staging@cellow.space` on staging and `invoices@cellow.space` in production. If it is missing, only email fails. |
+| `SENDER_ADDRESS` | Variable, not local | The address that all emails come from: `invoices-staging@cellow.space` on staging and `invoices@cellow.space` in production. If it is missing, only email fails. |
 | `EMAIL_ALLOWLIST` | Secret, staging only | Addresses that staging may email, separated by commas. If it is missing, staging emails no one. |
 
 The other secrets are listed in [architecture.md](architecture.md) and are set separately in each environment. The app fails its first request if `ENVIRONMENT` or `APP_ORIGIN` is missing, so a missing value never falls back to production behaviour. A missing secret stops only the feature that needs it. A Stripe key that is not a test key, or an unknown `DEMO_PAYNOW_TYPE`, fails every request, so the smoke test catches it.

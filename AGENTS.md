@@ -92,7 +92,7 @@ Add the install, run, test and lint commands here when the build step that creat
 - **Multi-step writes are one D1 `batch()`.** An update that matches no rows does not roll back, so use the guards in `docs/spec/data-model.md`.
 - **Every query is scoped to the owner ID from the session.** Another shop's data is a 404.
 - **Demo labels stay.** The demo shop's system PayNow QR shows "Demo: do not pay", and its invoices are marked "Demo". Other shops' QRs and invoices are not. A system QR moves real money.
-- **Email:** at most 3 per invoice, and never from the demo shop. Staging emails only allowed addresses; local sends none.
+- **Email:** at most 3 per invoice, one welcome email per new Google account, and never from the demo shop. Staging emails only allowed addresses; local sends none.
 - **Environments stay separate.** Never share data or secrets between them, and never hard-code an address; use `APP_ORIGIN`. Migrations must work with both the old and new code.
 - **Secrets never live in the repo.** They are Worker secrets in staging and production, and `.dev.vars` locally.
 
