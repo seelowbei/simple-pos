@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from rows import item, usage
 
 from app.db.database import Database, Statement
-from app.domain.item import MAX_ACTIVE_ITEMS, MAX_IMAGE_BYTES
+from app.domain.item import MAX_ACTIVE_ITEMS, MAX_IMAGE_BYTES, MAX_ITEMS
 from app.services import daily_limits
 
 JPEG = b"\xff\xd8\xff\xe0 a photo"
@@ -116,6 +116,23 @@ def test_an_item_can_be_free(signed_in: TestClient) -> None:
 
 def fill(db: Database, owner_id: str = "owner") -> None:
     save(db, *(item(id=f"{owner_id}-{n}", owner_id=owner_id) for n in range(MAX_ACTIVE_ITEMS)))
+
+
+def test_hidden_items_count_towards_the_most_items_a_shop_can_have(
+    signed_in: TestClient, open_shop: OpenShop, db: Database
+) -> None:
+    other = open_shop(id="other")
+    save(db, *(item(id=str(number), active=0) for number in range(MAX_ITEMS - 1)))
+    body = {"name": "Teh", "price_cents": 160}
+    assert signed_in.post("/api/items", json=body).status_code == 201
+
+    refused = signed_in.post("/api/items", json=body)
+
+    assert failure(refused) == (429, "LIMIT_REACHED")
+    assert "500 items, including hidden ones" in refused.json()["error"]["message"]
+    assert len(signed_in.get("/api/items").json()) == MAX_ITEMS
+    assert signed_in.patch("/api/items/0", json={"active": True}).status_code == 200
+    assert other.post("/api/items", json=body).status_code == 201
 
 
 def test_a_full_shop_cannot_add_an_item_until_one_is_hidden(

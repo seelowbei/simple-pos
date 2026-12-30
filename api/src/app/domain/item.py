@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 MAX_IMAGE_BYTES = 100_000
 MAX_ACTIVE_ITEMS = 100
+MAX_ITEMS = 500
 JPEG_SIGNATURE = b"\xff\xd8\xff"
 
 

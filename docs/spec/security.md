@@ -100,6 +100,7 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 | New orders in the demo shop | 500 a day |
 | New items in the demo shop | 100 a day, the same as the items a shop can have on sale |
 | New promo codes in the demo shop | 50 a day |
+| Items, per shop | 100 on sale and 500 in total, including hidden ones |
 | Image uploads, per owner | 50 a day |
 | Invitation emails, per owner | 20 a day, including sending again |
 | Members and invitations, per shop | 20 in total, including the owner and expired invitations |

@@ -1,10 +1,11 @@
 from collections.abc import Sequence
 
 from app.db.database import Database, Param, Row, Statement
-from app.domain.item import MAX_ACTIVE_ITEMS, Item
+from app.domain.item import MAX_ACTIVE_ITEMS, MAX_ITEMS, Item
 
 COLUMNS = "id, name, sku, price_cents, image_id, active"
 HAS_ROOM = "(SELECT COUNT(*) FROM items WHERE owner_id = ? AND active = 1) < ?"
+HAS_ROOM_IN_TOTAL = "(SELECT COUNT(*) FROM items WHERE owner_id = ?) < ?"
 
 
 def to_item(row: Row) -> Item:
@@ -20,6 +21,14 @@ async def list_all(db: Database, *, owner_id: str) -> list[Item]:
         )
     )
     return [to_item(row) for row in rows]
+
+
+async def count_all(db: Database, *, owner_id: str) -> int:
+    [row] = await db.fetch_all(
+        Statement("SELECT COUNT(*) AS total FROM items WHERE owner_id = ?", (owner_id,))
+    )
+    total: int = row["total"]
+    return total
 
 
 def select(*, owner_id: str, item_id: str) -> Statement:
@@ -45,14 +54,17 @@ def insert(
     price_cents: int,
     image_id: str | None = None,
 ) -> Statement:
-    """Matches no rows when the shop already has the most active items."""
+    """Matches no rows when the shop already has the most active items, or the most items."""
     return Statement(
         f"""
         INSERT INTO items (id, owner_id, name, sku, price_cents, image_id)
-        SELECT ?, ?, ?, ?, ?, ? WHERE {HAS_ROOM}
+        SELECT ?, ?, ?, ?, ?, ? WHERE {HAS_ROOM} AND {HAS_ROOM_IN_TOTAL}
         RETURNING {COLUMNS}
         """,
-        (item_id, owner_id, name, sku, price_cents, image_id, owner_id, MAX_ACTIVE_ITEMS),
+        (
+            *(item_id, owner_id, name, sku, price_cents, image_id),
+            *(owner_id, MAX_ACTIVE_ITEMS, owner_id, MAX_ITEMS),
+        ),
     )
 
 

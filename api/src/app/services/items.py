@@ -5,7 +5,7 @@ from app.db import items
 from app.db.database import Database, Param, Result
 from app.db.images import ImageFiles, ImageStorageError
 from app.domain.errors import ErrorCode
-from app.domain.item import MAX_ACTIVE_ITEMS, Item, is_jpeg
+from app.domain.item import MAX_ACTIVE_ITEMS, MAX_ITEMS, Item, is_jpeg
 from app.domain.owner import Owner
 from app.errors import AppError
 from app.services.daily_limits import count_today, owner_key, refuse_over_limit
@@ -32,9 +32,17 @@ async def create_item(
     if owner.is_demo:
         saved = items.select(owner_id=owner.id, item_id=item_id)
         writes.append(count_today("demo-items", DEMO_ITEMS_PER_DAY, only_if=saved))
-    with refuse_over_limit("The demo shop has reached its limit of new items for today."):
+    with refuse_over_limit(
+        "The demo shop has reached its limit of new items for today. Try again tomorrow."
+    ):
         created, *_ = await db.batch(writes)
     if not created.rows:
+        if await items.count_all(db, owner_id=owner.id) >= MAX_ITEMS:
+            message = (
+                f"A shop can have at most {MAX_ITEMS} items, including hidden ones. "
+                "Edit a hidden item instead."
+            )
+            raise AppError(ErrorCode.LIMIT_REACHED, message)
         raise too_many_items()
     return found(created)
 
