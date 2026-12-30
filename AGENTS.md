@@ -51,6 +51,7 @@ curl "http://localhost:8787/cdn-cgi/local/scheduled?cron=0+20+*+*+*"    # the ni
 uv run pytest                           # tests
 uv run ruff check .                     # lint; --fix to autofix
 uv run ruff format .                    # format; --check to only check
+uv run mypy                             # type check src/ and scripts/
 uv run python scripts/export_openapi.py # regenerate openapi.json after changing a route or schema, then run pnpm api-types in web/
 uv run pywrangler sync                  # update pylock.toml after changing a dependency; commit it
 
@@ -77,7 +78,7 @@ node --test ".claude/hooks/*.test.mjs"  # hook tests (from the repo root)
 
 CI runs these checks on every PR. Check workflow changes with `actionlint`.
 
-Before calling an API change done, run the tests, lint and format check, and try it with `pywrangler dev`: pytest does not run on the Workers runtime.
+Before calling an API change done, run the tests, lint, format and type checks, and try it with `pywrangler dev`: pytest does not run on the Workers runtime.
 
 Add the install, run, test and lint commands here when the build step that creates them lands.
 

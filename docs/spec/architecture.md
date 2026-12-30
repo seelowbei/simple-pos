@@ -10,7 +10,7 @@ One Worker serves the React files and the API, so there is no CORS setup.
 | Item images | Workers KV, accessed only through `db/` |
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query, Tailwind, shadcn/ui |
 | QR and PDF | `lean-qr`, loaded on demand; `pdfmake`, loaded on tap |
-| Tooling | `uv`, `pywrangler`, pytest, Ruff, pnpm, Vitest, Pulumi |
+| Tooling | `uv`, `pywrangler`, pytest, Ruff, mypy, pnpm, Vitest, Pulumi |
 
 Google, Stripe and Mailjet are called over HTTPS, without their Python libraries.
 
@@ -92,7 +92,7 @@ No scaffold tool fits. `fastapi-new` makes a normal server app, and `pywrangler 
 ```bash
 uv init --bare --name simple-pos-api --python 3.14
 uv add fastapi httpx2
-uv add --dev workers-py workers-runtime-sdk pytest ruff
+uv add --dev workers-py workers-runtime-sdk pytest ruff mypy
 pnpm add --save-dev wrangler
 uv run pywrangler dev
 ```

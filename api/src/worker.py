@@ -18,7 +18,7 @@ class LimitedRequest(Request):
         return limit_body(body) if body else body
 
 
-class Default(asgi.entrypoint(app)):
+class Default(asgi.entrypoint(app)):  # type: ignore[misc]
     # The adapter loads the whole body into memory before FastAPI runs, so check its size here.
     async def fetch(self, request: Request) -> Any:
         try:
