@@ -4,6 +4,7 @@ import hashlib
 import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from unittest.mock import ANY
 
 import pytest
 from fake_google import CLIENT_ID, CLIENT_SECRET, FakeGoogle, google_settings
@@ -65,7 +66,7 @@ def assert_refused(response: Any, client: TestClient, db: Database) -> None:
     assert response.headers["location"] == FAILED
     assert "session" not in client.cookies
     assert rows(db, "SELECT * FROM owners") == []
-    assert rows(db, "SELECT * FROM sessions") == []
+    assert rows(db, "SELECT * FROM member_sessions") == []
 
 
 def test_login_sends_the_user_to_google_with_pkce(client: TestClient, google: FakeGoogle) -> None:
@@ -120,12 +121,26 @@ def test_the_first_login_creates_a_shop_named_after_the_email(
     ]
     assert "google_login" not in client.cookies
     assert client.get("/api/me").json() == {
-        "shop_name": "owner@example.test",
-        "is_demo": False,
-        "gst_registered": False,
-        "max_discount_percent": 20,
+        "email": "owner@example.test",
+        "shop": {
+            "id": ANY,
+            "shop_name": "owner@example.test",
+            "role": "owner",
+            "is_demo": False,
+            "gst_registered": False,
+            "max_discount_percent": 20,
+        },
+        "shops": [{"id": ANY, "shop_name": "owner@example.test", "role": "owner"}],
     }
     [owner] = rows(db, "SELECT * FROM owners")
+    [user] = rows(db, "SELECT * FROM users")
+    assert user == {
+        "id": ANY,
+        "google_sub": "google-sub-1",
+        "email": "owner@example.test",
+        "legal_accepted_at": owner["created_at"],
+        "created_at": owner["created_at"],
+    }
     assert (owner["google_sub"], owner["email"]) == ("google-sub-1", "owner@example.test")
     assert owner["legal_accepted_at"] == owner["created_at"]
 
@@ -141,7 +156,7 @@ def test_a_second_login_keeps_the_shop_and_its_name(
 
     sign_in(client, google)
 
-    assert client.get("/api/me").json()["shop_name"] == "Kopi Shop"
+    assert client.get("/api/me").json()["shop"]["shop_name"] == "Kopi Shop"
     changed = {"shop_name": "Kopi Shop", "email": "renamed@example.test"}
     [after] = rows(db, "SELECT * FROM owners")
     after.pop("legal_accepted_at")
@@ -177,7 +192,7 @@ def test_a_very_long_email_fits_the_shop_name_limit(client: TestClient, google: 
     google.claims["email"] = "a" * 150 + "@example.test"
     sign_in(client, google)
 
-    assert client.get("/api/me").json()["shop_name"] == "a" * 100
+    assert client.get("/api/me").json()["shop"]["shop_name"] == "a" * 100
 
 
 def test_only_a_hash_of_the_session_id_is_stored_for_14_days(
@@ -186,7 +201,7 @@ def test_only_a_hash_of_the_session_id_is_stored_for_14_days(
     response = sign_in(client, google)
 
     session_id = client.cookies["session"]
-    [session] = rows(db, "SELECT * FROM sessions")
+    [session] = rows(db, "SELECT * FROM member_sessions")
     lifetime = datetime.fromisoformat(session["expires_at"]) - datetime.now(UTC)
     assert len(session_id) == 43
     assert session["id_hash"] == hashlib.sha256(session_id.encode()).hexdigest()
@@ -377,10 +392,10 @@ def test_an_expired_session_is_refused(
     sign_in(client, google)
     now = datetime.now(UTC)
 
-    run(db, "UPDATE sessions SET expires_at = ?", utc_text(now + timedelta(minutes=1)))
+    run(db, "UPDATE member_sessions SET expires_at = ?", utc_text(now + timedelta(minutes=1)))
     assert client.get("/api/me").status_code == 200
 
-    run(db, "UPDATE sessions SET expires_at = ?", utc_text(now - timedelta(seconds=1)))
+    run(db, "UPDATE member_sessions SET expires_at = ?", utc_text(now - timedelta(seconds=1)))
     assert client.get("/api/me").status_code == 401
     assert client.post("/api/auth/logout", headers={"Origin": ORIGIN}).status_code == 401
 
@@ -393,8 +408,8 @@ def test_each_session_sees_only_its_own_shop(
     second = TestClient(app)
     sign_in(second, google)
 
-    assert client.get("/api/me").json()["shop_name"] == "owner@example.test"
-    assert second.get("/api/me").json()["shop_name"] == "second@example.test"
+    assert client.get("/api/me").json()["shop"]["shop_name"] == "owner@example.test"
+    assert second.get("/api/me").json()["shop"]["shop_name"] == "second@example.test"
 
 
 def test_logout_ends_only_this_session(
@@ -409,7 +424,7 @@ def test_logout_ends_only_this_session(
 
     assert (response.status_code, response.content) == (204, b"")
     assert "session" not in client.cookies
-    assert len(rows(db, "SELECT * FROM sessions")) == 1
+    assert len(rows(db, "SELECT * FROM member_sessions")) == 1
     reused = client.get("/api/me", headers={"Cookie": f"session={session_id}"})
     assert reused.status_code == 401
     assert other_device.get("/api/me").status_code == 200
@@ -457,7 +472,4 @@ def test_the_current_owner_dependency_checks_the_origin_of_every_change(
 def test_the_shop_response_has_no_private_fields(client: TestClient, google: FakeGoogle) -> None:
     sign_in(client, google)
 
-    body = json.dumps(client.get("/api/me").json())
-
-    assert "google-sub-1" not in body
-    assert "id" not in client.get("/api/me").json()
+    assert "google-sub-1" not in json.dumps(client.get("/api/me").json())

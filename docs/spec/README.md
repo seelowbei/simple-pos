@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | [payments.md](payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
 | [api.md](api.md) | Endpoints, errors, pages |
 | [security.md](security.md) | Login, sessions, tenancy, abuse limits |
-| [membership.md](membership.md) | Planned: cashiers, invitations and people with several shops |
+| [membership.md](membership.md) | Partly built: cashiers, invitations and people with several shops |
 | [design.md](design.md) | Themes, layout, status colours |
 | [delivery.md](delivery.md) | Hosting test, build order, acceptance checks |
 
@@ -36,7 +36,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 12 | Theme | Black and white in light mode, graphite and lime in dark mode, with one shared layout |
 | 13 | Item images | An item can have one image, stored in Workers KV |
 | 14 | Stripe PayNow | Demo shop only, because Stripe is in test mode and moves no money. Other shops take cash or use their own PayNow QR, and have no Stripe settings. |
-| 15 | Shop membership | Planned. The owner invites cashiers by email and can remove them. Cashiers can only sell and take payment. A person can belong to several shops. See [membership.md](membership.md). |
+| 15 | Shop membership | Partly built. The owner invites cashiers by email and can remove them. Cashiers can only sell and take payment. A person can belong to several shops. See [membership.md](membership.md). |
 
 ## Smaller choices to review
 

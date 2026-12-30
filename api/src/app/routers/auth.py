@@ -13,23 +13,24 @@ from app.cookies import (
     set_google_login_cookie,
     set_session_cookie,
 )
+from app.db.database import Database
 from app.dependencies import (
     ClientIp,
-    CurrentOwner,
     CurrentSettings,
+    CurrentUser,
     Db,
     GoogleClient,
     Images,
     MailjetClient,
     SessionId,
-    UnlockedOwner,
-    get_current_owner,
+    UnlockedUser,
+    get_current_user,
 )
-from app.domain.owner import Owner
+from app.domain.user import User
 from app.errors import ErrorCode
 from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
-from app.schemas.shop import AccountDelete, ShopOut
-from app.services import accounts, demo, sessions
+from app.schemas.shop import AccountDelete, MeOut, ShopMembershipOut, ShopOut
+from app.services import accounts, demo, sessions, shops
 from app.services import google_login as google_logins
 
 logger = logging.getLogger(__name__)
@@ -42,12 +43,24 @@ def redirect(url: str) -> RedirectResponse:
     return RedirectResponse(url, status_code=302, headers=headers)
 
 
-def shop_out(owner: Owner) -> ShopOut:
-    return ShopOut(
-        shop_name=owner.shop_name,
-        is_demo=owner.is_demo,
-        gst_registered=owner.gst_registered,
-        max_discount_percent=owner.max_discount_percent,
+async def me_out(db: Database, user: User) -> MeOut:
+    shop = user.shop
+    return MeOut(
+        email=user.email,
+        shop=ShopOut(
+            id=shop.id,
+            shop_name=shop.shop_name,
+            role=user.role,
+            is_demo=shop.is_demo,
+            gst_registered=shop.gst_registered,
+            max_discount_percent=shop.max_discount_percent,
+        )
+        if shop
+        else None,
+        shops=[
+            ShopMembershipOut(id=member.shop_id, shop_name=member.shop_name, role=member.role)
+            for member in await shops.list_for_user(db, user)
+        ],
     )
 
 
@@ -102,11 +115,11 @@ async def google_callback(
 @router.post("/auth/demo", responses=errors(ErrorCode.LIMIT_REACHED))
 async def start_demo(
     response: Response, settings: CurrentSettings, db: Db, client_ip: ClientIp
-) -> ShopOut:
+) -> MeOut:
     session = await demo.start_session(db, settings, client_ip)
-    shop = shop_out(await get_current_owner(session.id, db))
+    me = await me_out(db, await get_current_user(session.id, db))
     set_session_cookie(response, settings, session)
-    return shop
+    return me
 
 
 @router.post("/auth/logout", status_code=204, responses=errors(*SESSION_WRITE))
@@ -114,16 +127,16 @@ async def logout(
     response: Response,
     settings: CurrentSettings,
     db: Db,
-    owner: CurrentOwner,
+    _: CurrentUser,
     session_id: SessionId,
 ) -> None:
-    await sessions.end_session(db, owner.id, session_id)
+    await sessions.end_session(db, session_id)
     clear_cookie(response, settings, SESSION)
 
 
 @router.get("/me", responses=errors(*SESSION_READ))
-async def get_me(owner: CurrentOwner) -> ShopOut:
-    return shop_out(owner)
+async def get_me(user: CurrentUser, db: Db) -> MeOut:
+    return await me_out(db, user)
 
 
 @router.delete(
@@ -139,7 +152,7 @@ async def delete_account(
     settings: CurrentSettings,
     db: Db,
     images: Images,
-    owner: UnlockedOwner,
+    user: UnlockedUser,
 ) -> None:
-    await accounts.delete_account(db, images, owner.id)
+    await accounts.delete_account(db, images, user.id)
     clear_cookie(response, settings, SESSION)

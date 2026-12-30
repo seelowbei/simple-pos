@@ -16,9 +16,30 @@ def owner(**values: Param) -> Statement:
     return insert("owners", defaults, values)
 
 
+def user(**values: Param) -> Statement:
+    defaults = {
+        "id": "user-owner",
+        "google_sub": "sub",
+        "email": "owner@example.test",
+        "legal_accepted_at": NOW,
+        "created_at": NOW,
+    }
+    return insert("users", defaults, values)
+
+
+def membership(**values: Param) -> Statement:
+    defaults = {"shop_id": "owner", "user_id": "user-owner", "role": "owner", "joined_at": NOW}
+    return insert("memberships", defaults, values)
+
+
 def session(**values: Param) -> Statement:
-    defaults = {"id_hash": "hash", "owner_id": "owner", "expires_at": "2099-01-01T00:00:00Z"}
-    return insert("sessions", defaults, values)
+    defaults = {
+        "id_hash": "hash",
+        "user_id": "user-owner",
+        "shop_id": "owner",
+        "expires_at": "2099-01-01T00:00:00Z",
+    }
+    return insert("member_sessions", defaults, values)
 
 
 def item(**values: Param) -> Statement:

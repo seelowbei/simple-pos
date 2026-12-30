@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { ApiError } from "../../lib/api.ts";
-import { shopQuery } from "../../lib/shop.ts";
+import { meQuery } from "../../lib/shop.ts";
 import { signOutKey } from "./use-menu.ts";
 
 const isSignedOut = (error: unknown) => error instanceof ApiError && error.code === "NOT_SIGNED_IN";
@@ -17,7 +17,7 @@ export function useSignedOut() {
       if (leaving || queryClient.isMutating({ mutationKey: signOutKey })) return;
       leaving = true;
       // Without a shop there was no session to lose, such as on a first visit.
-      const signedOut = queryClient.getQueryData(shopQuery.queryKey) !== undefined;
+      const signedOut = queryClient.getQueryData(meQuery.queryKey) !== undefined;
       await navigate("/login", { replace: true, state: { signedOut } });
       queryClient.clear();
     };

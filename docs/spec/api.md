@@ -11,7 +11,7 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 | `GET /auth/google/callback` | P | Create or find the owner, start a session |
 | `POST /auth/demo` | P | Start a demo shop session |
 | `POST /auth/logout` | S | End the session |
-| `GET /me` | S | Current shop, including `is_demo` |
+| `GET /me` | S | The signed-in person, the [current shop](#me) and all their shops |
 | `DELETE /me` | S | Delete the account and all its data; takes `{"confirm": "DELETE"}`. Not available in the demo shop |
 | `GET, POST /items` | S | List and add items |
 | `PATCH, DELETE /items/{id}` | S | Edit an item; remove it by making it inactive |
@@ -56,6 +56,27 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 - **Amounts:** discounts and refunds are positive numbers. The page adds the minus sign. Only net figures in the report can be negative.
 - **Dates:** times are UTC. `from`, `to` and promo dates are Singapore days, `YYYY-MM-DD`, both inclusive.
 - **Order and invoice numbers** are returned ready to show, such as `ORD-000123`.
+
+### Me
+
+`POST /auth/demo` returns the same.
+
+```json
+{
+  "email": "owner@example.test",
+  "shop": {
+    "id": "…",
+    "shop_name": "Kopi Corner",
+    "role": "owner",
+    "is_demo": false,
+    "gst_registered": true,
+    "max_discount_percent": 20
+  },
+  "shops": [{ "id": "…", "shop_name": "Kopi Corner", "role": "owner" }]
+}
+```
+
+`email` is `null` in the demo shop. `shop` is `null` if the person has no membership of the session's shop. `role` is `owner` or `cashier`; there are no [cashiers](membership.md) yet.
 
 ### Cart quote
 

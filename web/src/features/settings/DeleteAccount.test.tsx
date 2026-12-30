@@ -5,7 +5,7 @@ import { createMemoryRouter } from "react-router";
 import { expect, test } from "vitest";
 import App from "../../App.tsx";
 import type { Schemas } from "../../lib/api.ts";
-import { shop } from "../../mocks/handlers/shop.ts";
+import { shop, signedInTo } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
@@ -106,7 +106,11 @@ test("offers to try again when the account does not load", async () => {
 });
 
 test("the demo shop has no delete option", async () => {
-  server.use(http.get("/api/me", ({ response }) => response(200).json({ ...shop, is_demo: true })));
+  server.use(
+    http.get("/api/me", ({ response }) =>
+      response(200).json(signedInTo({ ...shop, is_demo: true })),
+    ),
+  );
   openPage();
   await screen.findByText("This account can’t be changed.");
   expect(screen.queryByRole("heading", { name: "Delete account" })).toBeNull();

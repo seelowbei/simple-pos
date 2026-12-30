@@ -16,8 +16,13 @@ const shops = Object.entries(SHOPS).map(([shop, session]) => {
   return `
     INSERT INTO owners (id, google_sub, email, shop_name, created_at)
       VALUES ('${shop}', '${shop}', '${shop}@example.com', '${shop}', '2026-01-01T00:00:00Z');
-    INSERT INTO sessions (id_hash, owner_id, expires_at)
-      VALUES ('${sessionHash}', '${shop}', '2100-01-01T00:00:00Z');`;
+    INSERT INTO users (id, google_sub, email, legal_accepted_at, created_at)
+      VALUES ('user-${shop}', '${shop}', '${shop}@example.com', '2026-01-01T00:00:00Z',
+        '2026-01-01T00:00:00Z');
+    INSERT INTO memberships (shop_id, user_id, role, joined_at)
+      VALUES ('${shop}', 'user-${shop}', 'owner', '2026-01-01T00:00:00Z');
+    INSERT INTO member_sessions (id_hash, user_id, shop_id, expires_at)
+      VALUES ('${sessionHash}', 'user-${shop}', '${shop}', '2100-01-01T00:00:00Z');`;
 });
 writeFileSync(seed, shops.join("\n"));
 d1("migrations", "apply", "DB");

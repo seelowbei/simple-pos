@@ -21,7 +21,7 @@ export function useSaveSettings() {
     networkMode,
     onSuccess: (saved) => {
       queryClient.setQueryData(settingsKey, saved);
-      void queryClient.invalidateQueries({ queryKey: ["shop"] });
+      void queryClient.invalidateQueries({ queryKey: ["me"] });
     },
   });
 }

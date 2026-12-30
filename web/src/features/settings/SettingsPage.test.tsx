@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import App from "../../App.tsx";
 import type { Schemas } from "../../lib/api.ts";
 import { settings } from "../../mocks/handlers/settings.ts";
-import { shop } from "../../mocks/handlers/shop.ts";
+import { shop, signedInTo } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
@@ -75,7 +75,7 @@ test("saves every field, and the menu shows the new shop name", async () => {
   const saves = recordSaves();
   server.use(
     http.get("/api/me", ({ response }) =>
-      response(200).json({ ...shop, shop_name: saves[0]?.shop_name ?? shop.shop_name }),
+      response(200).json(signedInTo({ ...shop, shop_name: saves[0]?.shop_name ?? shop.shop_name })),
     ),
   );
   openPage();
@@ -201,7 +201,11 @@ test.each(["/api/settings", "/api/me"] as const)(
 );
 
 test("is read-only for the demo shop", async () => {
-  server.use(http.get("/api/me", ({ response }) => response(200).json({ ...shop, is_demo: true })));
+  server.use(
+    http.get("/api/me", ({ response }) =>
+      response(200).json(signedInTo({ ...shop, is_demo: true })),
+    ),
+  );
   openPage();
   expect(await screen.findByText("These settings can’t be changed.")).toBeDefined();
   const controls = [...screen.getAllByRole("textbox"), screen.getByRole("checkbox")];

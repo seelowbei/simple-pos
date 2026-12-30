@@ -4,7 +4,7 @@ import { delay, HttpResponse } from "msw";
 import { createMemoryRouter } from "react-router";
 import { expect, test } from "vitest";
 import App from "../../App.tsx";
-import { demoShop } from "../../mocks/handlers/shop.ts";
+import { demoShop, signedInTo } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
@@ -60,7 +60,7 @@ test("the demo opens the sale page and cannot be started twice", async () => {
       calls += 1;
       sessionStorage.setItem("mock-session", "demo");
       await delay(50);
-      return response(200).json(demoShop);
+      return response(200).json(signedInTo(demoShop));
     }),
   );
   const router = open();

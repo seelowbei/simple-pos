@@ -14,12 +14,12 @@ from app.dependencies import get_settings
 
 ORIGIN = "http://localhost:5173"
 IP = "203.0.113.7"
-DEMO_SHOP = {
-    "shop_name": "Demo shop",
-    "is_demo": True,
-    "gst_registered": True,
-    "max_discount_percent": 20,
-}
+
+
+def demo_visitor(shop_name: str = "Demo shop") -> dict[str, Any]:
+    summary = {"id": "demo", "shop_name": shop_name, "role": "owner"}
+    details = {"is_demo": True, "gst_registered": True, "max_discount_percent": 20}
+    return {"email": None, "shop": summary | details, "shops": [summary]}
 
 
 def use_settings(app: FastAPI, **values: Any) -> None:
@@ -51,8 +51,8 @@ def start(client: TestClient, ip: str | None = IP) -> Any:
 def test_the_first_sign_in_creates_the_demo_shop(client: TestClient, db: Database) -> None:
     response = start(client)
 
-    assert (response.status_code, response.json()) == (200, DEMO_SHOP)
-    assert client.get("/api/me").json() == DEMO_SHOP
+    assert (response.status_code, response.json()) == (200, demo_visitor())
+    assert client.get("/api/me").json() == demo_visitor()
     [shop] = rows(db, "owners")
     assert (shop["id"], shop["is_demo"], shop["google_sub"], shop["email"]) == (
         "demo",
@@ -89,7 +89,7 @@ def test_a_later_sign_in_keeps_the_shop_and_earlier_sessions(
 
     response = start(second)
 
-    assert response.json() == DEMO_SHOP | {"shop_name": "Renamed"}
+    assert response.json() == demo_visitor("Renamed")
     assert rows(db, "owners") == [before]
     assert client.cookies["session"] != second.cookies["session"]
     assert client.get("/api/me").status_code == second.get("/api/me").status_code == 200
@@ -101,9 +101,9 @@ def test_the_session_lasts_24_hours_and_only_its_hash_is_stored(
     response = start(client)
 
     session_id = client.cookies["session"]
-    [session] = rows(db, "sessions")
+    [session] = rows(db, "member_sessions")
     lifetime = datetime.fromisoformat(session["expires_at"]) - datetime.now(UTC)
-    assert session["owner_id"] == "demo"
+    assert (session["user_id"], session["shop_id"], session["demo_role"]) == (None, "demo", "owner")
     assert session["id_hash"] == hashlib.sha256(session_id.encode()).hexdigest()
     assert timedelta(hours=23, minutes=59) < lifetime <= timedelta(hours=24)
     cookie = response.headers["set-cookie"]
@@ -126,13 +126,13 @@ def test_the_deployed_cookie_is_secure_and_host_only(app: FastAPI) -> None:
 def test_other_shops_and_their_sessions_are_unaffected(
     client: TestClient, signed_in: TestClient, db: Database
 ) -> None:
-    [shop], [session] = rows(db, "owners"), rows(db, "sessions")
+    [shop], [session] = rows(db, "owners"), rows(db, "member_sessions")
 
     start(client)
 
     assert shop in rows(db, "owners")
-    assert session in rows(db, "sessions")
-    assert signed_in.get("/api/me").json()["shop_name"] == "Kopi Shop"
+    assert session in rows(db, "member_sessions")
+    assert signed_in.get("/api/me").json()["shop"]["shop_name"] == "Kopi Shop"
 
 
 def test_each_address_can_sign_in_50_times_a_day(client: TestClient, db: Database) -> None:
@@ -145,7 +145,7 @@ def test_each_address_can_sign_in_50_times_a_day(client: TestClient, db: Databas
     assert refused.status_code == 429
     assert refused.json()["error"]["code"] == "LIMIT_REACHED"
     assert "set-cookie" not in refused.headers
-    assert len(rows(db, "sessions")) == 50
+    assert len(rows(db, "member_sessions")) == 50
     assert start(client, "203.0.113.8").status_code == 200
     assert start(client, "2001:db8::7").status_code == 200
     assert sorted(row["count"] for row in rows(db, "usage_counters")) == [1, 1, 50]
@@ -170,7 +170,7 @@ def test_the_address_is_stored_only_as_a_keyed_hash(
     assert len(keys) == 2
     assert first["key"].startswith("demo-sign-in:")
     assert hashlib.sha256(IP.encode()).hexdigest() not in first["key"]
-    for table in ("owners", "sessions", "usage_counters"):
+    for table in ("owners", "member_sessions", "usage_counters"):
         assert IP not in str(rows(db, table))
 
 
@@ -195,7 +195,7 @@ def test_a_sign_in_that_cannot_be_counted_is_refused(
     assert response.json()["error"]["code"] == "INTERNAL_ERROR"
     assert "session" not in client.cookies
     assert reason in caplog.text
-    for table in ("owners", "sessions", "usage_counters"):
+    for table in ("owners", "member_sessions", "usage_counters"):
         assert rows(db, table) == []
 
 
@@ -217,5 +217,5 @@ def test_logs_hold_no_address_key_or_session(
 def test_an_existing_shop_with_the_same_name_is_not_used(client: TestClient, db: Database) -> None:
     run(db, owner(shop_name="Demo shop"))
 
-    assert start(client).json() == DEMO_SHOP
+    assert start(client).json() == demo_visitor()
     assert len(rows(db, "owners")) == 2

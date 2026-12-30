@@ -56,7 +56,9 @@ def test_every_setting_can_be_changed_at_once(signed_in: TestClient) -> None:
 
     assert response.status_code == 200, response.text
     assert response.json() == read(signed_in) == GST_SHOP
-    assert signed_in.get("/api/me").json() == {
+    assert signed_in.get("/api/me").json()["shop"] == {
+        "id": "owner",
+        "role": "owner",
         "shop_name": "Kopi Corner",
         "is_demo": False,
         "gst_registered": True,

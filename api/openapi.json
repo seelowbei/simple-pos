@@ -127,7 +127,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ShopOut"
+                  "$ref": "#/components/schemas/MeOut"
                 }
               }
             }
@@ -192,7 +192,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ShopOut"
+                  "$ref": "#/components/schemas/MeOut"
                 }
               }
             }
@@ -3143,6 +3143,46 @@
         "type": "object",
         "title": "ItemUpdate"
       },
+      "MeOut": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "shop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShopOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shops": {
+            "items": {
+              "$ref": "#/components/schemas/ShopMembershipOut"
+            },
+            "type": "array",
+            "title": "Shops"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "shop",
+          "shops"
+        ],
+        "title": "MeOut",
+        "description": "`shop` is the current one. `email` is null for a visitor of the demo shop."
+      },
       "MethodSales": {
         "properties": {
           "method": {
@@ -4107,6 +4147,13 @@
         ],
         "title": "RefundQuoteOut"
       },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "cashier"
+        ]
+      },
       "SaleLine": {
         "properties": {
           "item_id": {
@@ -4341,11 +4388,40 @@
         "type": "object",
         "title": "SettingsUpdate"
       },
-      "ShopOut": {
+      "ShopMembershipOut": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
           "shop_name": {
             "type": "string",
             "title": "Shop Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "shop_name",
+          "role"
+        ],
+        "title": "ShopMembershipOut"
+      },
+      "ShopOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "shop_name": {
+            "type": "string",
+            "title": "Shop Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
           },
           "is_demo": {
             "type": "boolean",
@@ -4362,7 +4438,9 @@
         },
         "type": "object",
         "required": [
+          "id",
           "shop_name",
+          "role",
           "is_demo",
           "gst_registered",
           "max_discount_percent"

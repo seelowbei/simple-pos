@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter } from "react-router";
 import { expect, test } from "vitest";
 import App from "../../App.tsx";
-import { demoShop } from "../../mocks/handlers/shop.ts";
+import { demoShop, signedInTo } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
@@ -13,7 +13,7 @@ function open(path: string) {
 }
 
 test("the banner shows the environment, and the demo shop in the menus too", async () => {
-  server.use(http.get("/api/me", ({ response }) => response(200).json(demoShop)));
+  server.use(http.get("/api/me", ({ response }) => response(200).json(signedInTo(demoShop))));
   open("/pos");
   expect(await screen.findByText(/^LOCAL ·/)).toBeDefined();
   expect(screen.getByText(/You’re in the shared demo shop/)).toBeDefined();

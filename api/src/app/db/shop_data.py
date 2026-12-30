@@ -28,8 +28,11 @@ def delete_data(owner_id: str, *, is_demo: bool) -> list[Statement]:
     return [Statement(sql, (owner_id, int(is_demo))) for sql in deletes]
 
 
-def delete_account(owner_id: str) -> list[Statement]:
-    """Delete a shop, its data and all its sessions. For the demo shop, this changes nothing."""
+def delete_shop(owner_id: str) -> list[Statement]:
+    """Delete a shop and its data. For the demo shop, this changes nothing.
+
+    Foreign keys remove its memberships and invitations, but not rows in the old `sessions`.
+    """
     return [
         *delete_data(owner_id, is_demo=False),
         Statement(f"DELETE FROM sessions WHERE {OF_SHOP}", (owner_id, 0)),

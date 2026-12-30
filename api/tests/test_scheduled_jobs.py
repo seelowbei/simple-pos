@@ -325,19 +325,24 @@ def test_the_nightly_job_deletes_expired_sessions_and_old_counters(
     shop: TestClient, db: Database
 ) -> None:
     today = singapore_day(datetime.now(UTC))
+    visitor = {"user_id": None, "shop_id": None, "demo_role": "owner"}
+    later = utc_text(datetime.now(UTC) + timedelta(hours=1))
     save(
         db,
-        session(id_hash="expired", expires_at=ago(seconds=1)),
-        session(id_hash="current", expires_at=utc_text(datetime.now(UTC) + timedelta(hours=1))),
+        session(id_hash="expired", expires_at=ago(seconds=1), **visitor),
+        session(id_hash="current", expires_at=later, **visitor),
         usage(key="demo-sign-in:abc"),
         usage(key="demo-sign-in:abc", day=today),
+        owner(id="past", google_sub="past"),
+        Statement("INSERT INTO sessions VALUES ('old', 'past', ?)", (ago(seconds=1),)),
     )
 
     run(db, NIGHTLY)
     run(db, NIGHTLY)
 
-    hashes = {id_hash for (id_hash,) in rows(db, "SELECT id_hash FROM sessions")}
+    hashes = {id_hash for (id_hash,) in rows(db, "SELECT id_hash FROM member_sessions")}
     assert "current" in hashes and "expired" not in hashes
+    assert rows(db, "SELECT * FROM sessions") == []
     assert rows(db, "SELECT day FROM usage_counters") == [(today,)]
 
 

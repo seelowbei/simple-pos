@@ -7,7 +7,7 @@ from fake_kv import FakeKV
 from fake_stripe import FakeStripe, stripe_settings
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from rows import owner, session
+from rows import membership, owner, session, user
 
 from app.clients import http
 from app.config import Settings
@@ -65,8 +65,22 @@ def open_shop(app: FastAPI, db: Database) -> Callable[..., TestClient]:
         shop = {"id": "owner", **values}
         shop.setdefault("google_sub", f"sub-{shop['id']}")
         session_id = f"session-{shop['id']}"
-        saved = session(id_hash=hash_session_id(session_id), owner_id=shop["id"])
-        asyncio.run(db.batch([owner(**shop), saved]))
+        id_hash = hash_session_id(session_id)
+        if shop.get("is_demo"):
+            people = []
+            visitor = {"user_id": None, "demo_role": "owner"}
+        else:
+            visitor = {"user_id": f"user-{shop['id']}"}
+            people = [
+                user(
+                    id=visitor["user_id"],
+                    google_sub=shop["google_sub"],
+                    email=f"{shop['id']}@example.test",
+                ),
+                membership(shop_id=shop["id"], **visitor),
+            ]
+        saved = session(id_hash=id_hash, shop_id=shop["id"], **visitor)
+        asyncio.run(db.batch([owner(**shop), *people, saved]))
         return TestClient(
             app,
             raise_server_exceptions=False,

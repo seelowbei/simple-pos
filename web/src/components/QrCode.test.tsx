@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { expect, test } from "vitest";
 import { createQueryClient } from "../lib/query-client.ts";
 import { drawQr } from "../lib/qr.ts";
-import { demoShop, shop } from "../mocks/handlers/shop.ts";
+import { demoShop, shop, signedInTo } from "../mocks/handlers/shop.ts";
 import { http } from "../mocks/http.ts";
 import { server } from "../mocks/server.ts";
 import { QrCode, SystemPayNowQr } from "./QrCode.tsx";
@@ -17,7 +17,7 @@ function show(children: ReactNode) {
 }
 
 const serveShop = (answer: typeof shop) =>
-  server.use(http.get("/api/me", ({ response }) => response(200).json(answer)));
+  server.use(http.get("/api/me", ({ response }) => response(200).json(signedInTo(answer))));
 
 const failedShop = http.get("/api/me", ({ response }) =>
   response.untyped(HttpResponse.json(null, { status: 404 })),
