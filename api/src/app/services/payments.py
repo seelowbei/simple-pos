@@ -228,9 +228,10 @@ async def close_live_attempt(db: Database, stripe: Stripe, owner_id: str, order_
         return
     try:
         if attempt.payment_intent_id is None:
-            attempt = await _recover(db, stripe, attempt)
-            if attempt is None:
+            recovered = await _recover(db, stripe, attempt)
+            if recovered is None:
                 return
+            attempt = recovered
         intent = await _cancel_or_fetch(stripe, attempt)
     except StripeError as error:
         logger.warning("Closing Stripe attempt failed: %s", error)

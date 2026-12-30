@@ -44,4 +44,5 @@ async def email_copy(
         logger.error("Invoice email failed: %s", error)
         message = "We could not confirm that the email was sent."
         raise AppError(ErrorCode.EMAIL_FAILED, message) from error
-    return MAX_EMAILS - counted.rows[0]["email_count"]
+    emails_used: int = counted.rows[0]["email_count"]
+    return MAX_EMAILS - emails_used

@@ -53,10 +53,10 @@ def calculate_refund(
         raise DomainError(ErrorCode.NOTHING_TO_REFUND, "A $0.00 order cannot be refunded.")
 
     quantities: dict[str, int] = {}
-    for line in requested:
-        if line.qty < 1:
+    for wanted in requested:
+        if wanted.qty < 1:
             raise DomainError(ErrorCode.VALIDATION, "Each quantity must be at least 1.")
-        quantities[line.order_line_id] = quantities.get(line.order_line_id, 0) + line.qty
+        quantities[wanted.order_line_id] = quantities.get(wanted.order_line_id, 0) + wanted.qty
     if not quantities:
         raise DomainError(ErrorCode.VALIDATION, "Choose at least one item to refund.")
     if quantities.keys() - {line.order_line_id for line in order_lines}:

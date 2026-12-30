@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.dependencies import CurrentMember, CurrentSettings, Db, StripeClient
 from app.domain.errors import ErrorCode
+from app.domain.times import from_utc_text
 from app.routers.order_out import order_out
 from app.routers.responses import MEMBER_WRITE, errors
 from app.schemas.orders import OrderOut
@@ -69,7 +70,7 @@ async def pay_paynow(
         method="stripe",
         amount_cents=qr.amount_cents,
         qr_data=qr.qr_data,
-        expires_at=qr.expires_at,
+        expires_at=from_utc_text(qr.expires_at),
     )
 
 

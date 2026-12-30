@@ -1,4 +1,4 @@
-from app.db.database import Database, Statement
+from app.db.database import Database, Row, Statement
 from app.domain.invoice import InvoiceLine, InvoiceRefund, PublicInvoice
 
 
@@ -40,7 +40,7 @@ async def find_public(db: Database, token: str) -> PublicInvoice | None:
     if not invoices.rows:
         return None
     row = invoices.rows[0]
-    flags = {name: bool(row[name]) for name in ("is_demo_shop", "gst_registered")}
+    flags: Row = {name: bool(row[name]) for name in ("is_demo_shop", "gst_registered")}
     return PublicInvoice(
         **row | flags,
         lines=tuple(InvoiceLine(**line) for line in lines.rows),

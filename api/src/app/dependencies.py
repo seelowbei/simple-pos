@@ -12,7 +12,7 @@ from app.db.database import Database
 from app.db.images import ImageFiles
 from app.domain.errors import ErrorCode
 from app.domain.owner import Owner
-from app.domain.user import Member, User
+from app.domain.user import Account, Member, User
 from app.errors import AppError
 from app.services import sessions
 
@@ -95,13 +95,13 @@ async def get_current_user(session_id: SessionId, db: Db) -> User:
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-async def get_unlocked_user(user: CurrentUser) -> User:
-    if user.id is None:
+async def get_unlocked_user(user: CurrentUser) -> Account:
+    if user.id is None or user.email is None:
         raise AppError(ErrorCode.DEMO_LOCKED, "This cannot be changed in the demo shop.")
-    return user
+    return Account(id=user.id, email=user.email)
 
 
-UnlockedUser = Annotated[User, Depends(get_unlocked_user)]
+UnlockedUser = Annotated[Account, Depends(get_unlocked_user)]
 
 
 async def get_current_member(user: CurrentUser) -> Member:

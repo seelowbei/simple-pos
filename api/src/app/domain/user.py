@@ -17,6 +17,14 @@ class User:
 
 
 @dataclass(frozen=True, slots=True)
+class Account:
+    """A person who signed in with Google, so never a demo visitor."""
+
+    id: str
+    email: str
+
+
+@dataclass(frozen=True, slots=True)
 class Member:
     """The owner or a cashier of the current shop. A demo visitor has no `user_id`."""
 

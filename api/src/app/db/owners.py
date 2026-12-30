@@ -99,7 +99,8 @@ def update_settings(owner_id: str, changes: dict[str, Param]) -> Statement:
 
 
 def to_settings(row: Row) -> ShopSettings:
-    return ShopSettings(**row | {"gst_registered": bool(row["gst_registered"])})
+    flags: Row = {"gst_registered": bool(row["gst_registered"])}
+    return ShopSettings(**row | flags)
 
 
 def is_gst_incomplete(error: ConstraintError) -> bool:

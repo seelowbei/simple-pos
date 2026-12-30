@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Query
@@ -6,6 +7,7 @@ from app.dependencies import CurrentMember, CurrentOwner, CurrentSettings, Db, S
 from app.domain.errors import ErrorCode
 from app.domain.order import OrderSummary, format_invoice_no, format_order_no
 from app.domain.pricing import Cart, CartLine
+from app.domain.times import from_utc_text
 from app.routers.order_out import order_out, warning_out
 from app.routers.responses import MEMBER_READ, MEMBER_WRITE, OWNER_READ, errors
 from app.schemas.common import IdempotencyKey, Totals
@@ -58,10 +60,7 @@ def quote_out(quoted: QuotedCart) -> QuoteOut:
         )
         if priced
         else None,
-        problems=[
-            CartProblem(code=problem.code, message=problem.message, item_id=problem.item_id)
-            for problem in quote.problems
-        ],
+        problems=[CartProblem(**asdict(problem)) for problem in quote.problems],
     )
 
 
@@ -74,8 +73,8 @@ def summary_out(order: OrderSummary) -> OrderSummaryOut:
         payment_method=order.payment_method,
         total_cents=order.total_cents,
         refunded_cents=order.refunded_cents,
-        created_at=order.created_at,
-        paid_at=order.paid_at,
+        created_at=from_utc_text(order.created_at),
+        paid_at=from_utc_text(order.paid_at) if order.paid_at else None,
         sold_by=order.sold_by,
     )
 

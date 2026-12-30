@@ -6,6 +6,7 @@ from app.dependencies import CurrentSettings, Db, MailjetClient
 from app.domain.errors import ErrorCode
 from app.domain.invoice import PublicInvoice
 from app.domain.order import format_invoice_no
+from app.domain.times import from_utc_text
 from app.routers.responses import errors
 from app.schemas.common import Totals
 from app.schemas.invoices import (
@@ -52,7 +53,7 @@ async def email_public_invoice(
 def _invoice_out(invoice: PublicInvoice) -> InvoiceOut:
     return InvoiceOut(
         invoice_no=format_invoice_no(invoice.invoice_no),
-        issued_at=invoice.issued_at,
+        issued_at=from_utc_text(invoice.issued_at),
         is_demo_shop=invoice.is_demo_shop,
         shop_name=invoice.shop_name,
         shop_address=invoice.shop_address,
@@ -80,7 +81,7 @@ def _invoice_out(invoice: PublicInvoice) -> InvoiceOut:
         payment_method=invoice.payment_method,
         refunds=[
             InvoiceRefundOut(
-                created_at=refund.created_at,
+                created_at=from_utc_text(refund.created_at),
                 amount_cents=refund.amount_cents,
                 gst_cents=refund.gst_cents,
             )

@@ -18,7 +18,7 @@ async def me_out(db: Database, user: User) -> MeOut:
             gst_registered=shop.gst_registered,
             max_discount_percent=shop.max_discount_percent,
         )
-        if shop
+        if shop and user.role
         else None,
         shops=[
             ShopMembershipOut(id=member.shop_id, shop_name=member.shop_name, role=member.role)
