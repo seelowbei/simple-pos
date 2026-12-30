@@ -33,9 +33,10 @@ export async function runSchedule(page: Page, cron: string) {
   expect(answer.status()).toBe(200);
 }
 
-/** Put one item in a new sale and press Pay. */
-export async function startPayment(page: Page, item: string) {
+/** Put one item in a new sale, press Pay and choose PayNow. */
+export async function startPayNow(page: Page, item: string) {
   await page.goto("/pos");
   await page.getByRole("main").getByRole("button", { name: item }).first().click();
   await page.getByRole("button", { name: /^Pay \$/ }).click();
+  await page.getByRole("tab", { name: "PayNow" }).click();
 }

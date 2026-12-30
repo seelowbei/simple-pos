@@ -61,12 +61,15 @@ At the same width, the payment page drops the order summary and shows the number
 
 | Screen | Contents |
 | --- | --- |
+| Choose a method | Amount, "How is the customer paying?", PayNow and Cash |
 | PayNow | Amount, QR and payment status, with "Check payment" and "New QR" at the bottom |
 | Shop's own QR | Amount, QR, "Demo: do not pay" in the demo shop only, and the bank app reminder, with "Payment received" at the bottom |
 | Cash | Amount to pay, cash received, quick amounts and a keypad, with the change and "Record cash payment" at the bottom |
 | Payment done | Amount paid, change to give and the invoice QR, with "New sale" at the bottom |
 
-- PayNow and Cash are tabs at the top. The app picks which PayNow QR to show, using the rules in [payments.md](payments.md).
+- The page first shows the amount and asks "How is the customer paying?", with PayNow and Cash as two large buttons and neither selected. After the choice they become tabs at the top. This applies at every width.
+- If PayNow cannot be used, the page opens on Cash.
+- The app picks which PayNow QR to show, using the rules in [payments.md](payments.md).
 - "Cancel order" in the header replaces "Cancel and edit cart" and returns to the current sale. There is no back arrow, because leaving this page cancels the order.
 - The cash field uses the keypad on the page and does not open the phone's keyboard, which would cover the change and the main button.
 

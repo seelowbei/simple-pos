@@ -9,7 +9,7 @@ An order is `pending`, then `paid` or `cancelled`. Every payment method ends in 
 | System PayNow QR | Cashier, after checking the shop's bank app | PayNow details saved, total > $0 |
 | None | The page, automatically | Total is $0 |
 
-**Which QR to show:** Stripe if it is ready and the total is at least $0.50; otherwise the system QR if PayNow details are saved; otherwise PayNow is disabled with a link to payment settings. If Stripe fails, the cashier may choose the system QR once the Stripe attempt is closed.
+**Which QR to show:** Stripe if it is ready and the total is at least $0.50; otherwise the system QR if PayNow details are saved; otherwise PayNow is disabled with a link to payment settings. A QR is made only after the cashier chooses PayNow. If Stripe fails, the cashier may choose the system QR once the Stripe attempt is closed.
 
 ## Stripe PayNow
 
@@ -119,7 +119,7 @@ This layout is from general knowledge of the format, not a checked source. The b
 - A mobile number has 8 digits after `+65`. A UEN has 9 to 13 letters and digits. Spaces and hyphens are removed, and nothing checks that the number is registered for PayNow.
 - The demo shop's number comes from `DEMO_PAYNOW_TYPE` and `DEMO_PAYNOW_VALUE`, and is not saved in its database row. If they are missing or do not match, it has no system QR.
 - `confirm-paynow` works only after a system QR was shown, and never while a Stripe attempt is live. Without a QR shown it returns `PAYNOW_UNAVAILABLE`.
-- When the cashier leaves a system QR, the page asks them to check that no transfer arrived.
+- When the cashier leaves a system QR that was shown, the page asks them to check that no transfer arrived.
 
 ## Unpaid orders
 
