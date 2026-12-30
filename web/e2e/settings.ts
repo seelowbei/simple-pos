@@ -7,4 +7,5 @@ export const SHOPS = {
   coreSale: "end-to-end-core-sale",
   ownQr: "end-to-end-own-qr",
   stripe: "end-to-end-stripe",
+  promos: "end-to-end-promos",
 };
