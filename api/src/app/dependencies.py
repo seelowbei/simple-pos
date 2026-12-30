@@ -35,6 +35,10 @@ async def get_google(settings: CurrentSettings) -> Google:
     return Google(settings)
 
 
+async def get_client_ip(request: Request) -> str | None:
+    return request.headers.get("cf-connecting-ip")
+
+
 async def get_session_id(request: Request, settings: CurrentSettings) -> str:
     """Check the `Origin` of a request that changes data, then read the session cookie."""
     if request.method not in READ_METHODS and request.headers.get("origin") != settings.app_origin:
@@ -46,6 +50,7 @@ async def get_session_id(request: Request, settings: CurrentSettings) -> str:
 
 
 GoogleClient = Annotated[Google, Depends(get_google)]
+ClientIp = Annotated[str | None, Depends(get_client_ip)]
 SessionId = Annotated[str, Depends(get_session_id)]
 
 
