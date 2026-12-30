@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 import pytest
 
 from app.domain.errors import DomainError
-from app.domain.pricing import CartLine, PricedCart, Promo, price_cart
+from app.domain.pricing import CartLine, PricedCart, Promo, quote_cart
 from app.domain.refunds import PaidLine, Refund, RefundRequestLine, calculate_refund, line_refund
 
 NOW = datetime(2026, 12, 30, 4, 0, tzinfo=UTC)
@@ -44,7 +44,7 @@ class PaidOrder:
 
 
 def example_order(gst_rate_bp: int | None = 900, promo_cents: int = 500) -> PaidOrder:
-    cart = price_cart(
+    cart = quote_cart(
         [CartLine("a", 2), CartLine("b", 1)],
         {"a": 1500, "b": 2000},
         discount_percent=10,
@@ -52,7 +52,7 @@ def example_order(gst_rate_bp: int | None = 900, promo_cents: int = 500) -> Paid
         promo=Promo(type="fixed", value=promo_cents),
         gst_rate_bp=gst_rate_bp,
         now=NOW,
-    )
+    ).priced
     return PaidOrder(cart, gst_rate_bp)
 
 
@@ -122,7 +122,7 @@ def test_random_refund_orders_add_up() -> None:
     for _ in range(1000):
         prices = {f"item-{n}": rng.randint(1, 1000) for n in range(rng.randint(1, 8))}
         rate_bp = rng.choice([None, 0, 700, 900, 10_000])
-        cart = price_cart(
+        cart = quote_cart(
             [CartLine(item_id, rng.randint(1, 6)) for item_id in prices],
             prices,
             discount_percent=rng.randint(0, 90),
@@ -130,7 +130,7 @@ def test_random_refund_orders_add_up() -> None:
             promo=rng.choice([None, Promo(type="percent", value=rng.randint(1, 90))]),
             gst_rate_bp=rate_bp,
             now=NOW,
-        )
+        ).priced
         if cart.total_cents == 0:
             continue
         order = PaidOrder(cart, rate_bp)

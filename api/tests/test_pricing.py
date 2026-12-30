@@ -8,11 +8,12 @@ from app.domain.errors import DomainError
 from app.domain.gst import included_gst
 from app.domain.pricing import (
     CartLine,
+    CartQuote,
     PricedCart,
     Promo,
     merge_lines,
     normalize_promo_code,
-    price_cart,
+    quote_cart,
     split_total,
 )
 
@@ -27,7 +28,10 @@ def price(lines: list[tuple[str, int]], prices: dict[str, int], **options: Any) 
         "gst_rate_bp": 900,
         "now": NOW,
     }
-    return price_cart([CartLine(*line) for line in lines], prices, **(defaults | options))
+    quote = quote_cart([CartLine(*line) for line in lines], prices, **(defaults | options))
+    if quote.priced is None:
+        raise DomainError(quote.problems[0].code, quote.problems[0].message)
+    return quote.priced
 
 
 def error_code(lines: list[tuple[str, int]], prices: dict[str, int], **options: Any) -> str:
@@ -89,6 +93,42 @@ def test_a_bad_quantity_is_rejected_before_merging(qty: int) -> None:
 
 def test_an_item_without_a_price_is_unavailable() -> None:
     assert error_code([("a", 1), ("gone", 1)], {"a": 100}) == "ITEM_UNAVAILABLE"
+
+
+def quote(lines: list[tuple[str, int]], prices: dict[str, int], **options: Any) -> CartQuote:
+    defaults = {"discount_percent": 0, "max_discount_percent": 20, "promo": None}
+    cart = [CartLine(*line) for line in lines]
+    return quote_cart(cart, prices, gst_rate_bp=None, now=NOW, **(defaults | options))
+
+
+def test_a_quote_lists_every_problem_at_once() -> None:
+    result = quote(
+        [("a", 1), ("gone", 1), ("lost", 1)],
+        {"a": 100},
+        discount_percent=21,
+        promo_code="NOPE",
+    )
+
+    assert [(problem.code, problem.item_id) for problem in result.problems] == [
+        ("ITEM_UNAVAILABLE", "gone"),
+        ("ITEM_UNAVAILABLE", "lost"),
+        ("DISCOUNT_TOO_HIGH", None),
+        ("PROMO_INVALID", None),
+    ]
+    assert result.priced is None
+    assert [line.item_id for line in result.lines] == ["a"]
+
+
+def test_the_minimum_spend_waits_until_every_item_is_available() -> None:
+    lines, prices = [("a", 1), ("gone", 1)], {"a": 100}
+    minimum = Promo(type="fixed", value=100, min_spend_cents=1000)
+    inactive = Promo(type="fixed", value=100, active=False)
+
+    def codes(promo: Promo) -> list[str]:
+        return [problem.code for problem in quote(lines, prices, promo=promo).problems]
+
+    assert codes(minimum) == ["ITEM_UNAVAILABLE"]
+    assert codes(inactive) == ["ITEM_UNAVAILABLE", "PROMO_INVALID"]
 
 
 def test_the_discount_limit() -> None:

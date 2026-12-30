@@ -21,6 +21,15 @@ class CartLine:
 
 
 @dataclass(frozen=True, slots=True)
+class Cart:
+    """What the cashier asked for. The server adds the prices."""
+
+    lines: tuple[CartLine, ...]
+    discount_percent: int = 0
+    promo_code: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Promo:
     type: Literal["percent", "fixed"]
     value: int
@@ -51,6 +60,35 @@ class PricedCart:
     gst_cents: int
 
 
+@dataclass(frozen=True, slots=True)
+class QuotedLine:
+    item_id: str
+    unit_price_cents: int
+    qty: int
+
+    @property
+    def amount_cents(self) -> int:
+        return self.unit_price_cents * self.qty
+
+
+@dataclass(frozen=True, slots=True)
+class CartProblem:
+    """`item_id` is set only when the problem is one item."""
+
+    code: str
+    message: str
+    item_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CartQuote:
+    """`priced` is None while there are problems. Unavailable items are left out of `lines`."""
+
+    lines: tuple[QuotedLine, ...]
+    priced: PricedCart | None
+    problems: tuple[CartProblem, ...]
+
+
 def normalize_promo_code(code: str) -> str:
     return code.upper()
 
@@ -68,7 +106,7 @@ def merge_lines(lines: Iterable[CartLine]) -> tuple[CartLine, ...]:
     return tuple(CartLine(item_id, qty) for item_id, qty in quantities.items())
 
 
-def promo_discount(promo: Promo, subtotal_cents: int, remaining_cents: int, now: datetime) -> int:
+def check_promo_is_usable(promo: Promo, now: datetime) -> None:
     today = _singapore_day(now)
     if not promo.active:
         raise DomainError("PROMO_INVALID", "This code is not active.")
@@ -78,6 +116,10 @@ def promo_discount(promo: Promo, subtotal_cents: int, remaining_cents: int, now:
         raise DomainError("PROMO_INVALID", "This code has ended.")
     if promo.max_uses is not None and promo.used_count >= promo.max_uses:
         raise DomainError("PROMO_USED_UP", "This code has reached its limit.")
+
+
+def promo_discount(promo: Promo, subtotal_cents: int, remaining_cents: int, now: datetime) -> int:
+    check_promo_is_usable(promo, now)
     if subtotal_cents < promo.min_spend_cents:
         minimum = format_cents(promo.min_spend_cents)
         raise DomainError("PROMO_INVALID", f"This code needs a subtotal of at least {minimum}.")
@@ -99,7 +141,7 @@ def split_total(total_cents: int, gross_cents: Sequence[int]) -> list[int]:
     return shares
 
 
-def price_cart(
+def quote_cart(
     lines: Iterable[CartLine],
     unit_prices: Mapping[str, int],
     *,
@@ -108,35 +150,57 @@ def price_cart(
     promo: Promo | None,
     gst_rate_bp: int | None,
     now: datetime,
-) -> PricedCart:
-    """Price a cart. `unit_prices` holds the price in cents of each item that is on sale."""
-    merged = merge_lines(lines)
-    if any(line.item_id not in unit_prices for line in merged):
-        raise DomainError("ITEM_UNAVAILABLE", "An item in the cart is no longer on sale.")
+    promo_code: str | None = None,
+) -> CartQuote:
+    """Price a cart, or list everything that stops it from being sold.
+
+    `unit_prices` holds the price in cents of each item that is on sale. A `promo_code` without
+    its `promo` is a code that was not found.
+    """
     if discount_percent < 0:
         raise DomainError("VALIDATION", "The discount cannot be negative.")
+    merged = merge_lines(lines)
+    quoted = tuple(
+        QuotedLine(line.item_id, unit_prices[line.item_id], line.qty)
+        for line in merged
+        if line.item_id in unit_prices
+    )
+    problems = [
+        CartProblem("ITEM_UNAVAILABLE", "This item is no longer on sale.", line.item_id)
+        for line in merged
+        if line.item_id not in unit_prices
+    ]
+    has_every_item = not problems
     if discount_percent > max_discount_percent:
-        raise DomainError(
-            "DISCOUNT_TOO_HIGH", f"The discount can be at most {max_discount_percent}%."
-        )
+        message = f"The discount can be at most {max_discount_percent}%."
+        problems.append(CartProblem("DISCOUNT_TOO_HIGH", message))
 
-    gross = [unit_prices[line.item_id] * line.qty for line in merged]
-    subtotal = sum(gross)
+    subtotal = sum(line.amount_cents for line in quoted)
     discount = div_round(subtotal * discount_percent, 100)
     remaining = subtotal - discount
-    promo_cents = promo_discount(promo, subtotal, remaining, now) if promo else 0
-    total = remaining - promo_cents
-    if total > MAX_TOTAL_CENTS:
-        raise DomainError(
-            "ORDER_TOO_LARGE", f"The total can be at most {format_cents(MAX_TOTAL_CENTS)}."
-        )
+    promo_cents = 0
+    try:
+        if promo is None and promo_code is not None:
+            raise DomainError("PROMO_INVALID", "This code is not valid.")
+        if promo is not None and has_every_item:
+            promo_cents = promo_discount(promo, subtotal, remaining, now)
+        elif promo is not None:
+            check_promo_is_usable(promo, now)
+    except DomainError as error:
+        problems.append(CartProblem(error.code, error.message))
 
-    return PricedCart(
+    total = remaining - promo_cents
+    if not problems and total > MAX_TOTAL_CENTS:
+        message = f"The total can be at most {format_cents(MAX_TOTAL_CENTS)}."
+        problems.append(CartProblem("ORDER_TOO_LARGE", message))
+    if problems:
+        return CartQuote(lines=quoted, priced=None, problems=tuple(problems))
+
+    shares = split_total(total, [line.amount_cents for line in quoted])
+    priced = PricedCart(
         lines=tuple(
-            PricedLine(line_no, line.item_id, unit_prices[line.item_id], line.qty, net)
-            for line_no, (line, net) in enumerate(
-                zip(merged, split_total(total, gross), strict=True), start=1
-            )
+            PricedLine(line_no, line.item_id, line.unit_price_cents, line.qty, net)
+            for line_no, (line, net) in enumerate(zip(quoted, shares, strict=True), start=1)
         ),
         subtotal_cents=subtotal,
         discount_cents=discount,
@@ -144,6 +208,7 @@ def price_cart(
         total_cents=total,
         gst_cents=included_gst(total, gst_rate_bp),
     )
+    return CartQuote(lines=quoted, priced=priced, problems=())
 
 
 def _singapore_day(moment: datetime) -> date:
