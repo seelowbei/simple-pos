@@ -43,5 +43,9 @@ async def end_session(db: Database, session_id: str) -> None:
     await db.batch([sessions.delete(hash_session_id(session_id))])
 
 
+async def end_all_sessions(db: Database, user_id: str) -> None:
+    await db.batch(sessions.delete_all_of_user(user_id))
+
+
 async def delete_expired(db: Database) -> None:
     await db.batch(sessions.delete_expired(utc_text(datetime.now(UTC))))

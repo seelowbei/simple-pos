@@ -18,6 +18,7 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 | `GET /auth/google/callback` | P | Create or find the owner, start a session |
 | `POST /auth/demo` | P | Start a demo shop session; takes an optional `{"role": "cashier"}`, `owner` by default |
 | `POST /auth/logout` | S | End the session |
+| `POST /auth/logout-everywhere` | S | End all the person's sessions, including this one. Not available in the demo shop |
 | `GET /me` | S | The signed-in person, the [current shop](#me) and all their shops |
 | `DELETE /me` | S | Delete the account and all its data; takes `{"confirm": "DELETE"}`. Not available in the demo shop |
 | `POST /me/invitations/{id}/accept` | S | Join the shop as a cashier and switch to it |
@@ -70,7 +71,7 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 
 - **Requests:** unknown fields are refused, so a price sent by mistake is an error. Amounts and quantities must be whole JSON numbers.
 - **PATCH:** a field that is left out stays the same. `null` clears an optional field and is refused for a required one.
-- **Success status:** 201 for a new item, promo code, order, refund, invitation or own shop, including a repeat with the same `Idempotency-Key`; 204 for logout, deleting the account, cancelling an invitation and removing a cashier; 302 for Google login; 200 for the rest.
+- **Success status:** 201 for a new item, promo code, order, refund, invitation or own shop, including a repeat with the same `Idempotency-Key`; 204 for both logouts, deleting the account, cancelling an invitation and removing a cashier; 302 for Google login; 200 for the rest.
 - **DELETE:** for items and promo codes, returns the updated record, because nothing is really deleted.
 - **Amounts:** discounts and refunds are positive numbers. The page adds the minus sign. Only net figures in the report can be negative.
 - **Dates:** times are UTC. `from`, `to` and promo dates are Singapore days, `YYYY-MM-DD`, both inclusive.

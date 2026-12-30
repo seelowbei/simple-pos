@@ -122,6 +122,18 @@ async def logout(
     clear_cookie(response, settings, SESSION)
 
 
+@router.post(
+    "/auth/logout-everywhere",
+    status_code=204,
+    responses=errors(*PERSON_WRITE, ErrorCode.DEMO_LOCKED),
+)
+async def logout_everywhere(
+    response: Response, settings: CurrentSettings, db: Db, user: UnlockedUser
+) -> None:
+    await sessions.end_all_sessions(db, user.id)
+    clear_cookie(response, settings, SESSION)
+
+
 @router.get("/me", responses=errors(*PERSON_READ))
 async def get_me(user: CurrentUser, db: Db) -> MeOut:
     return await me_out(db, user)
