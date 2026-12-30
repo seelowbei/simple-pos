@@ -8,4 +8,8 @@ export const SHOPS = {
   ownQr: "end-to-end-own-qr",
   stripe: "end-to-end-stripe",
   promos: "end-to-end-promos",
+  refunds: "end-to-end-refunds",
+  report: "end-to-end-report",
+  invoiceEmail: "end-to-end-invoice-email",
+  oldOrders: "end-to-end-old-orders",
 };
