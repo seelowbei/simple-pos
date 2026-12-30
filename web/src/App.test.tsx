@@ -1,8 +1,80 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { HttpResponse } from "msw";
+import { createMemoryRouter } from "react-router";
 import { expect, test } from "vitest";
 import App from "./App.tsx";
+import { http } from "./mocks/http.ts";
+import { server } from "./mocks/server.ts";
+import { routes } from "./router.tsx";
 
-test("shows the hello world heading", () => {
-  render(<App />);
-  expect(screen.getByRole("heading", { name: "Hello world" })).toBeDefined();
+function open(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<App router={router} />);
+  return router;
+}
+
+const topMenu = async () => within(await screen.findByRole("navigation", { name: "Main" }));
+
+test.each([
+  ["/pos", "Sell"],
+  ["/pay/order-1048", "Payment"],
+  ["/done/order-1048", "Payment done"],
+  ["/orders", "Orders"],
+  ["/items", "Items"],
+  ["/promos", "Promos"],
+  ["/reports", "Reports"],
+  ["/settings", "Settings"],
+  ["/settings/payments", "Payment settings"],
+  ["/nothing-here", "Page not found"],
+])("%s shows %s with the menus", async (path, title) => {
+  open(path);
+  expect(await screen.findAllByRole("heading", { level: 1, name: title })).not.toHaveLength(0);
+  expect((await topMenu()).getAllByRole("link")).toHaveLength(6);
+  expect(screen.getByRole("button", { name: "Menu" })).toBeDefined();
+});
+
+test.each([
+  ["/login", "Sign in"],
+  ["/invoice#token", "Invoice"],
+])("%s has no cashier menu", async (path, title) => {
+  open(path);
+  expect(await screen.findByRole("heading", { level: 1, name: title })).toBeDefined();
+  expect(screen.queryByRole("navigation")).toBeNull();
+});
+
+test("the home page goes to the sale page", async () => {
+  const router = open("/");
+  await topMenu();
+  expect(router.state.location.pathname).toBe("/pos");
+});
+
+test("the menu shows the shop name and opens pages", async () => {
+  const router = open("/pos");
+  expect(await screen.findByText("Tiong Lane Cafe")).toBeDefined();
+  await userEvent.click((await topMenu()).getByRole("link", { name: "Orders" }));
+  expect(await screen.findAllByRole("heading", { level: 1, name: "Orders" })).toHaveLength(2);
+  expect(router.state.location.pathname).toBe("/orders");
+});
+
+test("the menu still works when the shop does not load", async () => {
+  server.use(
+    http.get("/api/me", ({ response }) =>
+      response.untyped(
+        HttpResponse.json(
+          { error: { code: "NOT_IMPLEMENTED", message: "Not built yet." } },
+          { status: 501 },
+        ),
+      ),
+    ),
+  );
+  open("/pos");
+  expect(await screen.findByText("POS Demo")).toBeDefined();
+});
+
+test("signing out goes to the login page", async () => {
+  const router = open("/pos");
+  await userEvent.click((await topMenu()).getByRole("button", { name: "Sign out" }));
+  expect(await screen.findByRole("heading", { name: "Sign in" })).toBeDefined();
+  expect(router.state.location.pathname).toBe("/login");
 });

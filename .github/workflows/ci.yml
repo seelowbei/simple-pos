@@ -57,6 +57,7 @@ jobs:
         working-directory: web
         run: |
           pnpm install --frozen-lockfile
+          pnpm api-types:check
           pnpm lint
           pnpm test
           pnpm format:check
