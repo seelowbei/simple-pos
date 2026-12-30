@@ -41,11 +41,11 @@ Done on 30 Dec 2026 with temporary routes, since removed. They ran locally and o
 | Cron, one KV write | 11 | |
 | Google login, payment check | | |
 
-**Result: over the limit.** Almost every test used more than the 10 ms that Workers Free allows. Cloudflare completed every request anyway, with no CPU errors. The plan rule below means moving to Workers Paid, which is the maintainer's step.
+**Result: over the limit.** Almost every test used more than the 10 ms that Workers Free allows. Cloudflare completed every request anyway, with no CPU errors. The maintainer will therefore move to Workers Paid after the backend and frontend tasks and before integration. Until then, staging may fail some requests with a CPU limit error (1102).
 
 **Measuring CPU time:** `wrangler tail --env staging --format json` gives `cpuTime` in milliseconds for each request. It missed some requests. Leave out query strings and headers when saving its output, because the Google callback address holds a login code.
 
-**Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run. If any route or job goes over it or fails with a CPU error, move to Workers Paid. Check again after steps 2 and 5, because real pages do more work than the test. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
+**Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run. The hosting test went over it, so integration needs Workers Paid. If staging fails too often to test the backend tasks before then, move earlier. Check CPU time again after steps 2 and 5, because real pages do more work than the test. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
 
 **Size:** on 29 Dec 2026 the scaffold's upload was 9.8 MiB uncompressed, almost all Python packages. The [limit](https://developers.cloudflare.com/workers/platform/limits/) is 64 MiB uncompressed on both plans, with no compressed limit.
 
