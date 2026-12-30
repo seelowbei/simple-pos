@@ -168,9 +168,9 @@ Items without an image, and images that fail to load, show the first letter of t
 
 The top level is for local development only, and custom domains are managed by Pulumi. See [environments.md](environments.md) and [infrastructure.md](infrastructure.md).
 
-In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test must confirm that one entrypoint can serve both.
+In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test confirmed that one entrypoint can serve both, by subclassing it: `class Default(asgi.entrypoint(app))`.
 
-**Secrets**, set separately in each environment: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE`, `DEMO_STRIPE_ACCOUNT_ID`. `HOSTING_TEST_KEY` is temporary, for [the hosting test](../hosting-test.md).
+**Secrets**, set separately in each environment: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE`, `DEMO_STRIPE_ACCOUNT_ID`.
 
 The app refuses to use a Stripe key that is not a test key.
 

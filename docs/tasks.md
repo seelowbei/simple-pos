@@ -38,13 +38,13 @@ Agents write the code and exact steps. They never see secrets or apply changes.
   - Maintainer: fill in the local file and set the staging Worker secrets, including the IP hash key, demo PayNow number and email allowlist.
 - [x] **S7 HTTPS redirect**
   - Maintainer: add the rule for both addresses in the `cellow-space` project, which owns it.
-- [ ] **S8 Hosting test**
-  - Agent: add small test routes for Google, Stripe PayNow, the webhook, Mailjet, KV, D1 rollback and cron. Record CPU time, then remove the routes. The routes are built; see [hosting-test.md](hosting-test.md).
+- [x] **S8 Hosting test**
+  - Agent: add small test routes for Google, Stripe PayNow, the webhook, Mailjet, KV, D1 rollback and cron. Record CPU time, then remove the routes.
   - Maintainer: run the logins and payments on staging.
 
 S1 to S5 and S7 can run in any order. S6 collects the values from S3 to S5. S8 needs everything except S7. Production's Google, Stripe and Mailjet setup waits until milestone M1 works on staging.
 
-**Gate:** S8 shows whether Workers Free is enough, whether the server can confirm a PayNow payment without Stripe.js, and whether Python Workers are stable enough. The foundation and B5 can start before it finishes, at the risk of rework in `db/` if Python Workers fail. Other backend tasks wait for it.
+**Gate:** S8 showed that the server can confirm a PayNow payment without Stripe.js and that Python Workers are stable enough, but that Workers Free is not enough. The results are in [delivery.md](spec/delivery.md#step-1-hosting-test). The maintainer decides on Workers Paid before B1.
 
 ## 2. Foundation
 

@@ -14,13 +14,12 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task list, with what each task needs, is `docs/tasks.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** build step 1, the hosting test in `docs/spec/delivery.md`, is in progress. Its temporary routes are in `api/src/app/hosting_test.py`; `docs/hosting-test.md` has the steps, results and removal list. The backend scaffold runs locally and on staging. Every endpoint is defined, with its schemas and `openapi.json`, but all except health return 501. Production has an empty Worker and database, with no code or domain. The web base in `web/` is done: routing with placeholder pages, both menus, the shared components, a typed API client and mocks for every endpoint the app calls. The staging workflow builds and deploys it with the API, but only the login page is built so far. The full D1 schema is one migration, with a query and `batch()` layer in `api/src/app/db/`, but no feature uses it yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** build step 1, the hosting test, is done; the results are in `docs/spec/delivery.md`. It found Workers Free too small, so the maintainer decides on Workers Paid before B1. The backend scaffold runs locally and on staging. Every endpoint is defined, with its schemas and `openapi.json`, but all except health return 501. Production has an empty Worker and database, with no code or domain. The web base in `web/` is done: routing with placeholder pages, both menus, the shared components, a typed API client and mocks for every endpoint the app calls. The staging workflow builds and deploys it with the API, but only the login page is built so far. The full D1 schema is one migration, with a query and `batch()` layer in `api/src/app/db/`, but no feature uses it yet. Do not start later build steps unless asked. Update this paragraph when a step is finished.
 
 ## Layout
 
 ```text
 docs/tasks.md        tasks for every feature, in order
-docs/hosting-test.md S8 steps and results; deleted when S8 ends
 docs/setup.md        steps for the accounts and services (Google, Stripe, Mailjet)
 docs/spec/           decisions, architecture, environments, infrastructure, data model, rules, payments, API, security, design, delivery
 docs/brand/          app logo: SVG master and the PNG for the Google sign-in screen

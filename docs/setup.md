@@ -13,7 +13,7 @@ Checked against the linked docs on 29 Dec 2026. Dashboards change, so button nam
 | 3 | [S3 Google](#s3-google) | Done; both sign-ins tested |
 | 4 | [S4 Stripe](#s4-stripe) | Done; the staging Worker has its values, and local forwarding was tested |
 | 5 | [S7 HTTPS redirect](#s7-https-redirect) | Done; staging redirects to HTTPS |
-| 6 | [S6 Secrets](#s6-secrets) | Done; every name is set in local and staging, and S8 tests the values |
+| 6 | [S6 Secrets](#s6-secrets) | Done; every name is set in local and staging, and S8 tested them on staging |
 
 ## Where values go
 
@@ -108,7 +108,7 @@ Local and staging share one sandbox. Stripe's docs allow [up to five](https://do
 1. In the [Stripe Dashboard](https://dashboard.stripe.com/), click the account picker > **Switch to sandbox** > **Create sandbox**.
 2. Enter a name.
 3. If your live account is in Singapore, leave **Copy live account to sandbox** on. If not, turn it off, and choose Singapore as the country. PayNow needs a Singapore account; if it is listed in part B step 3, the country is right.
-4. Open [API keys](https://dashboard.stripe.com/apikeys) and create two **secret keys**, one named `local` and one named `staging`. Both must start with `sk_test_`.
+4. Open [API keys](https://dashboard.stripe.com/apikeys) and create two **secret keys**, one named `local` and one named `staging`. Both must start with `sk_test_`. A restricted key (`rk_test_`) fails with `more_permissions_required` unless it also has permissions for connected accounts. On 30 Dec 2026 the local key was still restricted and refused; fix it before B8.
 
 **Keep:** `STRIPE_SECRET_KEY`
 
@@ -124,7 +124,7 @@ Local and staging share one sandbox. Stripe's docs allow [up to five](https://do
 
 **Not confirmed:** the exact questions in step 1, which the docs do not show.
 
-**PayNow in a sandbox:** [Stripe supports it](https://docs.stripe.com/payments/paynow/accept-a-payment?payment-ui=direct-api#testing). A phone's normal QR scanner opens a Stripe test page, where the payment can be approved or failed. No money moves. S8 tests this with a shop's account.
+**PayNow in a sandbox:** [Stripe supports it](https://docs.stripe.com/payments/paynow/accept-a-payment?payment-ui=direct-api#testing). A phone's normal QR scanner opens a Stripe test page, where the payment can be approved or failed. No money moves. S8 did this on staging with the demo shop's account.
 
 ### C. Add the demo shop's account
 
@@ -173,7 +173,7 @@ For staging only:
 
 **Keep:** `STRIPE_WEBHOOK_SECRET` for staging
 
-**It worked if** the destination is active, with four events from connected accounts. Deliveries fail with 404 until S8 adds the route, which is expected.
+**It worked if** the destination is active, with four events from connected accounts. Deliveries fail with 501 until B8 builds the route, which is expected.
 
 ### E. Local forwarding
 
@@ -208,7 +208,7 @@ Local needs no webhook in the Dashboard.
 
 **Keep:** `STRIPE_WEBHOOK_SECRET` for local
 
-**It worked if** the command says "Ready!" and, after you change something small on the local demo account, shows an `account.updated` event. The app answers 404, or nothing if it is not running, until S8.
+**It worked if** the command says "Ready!" and, after you change something small on the local demo account, shows an `account.updated` event. The app answers 501, or nothing if it is not running, until B8.
 
 Docs: [sandboxes](https://docs.stripe.com/sandboxes/dashboard/manage), [creating accounts](https://docs.stripe.com/connect/dashboard/managing-individual-accounts), [connected accounts' payment methods](https://docs.stripe.com/connect/payment-methods), [webhooks](https://docs.stripe.com/webhooks), [CLI listen](https://docs.stripe.com/cli/listen), [CLI login](https://docs.stripe.com/cli/login)
 
@@ -247,7 +247,7 @@ If the secret key is lost, stop. Generating a new one breaks anything that still
    - **Same:** run the check.
    - **Different: stop, and do not replace the DNS record** until you know which Mailjet account uses it.
 
-**It worked if** Mailjet shows `cellow.space` as active, with green ticks for SPF and DKIM. The whole domain is then valid, so `invoices@cellow.space` needs no mailbox. S8 sends the first email.
+**It worked if** Mailjet shows `cellow.space` as active, with green ticks for SPF and DKIM. The whole domain is then valid, so `invoices@cellow.space` needs no mailbox. S8 sent the first email from staging.
 
 **Not confirmed:** the exact menu names. Mailjet's help pages disagree with each other and could be read only through search results.
 
