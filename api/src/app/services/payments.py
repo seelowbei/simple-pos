@@ -5,13 +5,17 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from app.clients.stripe import Stripe, StripeError, StripeRefused
+from app.config import Settings
 from app.db import order_status, owners, payment_attempts
 from app.db.database import ConstraintError, Database
-from app.domain.order import Order, PaymentMethod, StripeAttempt
+from app.domain.order import Order, PaymentMethod, StripeAttempt, format_order_no
+from app.domain.owner import Owner
+from app.domain.paynow_qr import qr_text
 from app.domain.stripe import MIN_STRIPE_CENTS, PaymentAttempt, PaymentIntent, mismatch
 from app.domain.times import utc_text
 from app.errors import AppError, ErrorCode
 from app.services.orders import get, not_unpaid, save
+from app.services.paynow import get_details
 
 INVOICE_TOKEN_BYTES = 20
 
@@ -23,6 +27,15 @@ class StripeQrCode:
     amount_cents: int
     qr_data: str
     expires_at: str
+
+
+@dataclass(frozen=True, slots=True)
+class SystemQrCode:
+    """Moves real money. Always show "Demo: do not pay" next to it."""
+
+    amount_cents: int
+    qr_data: str
+    reference: str
 
 
 async def pay_cash(
@@ -98,18 +111,36 @@ async def mark_paid(
 
 
 async def pay_paynow_auto(
-    db: Database, stripe: Stripe, owner_id: str, order_id: str
-) -> StripeQrCode:
-    """Close any earlier QR and make a new one with Stripe, if the shop can use it."""
-    order = await get(db, owner_id, order_id)
+    db: Database, stripe: Stripe, settings: Settings, owner: Owner, order_id: str
+) -> StripeQrCode | SystemQrCode:
+    """Close any earlier Stripe QR and make a new one, or show the shop's own QR without Stripe."""
+    order = await get(db, owner.id, order_id)
     if order.status != "pending":
         raise not_unpaid(order)
-    link = await owners.get_stripe_link(db, owner_id)
+    link = await owners.get_stripe_link(db, owner.id)
     if link.status != "ready" or order.total_cents < MIN_STRIPE_CENTS:
-        raise paynow_unavailable()
-    await close_live_attempt(db, stripe, owner_id, order_id)
-    attempt = await _start_attempt(db, owner_id, order_id)
+        return await _show_system_qr(db, stripe, settings, owner, order)
+    await close_live_attempt(db, stripe, owner.id, order_id)
+    attempt = await _start_attempt(db, owner.id, order_id)
     return await _make_stripe_qr(db, stripe, attempt)
+
+
+async def pay_paynow_system(
+    db: Database, stripe: Stripe, settings: Settings, owner: Owner, order_id: str
+) -> SystemQrCode:
+    order = await get(db, owner.id, order_id)
+    if order.status != "pending":
+        raise not_unpaid(order)
+    return await _show_system_qr(db, stripe, settings, owner, order)
+
+
+async def confirm_paynow(db: Database, owner_id: str, order_id: str) -> Order:
+    """Mark the order paid because the cashier saw the transfer in the shop's bank app."""
+    order = await get(db, owner_id, order_id)
+    if order.status == "pending" and order.system_qr_shown_at is None:
+        message = "The shop's own QR was not shown for this order."
+        raise AppError(ErrorCode.PAYNOW_UNAVAILABLE, message)
+    return await mark_paid(db, owner_id, order_id, "paynow_manual")
 
 
 def paynow_unavailable() -> AppError:
@@ -191,6 +222,23 @@ async def close_live_attempt(db: Database, stripe: Stripe, owner_id: str, order_
         raise _uncertain()
     await settle(db, attempt, intent)
     raise not_unpaid(await get(db, owner_id, order_id))
+
+
+async def _show_system_qr(
+    db: Database, stripe: Stripe, settings: Settings, owner: Owner, order: Order
+) -> SystemQrCode:
+    details = await get_details(db, settings, owner)
+    if details is None or order.total_cents == 0:
+        raise paynow_unavailable()
+    await close_live_attempt(db, stripe, owner.id, order.id)
+    now = utc_text(datetime.now(UTC))
+    shown = order_status.show_system_qr(owner_id=owner.id, order_id=order.id, shown_at=now)
+    results = await db.batch([shown])
+    if results[0].changes == 0:
+        raise not_unpaid(await get(db, owner.id, order.id))
+    reference = format_order_no(order.order_no)
+    text = qr_text(details, amount_cents=order.total_cents, reference=reference)
+    return SystemQrCode(order.total_cents, text, reference)
 
 
 async def _start_attempt(db: Database, owner_id: str, order_id: str) -> PaymentAttempt:

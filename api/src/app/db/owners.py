@@ -1,6 +1,7 @@
 from dataclasses import fields
 
 from app.db.database import ConstraintError, Database, Param, Row, Statement
+from app.domain.paynow_qr import PayNowDetails
 from app.domain.shop_settings import ShopSettings
 from app.domain.stripe import StripeLink, StripeStatus
 
@@ -65,6 +66,26 @@ def to_settings(row: Row) -> ShopSettings:
 
 def is_gst_incomplete(error: ConstraintError) -> bool:
     return error.kind == "CHECK" and "gst_registered = 0 OR" in error.detail
+
+
+async def get_paynow(db: Database, owner_id: str) -> PayNowDetails | None:
+    row = await db.fetch_one(
+        Statement(
+            """
+            SELECT paynow_type AS type, paynow_value AS value, paynow_name AS name
+            FROM owners WHERE id = ? AND paynow_type IS NOT NULL
+            """,
+            (owner_id,),
+        )
+    )
+    return PayNowDetails(**row) if row else None
+
+
+def save_paynow(owner_id: str, details: PayNowDetails) -> Statement:
+    return Statement(
+        "UPDATE owners SET paynow_type = ?, paynow_value = ?, paynow_name = ? WHERE id = ?",
+        (details.type, details.value, details.name, owner_id),
+    )
 
 
 async def get_stripe_link(db: Database, owner_id: str) -> StripeLink:

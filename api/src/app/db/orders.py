@@ -131,7 +131,7 @@ def select(*, owner_id: str, order_id: str) -> list[Statement]:
             SELECT o.id, o.order_no, o.status, o.payment_method, o.subtotal_cents,
               o.discount_percent, o.discount_cents, o.promo_code, o.promo_cents, o.total_cents,
               o.gst_rate_bp, o.gst_cents, o.refunded_cents, o.refunded_gst_cents,
-              o.cash_received_cents, o.change_cents, o.created_at, o.paid_at
+              o.cash_received_cents, o.change_cents, o.system_qr_shown_at, o.created_at, o.paid_at
             FROM orders o WHERE o.id = ? AND o.owner_id = ?
             """,
             this_order,
