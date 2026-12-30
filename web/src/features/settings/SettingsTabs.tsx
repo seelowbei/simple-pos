@@ -6,7 +6,6 @@ const tabs = [
   { to: "/settings/payments", label: "Payments" },
 ];
 
-/** Looks like `Tabs`, but each tab is a link, because each opens its own page. */
 export function SettingsTabs() {
   return (
     <nav aria-label="Settings" className="flex rounded-button bg-muted p-1 wide:max-w-90">

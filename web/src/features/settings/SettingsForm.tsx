@@ -13,7 +13,6 @@ import { useSaveSettings } from "./settings-queries.ts";
 type SettingsFormProps = { settings: Schemas["SettingsOut"]; readOnly: boolean };
 
 export function SettingsForm({ settings, readOnly }: SettingsFormProps) {
-  // Null until something is typed, so an untouched form follows the saved settings.
   const [edits, setEdits] = useState<SettingsValues | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const save = useSaveSettings();
@@ -32,13 +31,11 @@ export function SettingsForm({ settings, readOnly }: SettingsFormProps) {
     if (Object.keys(validate(values)).length > 0) {
       save.reset();
       setShowErrors(true);
-      // The fields are marked invalid only after the next render.
       setTimeout(() => form.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus());
       return;
     }
     setShowErrors(false);
     save.mutate(toUpdate(values), {
-      // Keeps anything typed while saving.
       onSuccess: () => setEdits((current) => (current === edits ? null : current)),
       onError: () => setTimeout(() => failure.current?.focus()),
     });

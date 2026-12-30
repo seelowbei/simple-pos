@@ -22,7 +22,6 @@ export function toValues(settings: Schemas["SettingsOut"]): SettingsValues {
   };
 }
 
-/** The GST number and rate are checked only while their fields are shown. */
 export function validate(values: SettingsValues): SettingsErrors {
   const errors: SettingsErrors = {};
 
@@ -49,7 +48,6 @@ export function validate(values: SettingsValues): SettingsErrors {
   return errors;
 }
 
-/** Expects values that passed `validate`. */
 export function toUpdate(values: SettingsValues): Schemas["SettingsUpdate"] {
   const update: Schemas["SettingsUpdate"] = {
     shop_name: values.shopName.trim(),
@@ -65,7 +63,6 @@ export function toUpdate(values: SettingsValues): Schemas["SettingsUpdate"] {
   };
 }
 
-/** Counts characters as the API does, so an emoji is one. */
 const length = (text: string) => [...text.trim()].length;
 
 function formatRate(basisPoints: number): string {
