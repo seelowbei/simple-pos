@@ -1,6 +1,5 @@
 import base64
 import hashlib
-import logging
 import secrets
 import time
 from dataclasses import dataclass, field
@@ -8,17 +7,15 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from app.clients.google import Google, GoogleError
-from app.clients.mailjet import Mailjet, MailjetError
+from app.clients.mailjet import Mailjet
 from app.config import Settings
 from app.db import memberships, owners, sessions, users
 from app.db.database import Database
 from app.domain.google_login import default_shop_name, failed_check
+from app.domain.team import normal_email
 from app.domain.times import utc_text
-from app.domain.welcome_email import write_welcome_email
-from app.services import emails
+from app.services import shops
 from app.services.sessions import NewSession, new_session
-
-logger = logging.getLogger(__name__)
 
 SESSION_LIFETIME = timedelta(days=14)
 
@@ -74,40 +71,31 @@ async def finish_login(
         raise GoogleError(f"the ID token failed the {failed} check")
 
     session = new_session(SESSION_LIFETIME)
-    owner_id = str(uuid4())
+    google_sub, email = claims["sub"], claims["email"]
+    user_id = str(uuid4())
     signed_in_at = utc_text(datetime.now(UTC))
-    [_, saved, *_] = await db.batch(
+    [_, _, created, *_] = await db.batch(
         [
             users.save_google_user(
-                user_id=str(uuid4()),
-                google_sub=claims["sub"],
-                email=claims["email"],
-                signed_in_at=signed_in_at,
+                user_id=user_id, google_sub=google_sub, email=email, signed_in_at=signed_in_at
             ),
-            owners.save_google_owner(
-                owner_id=owner_id,
-                google_sub=claims["sub"],
-                email=claims["email"],
-                shop_name=default_shop_name(claims["email"]),
-                signed_in_at=signed_in_at,
+            owners.update_google_owner(
+                google_sub=google_sub, email=email, signed_in_at=signed_in_at
             ),
-            memberships.add_missing_owner(claims["sub"]),
+            # An existing user keeps their old ID, so this only finds a new one.
+            owners.create_for_user(
+                owner_id=str(uuid4()),
+                user_id=user_id,
+                shop_name=default_shop_name(email),
+                created_at=signed_in_at,
+                unless_invited=normal_email(email),
+            ),
+            memberships.add_missing_owner(google_sub),
             sessions.insert_for_google(
-                id_hash=session.id_hash,
-                google_sub=claims["sub"],
-                expires_at=session.expires_at,
+                id_hash=session.id_hash, google_sub=google_sub, expires_at=session.expires_at
             ),
         ]
     )
-    if saved.rows[0]["id"] == owner_id:
-        await _send_welcome(settings, mailjet, claims["email"])
+    if created.rows:
+        await shops.send_welcome(settings, mailjet, email)
     return session
-
-
-async def _send_welcome(settings: Settings, mailjet: Mailjet, address: str) -> None:
-    """Email a new owner. A failed send is only logged, because the shop already exists."""
-    try:
-        content = write_welcome_email(settings.app_origin)
-        await emails.send(settings, mailjet, settings.welcome_sender_address, address, content)
-    except MailjetError as error:
-        logger.error("Welcome email failed: %s", error)

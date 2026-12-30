@@ -20,6 +20,11 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 | `POST /auth/logout` | S | End the session |
 | `GET /me` | S | The signed-in person, the [current shop](#me) and all their shops |
 | `DELETE /me` | S | Delete the account and all its data; takes `{"confirm": "DELETE"}`. Not available in the demo shop |
+| `POST /me/invitations/{id}/accept` | S | Join the shop as a cashier and switch to it |
+| `POST /me/invitations/{id}/decline` | S | Decline an invitation |
+| `PUT /me/shop` | S | Switch shop; takes `{"shop_id": "…"}` |
+| `POST /me/shops` | S | Create the person's own shop, if they have none, and switch to it |
+| `DELETE /me/shops/{shop_id}` | S | Leave a shop as a cashier |
 | `GET /items` | M | List items |
 | `POST /items` | O | Add an item |
 | `PATCH, DELETE /items/{id}` | O | Edit an item; remove it by making it inactive |
@@ -43,6 +48,11 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 | `GET /settings/payments` | M | PayNow details, and whether Stripe is ready |
 | `PUT /settings/paynow` | O | Save PayNow details |
 | `GET /reports/sales?from=&to=` | O | Sales figures |
+| `GET /team` | O | Members and [invitations](#team) |
+| `POST /team/invitations` | O | Invite a cashier; takes `{"email": "…"}` |
+| `POST /team/invitations/{id}/resend` | O | Send again and renew for 7 days |
+| `DELETE /team/invitations/{id}` | O | Cancel an invitation |
+| `DELETE /team/members/{user_id}` | O | Remove a cashier |
 | `GET /public/invoice` | P | Invoice data |
 | `POST /public/invoice/email` | P | Send a copy, at most 3 per invoice; not available for the demo shop |
 | `POST /webhooks/stripe` | Signature | Stripe events |
@@ -59,15 +69,15 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 
 - **Requests:** unknown fields are refused, so a price sent by mistake is an error. Amounts and quantities must be whole JSON numbers.
 - **PATCH:** a field that is left out stays the same. `null` clears an optional field and is refused for a required one.
-- **Success status:** 201 for a new item, promo code, order or refund, including a repeat with the same `Idempotency-Key`; 204 for logout; 302 for Google login; 200 for the rest.
-- **DELETE:** returns the updated record, because nothing is really deleted.
+- **Success status:** 201 for a new item, promo code, order, refund, invitation or own shop, including a repeat with the same `Idempotency-Key`; 204 for logout, deleting the account, cancelling an invitation and removing a cashier; 302 for Google login; 200 for the rest.
+- **DELETE:** for items and promo codes, returns the updated record, because nothing is really deleted.
 - **Amounts:** discounts and refunds are positive numbers. The page adds the minus sign. Only net figures in the report can be negative.
 - **Dates:** times are UTC. `from`, `to` and promo dates are Singapore days, `YYYY-MM-DD`, both inclusive.
 - **Order and invoice numbers** are returned ready to show, such as `ORD-000123`.
 
 ### Me
 
-`POST /auth/demo` returns the same.
+`POST /auth/demo` and every `/me/…` route return the same.
 
 ```json
 {
@@ -80,11 +90,32 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
     "gst_registered": true,
     "max_discount_percent": 20
   },
-  "shops": [{ "id": "…", "shop_name": "Kopi Corner", "role": "owner" }]
+  "shops": [{ "id": "…", "shop_name": "Kopi Corner", "role": "owner" }],
+  "invitations": [{ "id": "…", "shop_name": "Teh House", "expires_at": "2027-01-06T02:00:00Z" }]
 }
 ```
 
-`email` is `null` in the demo shop. `shop` is `null` if the person has no membership of the session's shop. `role` is `owner` or `cashier`. Until [invitations](membership.md) are built, only a demo visitor can be a cashier.
+`email` is `null` in the demo shop. `shop` is `null` if the person has no membership of the session's shop, for example after they left it or were removed. `role` is `owner` or `cashier`. `invitations` lists the ones for the person's address that have not expired.
+
+- Accepting, declining, switching to or leaving something that is not the person's own returns `NOT_FOUND`. So does an expired invitation when accepted, and an owner leaving their own shop.
+- Creating a second own shop is `VALIDATION`.
+- In the demo shop, these routes return `DEMO_LOCKED`.
+
+### Team
+
+```json
+{
+  "members": [{ "user_id": "…", "email": "owner@example.test", "role": "owner", "joined_at": "…" }],
+  "invitations": [{ "id": "…", "email": "helper@example.test", "sent_at": "…", "expires_at": "…" }]
+}
+```
+
+- The owner comes first. `invitations` includes expired ones, which can be sent again.
+- Inviting and sending again return the invitation with `email_sent`. If the email fails, the invitation still works and `email_sent` is false, so the page asks the owner to tell the person themself. In local it is true even without Mailpit.
+- Inviting an address that already has an invitation, or is already a member, returns `VALIDATION`. The API never tells the owner whether an address has an account.
+- Going over a [limit](security.md#limits) returns `LIMIT_REACHED`.
+- Another shop's member or invitation returns `NOT_FOUND`. So does removing the owner.
+- The demo shop returns a fixed sample team that is not in the database, and every change returns `DEMO_LOCKED`.
 
 ### Cart quote
 
@@ -105,6 +136,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | SKU | 50 characters |
 | Shop address, refund reason | 200 characters |
 | GST number | 20 characters |
+| Email address | 254 characters |
 | PayNow display name | 25 plain English letters, digits and symbols |
 | Promo code | 3 to 20 letters and digits |
 | Item price | $0.00 to $1,000.00 |

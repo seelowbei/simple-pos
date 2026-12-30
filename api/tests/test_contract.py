@@ -94,6 +94,8 @@ def test_every_route_has_a_response_schema() -> None:
         ("GET", "/auth/google/callback"),
         ("POST", "/auth/logout"),
         ("DELETE", "/me"),
+        ("DELETE", "/team/invitations/{invitation_id}"),
+        ("DELETE", "/team/members/{user_id}"),
         ("GET", "/images/{image_id}"),
     }
     missing = {
@@ -149,6 +151,9 @@ PAYNOW = {"type": "uen", "value": "00000000X", "display_name": "SHOP", "is_own_n
         ("POST", "/orders/a/pay/paynow", {"method": "auto"}),
         ("POST", "/orders/a/refunds/quote", {"lines": [{"line_id": "a", "qty": 1}] * 2}),
         ("PATCH", "/settings", {"shop_name": None}),
+        ("POST", "/team/invitations", {"email": "not an address"}),
+        ("POST", "/team/invitations", {"email": "new@example.test", "role": "owner"}),
+        ("PUT", "/me/shop", {}),
         ("PUT", "/settings/paynow", PAYNOW | {"is_own_number": False}),
         ("PUT", "/settings/paynow", PAYNOW | {"display_name": "A" * 26}),
     ],

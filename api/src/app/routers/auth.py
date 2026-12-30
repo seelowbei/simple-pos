@@ -13,7 +13,6 @@ from app.cookies import (
     set_google_login_cookie,
     set_session_cookie,
 )
-from app.db.database import Database
 from app.dependencies import (
     ClientIp,
     CurrentSettings,
@@ -26,11 +25,11 @@ from app.dependencies import (
     UnlockedUser,
     get_current_user,
 )
-from app.domain.user import User
 from app.errors import ErrorCode
+from app.routers.me_out import me_out
 from app.routers.responses import PERSON_READ, PERSON_WRITE, errors
-from app.schemas.shop import AccountDelete, DemoStart, MeOut, ShopMembershipOut, ShopOut
-from app.services import accounts, demo, sessions, shops
+from app.schemas.shop import AccountDelete, DemoStart, MeOut
+from app.services import accounts, demo, sessions
 from app.services import google_login as google_logins
 
 logger = logging.getLogger(__name__)
@@ -41,27 +40,6 @@ router = APIRouter(tags=["auth"])
 def redirect(url: str) -> RedirectResponse:
     headers = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
     return RedirectResponse(url, status_code=302, headers=headers)
-
-
-async def me_out(db: Database, user: User) -> MeOut:
-    shop = user.shop
-    return MeOut(
-        email=user.email,
-        shop=ShopOut(
-            id=shop.id,
-            shop_name=shop.shop_name,
-            role=user.role,
-            is_demo=shop.is_demo,
-            gst_registered=shop.gst_registered,
-            max_discount_percent=shop.max_discount_percent,
-        )
-        if shop
-        else None,
-        shops=[
-            ShopMembershipOut(id=member.shop_id, shop_name=member.shop_name, role=member.role)
-            for member in await shops.list_for_user(db, user)
-        ],
-    )
 
 
 def login_failed(settings: Settings, error: GoogleError) -> RedirectResponse:

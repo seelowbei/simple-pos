@@ -35,6 +35,11 @@ LEVELS = {
     ("POST", "/auth/logout"): PERSON,
     ("GET", "/me"): PERSON,
     ("DELETE", "/me"): PERSON,
+    ("POST", "/me/invitations/{invitation_id}/accept"): PERSON,
+    ("POST", "/me/invitations/{invitation_id}/decline"): PERSON,
+    ("PUT", "/me/shop"): PERSON,
+    ("POST", "/me/shops"): PERSON,
+    ("DELETE", "/me/shops/{shop_id}"): PERSON,
     ("GET", "/items"): MEMBER,
     ("GET", "/images/{image_id}"): MEMBER,
     ("POST", "/cart/quote"): MEMBER,
@@ -63,6 +68,11 @@ LEVELS = {
     ("PATCH", "/settings"): OWNER,
     ("PUT", "/settings/paynow"): OWNER,
     ("GET", "/reports/sales"): OWNER,
+    ("GET", "/team"): OWNER,
+    ("POST", "/team/invitations"): OWNER,
+    ("POST", "/team/invitations/{invitation_id}/resend"): OWNER,
+    ("DELETE", "/team/invitations/{invitation_id}"): OWNER,
+    ("DELETE", "/team/members/{user_id}"): OWNER,
 }
 DEPENDENCIES = [
     (dependencies.get_current_owner, OWNER),

@@ -2,7 +2,7 @@ from html import escape
 
 from app.domain.email import EmailContent, html_link, html_page
 
-INTRO = "You signed in with Google, so we created an account and a new shop for you."
+INTRO = "Your Simple POS account has a new shop."
 STEPS_TITLE = "Before your first sale:"
 STEPS = (
     "Change your shop name in Settings. It starts as your email address and appears on invoices.",

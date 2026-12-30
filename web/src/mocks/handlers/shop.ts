@@ -21,6 +21,7 @@ export const signedInTo = (shop: Schemas["ShopOut"]): Schemas["MeOut"] => ({
   email: shop.is_demo ? null : "owner@example.com",
   shop,
   shops: [{ id: shop.id, shop_name: shop.shop_name, role: shop.role }],
+  invitations: [],
 });
 
 /** "demo" after "Try the demo". Set it to "signed-out" by hand to see an ended session. */
