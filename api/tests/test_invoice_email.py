@@ -391,7 +391,7 @@ def test_local_logs_the_request_and_sends_nothing(
 
     assert (response.status_code, response.json()) == (200, {"emails_left": 2})
     assert mailjet.requests == []
-    assert "An invoice email was requested" in caplog.text
+    assert "An email was requested" in caplog.text
     assert_private(caplog)
 
 
