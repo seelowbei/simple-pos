@@ -9,15 +9,17 @@ SETTINGS_COLUMNS = tuple(field.name for field in fields(ShopSettings))
 
 
 def save_google_owner(
-    *, owner_id: str, google_sub: str, email: str, shop_name: str, created_at: str
+    *, owner_id: str, google_sub: str, email: str, shop_name: str, signed_in_at: str
 ) -> Statement:
-    """Create the owner, or only update the email of an existing one."""
+    """Create the owner, or only update the email and agreement time of an existing one."""
     return Statement(
         """
-        INSERT INTO owners (id, google_sub, email, shop_name, created_at) VALUES (?, ?, ?, ?, ?)
-        ON CONFLICT (google_sub) DO UPDATE SET email = excluded.email
+        INSERT INTO owners (id, google_sub, email, shop_name, created_at, legal_accepted_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT (google_sub) DO UPDATE
+        SET email = excluded.email, legal_accepted_at = excluded.legal_accepted_at
         """,
-        (owner_id, google_sub, email, shop_name, created_at),
+        (owner_id, google_sub, email, shop_name, signed_in_at, signed_in_at),
     )
 
 

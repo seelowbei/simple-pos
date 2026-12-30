@@ -5,6 +5,7 @@
 - FastAPI exchanges Google's code itself, using `state`, `nonce` and PKCE held in a 10-minute `__Host-google_login` cookie. It checks the ID token's issuer, audience, expiry and nonce, and identifies owners by `sub`. It does not check the token's signature, because the token comes straight from Google over HTTPS.
 - The Google email must be verified.
 - The first login creates the shop, named after the Google email, cut to 100 characters. The name appears on public invoices, so owners can change it in settings. A later login updates the stored email but never the shop name.
+- There is no checkbox for the terms. The login page says that continuing with Google confirms the person is 18 or over and agrees to the terms of use and privacy policy, so every successful Google login, first or later, sets `owners.legal_accepted_at` to the current time. It keeps only the latest agreement, with no document version: compare it with the effective dates on the published pages. It is empty for the demo shop, and for owners who have not signed in since it was added.
 - A failed or cancelled login returns to `/login?error=google`, which shows a message. The log says which check failed, without its value.
 - The session ID has 256 random bits and sits in a `__Host-session` cookie: `Secure`, `HttpOnly`, `SameSite=Lax`. D1 stores only its SHA-256 hash. Local development uses plain `session` and `google_login` cookies, because it runs over HTTP.
 - Sessions last 14 days, or 24 hours for the demo shop.

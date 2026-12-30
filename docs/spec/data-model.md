@@ -26,6 +26,7 @@ CREATE TABLE owners (
   next_order_no INTEGER NOT NULL DEFAULT 1,
   next_invoice_no INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL,
+  legal_accepted_at TEXT,
   CHECK (is_demo = 1 OR google_sub IS NOT NULL),
   CHECK (gst_registered = 0 OR (gst_reg_no IS NOT NULL AND shop_address IS NOT NULL))
 );
