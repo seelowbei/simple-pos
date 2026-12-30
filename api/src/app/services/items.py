@@ -8,7 +8,7 @@ from app.domain.errors import ErrorCode
 from app.domain.item import MAX_ACTIVE_ITEMS, Item, is_jpeg
 from app.domain.owner import Owner
 from app.errors import AppError
-from app.services.daily_limits import count_today, refuse_over_limit
+from app.services.daily_limits import count_today, owner_key, refuse_over_limit
 
 logger = logging.getLogger(__name__)
 
@@ -64,8 +64,9 @@ async def replace_image(
     if not is_jpeg(image):
         raise AppError(ErrorCode.IMAGE_INVALID, "The photo must be a JPEG.")
     await get_item(db, owner_id, item_id)
+    limit_key = await owner_key(db, "image-uploads", owner_id)
     with refuse_over_limit("The shop has reached its limit of photos for today."):
-        await db.batch([count_today(f"image-uploads:{owner_id}", MAX_UPLOADS_PER_DAY)])
+        await db.batch([count_today(limit_key, MAX_UPLOADS_PER_DAY)])
 
     image_id = str(uuid4())
     try:

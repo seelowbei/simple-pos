@@ -34,6 +34,10 @@ def upload(client: TestClient, image: bytes = JPEG, path: str = IMAGE_PATH):
     return client.put(path, content=image, headers=JPEG_HEADERS)
 
 
+def upload_key(db: Database) -> str:
+    return asyncio.run(daily_limits.owner_key(db, "image-uploads", "owner"))
+
+
 def failure(response) -> tuple[int, str]:
     return response.status_code, response.json()["error"]["code"]
 
@@ -357,7 +361,7 @@ def test_uploads_are_limited_to_50_a_day_for_each_shop(
     save(
         db,
         item(id="other-item", owner_id="other"),
-        usage(key="image-uploads:owner", day=fixed_day, count=49, max_count=50),
+        usage(key=upload_key(db), day=fixed_day, count=49, max_count=50),
     )
     assert upload(shop).status_code == 200
     files = dict(kv.files)
@@ -386,7 +390,7 @@ def test_another_shops_items_and_images_are_not_found(
     ):
         assert failure(response) == (404, "NOT_FOUND")
     assert (shop.get("/api/items").json(), kv.files) == (before, files)
-    assert rows(db, "SELECT key FROM usage_counters") == [("image-uploads:owner",)]
+    assert rows(db, "SELECT key FROM usage_counters") == [(upload_key(db),)]
 
 
 def test_an_image_id_that_is_too_long_for_a_key_is_refused(signed_in: TestClient) -> None:

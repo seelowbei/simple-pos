@@ -22,7 +22,7 @@ from app.domain.team import (
 from app.domain.times import utc_text
 from app.errors import AppError
 from app.services import emails
-from app.services.daily_limits import count_today, refuse_over_limit
+from app.services.daily_limits import count_today, owner_key, refuse_over_limit
 
 logger = logging.getLogger(__name__)
 
@@ -55,9 +55,10 @@ async def invite(
         sent_at=utc_text(now),
         expires_at=utc_text(now + INVITATION_LIFETIME),
     )
+    count_email = await _count_email(db, owner, invitation_id)
     try:
         with refuse_over_limit(TOO_MANY_EMAILS):
-            saved, _ = await db.batch([insert, _count_email(owner, invitation_id)])
+            saved, _ = await db.batch([insert, count_email])
     except ConstraintError as error:
         if not invitations.is_duplicate(error):
             raise
@@ -82,8 +83,9 @@ async def resend(
         sent_at=utc_text(now),
         expires_at=utc_text(now + INVITATION_LIFETIME),
     )
+    count_email = await _count_email(db, owner, invitation_id)
     with refuse_over_limit(TOO_MANY_EMAILS):
-        saved, _ = await db.batch([renew, _count_email(owner, invitation_id)])
+        saved, _ = await db.batch([renew, count_email])
     if not saved.rows:
         raise invitation_not_found()
     invitation = invitations.to_invitation(saved.rows[0])
@@ -111,10 +113,10 @@ def invitation_not_found() -> AppError:
     return AppError(ErrorCode.NOT_FOUND, "This invitation was not found.")
 
 
-def _count_email(owner: Owner, invitation_id: str) -> Statement:
+async def _count_email(db: Database, owner: Owner, invitation_id: str) -> Statement:
     """Count the email only if the invitation was saved. Put this after the write that saves it."""
     return count_today(
-        f"invitation-emails:{owner.id}",
+        await owner_key(db, "invitation-emails", owner.id),
         MAX_INVITATION_EMAILS_PER_DAY,
         only_if=invitations.select(shop_id=owner.id, invitation_id=invitation_id),
     )

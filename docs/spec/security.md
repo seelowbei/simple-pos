@@ -66,7 +66,7 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 - Invoice links that customers already have stop working. The page says to save any records first.
 - It is refused while a Stripe payment is open, so money cannot arrive for an order that no longer exists.
 - Signing in with the same Google account later creates a new, empty shop.
-- Backups outlast the deletion: D1 Time Travel can restore the database for up to 30 days on Workers Paid. The privacy policy must say so. The day's image upload and invitation email counts, which hold the owner ID, go in the nightly cleanup.
+- Backups outlast the deletion: D1 Time Travel can restore the database for up to 30 days on Workers Paid. The privacy policy must say so. The day's image upload and invitation email counts are kept, so deleting the account does not restart them. They hold only a hash of the Google account ID, and go in the nightly cleanup.
 
 ## Shop separation
 
@@ -99,12 +99,13 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 | New orders in the demo shop | 500 a day |
 | New items in the demo shop | 100 a day, the same as the items a shop can have on sale |
 | New promo codes in the demo shop | 50 a day |
-| Image uploads, per shop | 50 a day |
-| Invitation emails, per shop | 20 a day, including sending again |
+| Image uploads, per owner | 50 a day |
+| Invitation emails, per owner | 20 a day, including sending again |
 | Members and invitations, per shop | 20 in total, including the owner and expired invitations |
 
 - The email limit uses `invoices.email_count`: one update adds 1 only if the count is below 3, and no email is sent if no row changes.
 - The daily limits use `usage_counters` in D1, because Cloudflare's rate limiting binding is approximate and only supports 10 or 60 second periods.
+- The limits per owner count by a SHA-256 hash of the Google account ID, not by the shop ID. Deleting the account and signing in again makes a new shop, but does not restart the day's count.
 - IP addresses are stored only as a keyed hash and deleted by the nightly job.
 - The address comes from `CF-Connecting-IP`, which Cloudflare sets. If that header or `IP_HASH_KEY` is missing, the demo sign-in returns `INTERNAL_ERROR` and the log says which one, so the limit is never skipped.
 - An email is counted before sending, and a failed send still counts. An invitation that is refused, or that does not exist, sends nothing and is not counted. An image upload is counted before its file is saved in the same way, so the limit also covers KV writes.

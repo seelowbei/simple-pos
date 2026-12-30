@@ -1,12 +1,19 @@
+import hashlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
-from app.db import usage_counters
+from app.db import owners, usage_counters
 from app.db.database import ConstraintError, Database, Statement
 from app.domain.errors import ErrorCode
 from app.domain.times import singapore_day
 from app.errors import AppError
+
+
+async def owner_key(db: Database, name: str, owner_id: str) -> str:
+    """Count by Google account: deleting it and signing in again makes a shop with a new ID."""
+    google_sub = await owners.get_google_sub(db, owner_id)
+    return f"{name}:{hashlib.sha256(google_sub.encode()).hexdigest()}"
 
 
 def count_today(key: str, max_count: int, *, only_if: Statement | None = None) -> Statement:
@@ -20,7 +27,7 @@ def count_today(key: str, max_count: int, *, only_if: Statement | None = None) -
 
 
 async def delete_old_counts(db: Database) -> None:
-    """Delete the counts of past days, whose keys include hashed IP addresses."""
+    """Delete the counts of past days, whose keys include hashed IP addresses and Google IDs."""
     today = singapore_day(datetime.now(UTC))
     await db.batch([usage_counters.delete_before(today)])
 

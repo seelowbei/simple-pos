@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from httpx2 import Response
 from rows import item, owner, promo, usage
 
 from app.db.database import ConstraintError, Database, Statement
@@ -12,7 +13,10 @@ from app.db.usage_counters import count_use
 from app.domain.errors import ErrorCode
 from app.domain.times import singapore_day
 from app.errors import AppError
-from app.services.daily_limits import count_today, refuse_over_limit
+from app.services.daily_limits import count_today, owner_key, refuse_over_limit
+
+HELPER = {"email": "helper@example.test"}
+PHOTO = {"content": b"\xff\xd8\xff a photo", "headers": {"Content-Type": "image/jpeg"}}
 
 
 def save(db: Database, *statements: Statement) -> None:
@@ -110,6 +114,37 @@ def test_a_refused_item_or_promo_code_is_not_counted(
 
     assert (full.status_code, repeated.status_code) == (429, 422)
     assert counters(db) == []
+
+
+@pytest.mark.parametrize(
+    ("key", "limit", "use"),
+    [
+        ("invitation-emails", 20, lambda shop: shop.post("/api/team/invitations", json=HELPER)),
+        ("image-uploads", 50, lambda shop: shop.put("/api/items/item/image", **PHOTO)),
+    ],
+)
+def test_deleting_the_account_does_not_restart_the_limit(
+    open_shop: Callable[..., TestClient],
+    db: Database,
+    key: str,
+    limit: int,
+    use: Callable[[TestClient], Response],
+) -> None:
+    first = open_shop(id="first", google_sub="same-person")
+    save(db, item(owner_id="first"))
+    today = singapore_day(datetime.now(UTC))
+    limit_key = asyncio.run(owner_key(db, key, "first"))
+    save(db, usage(key=limit_key, day=today, count=limit - 1, max_count=limit))
+    assert use(first).is_success
+    assert first.request("DELETE", "/api/me", json={"confirm": "DELETE"}).status_code == 204
+
+    second = open_shop(id="second", google_sub="same-person")
+    save(db, item(owner_id="second"))
+    refused = use(second)
+
+    assert (refused.status_code, refused.json()["error"]["code"]) == (429, "LIMIT_REACHED")
+    assert counters(db) == [(limit_key, today, limit, limit)]
+    assert "same-person" not in limit_key
 
 
 def test_other_broken_constraints_are_not_limits(db: Database) -> None:

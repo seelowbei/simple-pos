@@ -287,7 +287,7 @@ D1 receives Python integers as `REAL`, because they pass through JavaScript numb
 
 **Invite**
 1. Insert the invitation, only if members and invitations together are below 20. No rows means `LIMIT_REACHED`. A second invitation for the address breaks the unique key.
-2. Count the email towards the shop's daily limit, only if step 1 saved the invitation. The `CHECK` rolls back both at the limit.
+2. Count the email towards the owner's daily limit, only if step 1 saved the invitation. The `CHECK` rolls back both at the limit.
 3. After the batch, send the email.
 
 **Send an invitation again:** renew the invitation, then count the email only if the invitation exists, in one batch.

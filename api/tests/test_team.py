@@ -25,6 +25,7 @@ from app.domain.owner import Owner
 from app.domain.times import singapore_day, utc_text
 from app.errors import AppError
 from app.services import received_invitations, shops, team
+from app.services.daily_limits import owner_key
 from app.services.sessions import find_user, hash_session_id
 
 type OpenShop = Callable[..., TestClient]
@@ -138,6 +139,10 @@ def everything(db: Database) -> dict[str, list]:
 
 def emails_today(db: Database) -> list[int]:
     return [row["count"] for row in table(db, "usage_counters", "key LIKE 'invitation-emails:%'")]
+
+
+def email_key(db: Database) -> str:
+    return asyncio.run(owner_key(db, "invitation-emails", "shop"))
 
 
 def roles(db: Database, shop_id: str = "shop") -> dict[str, str]:
@@ -322,7 +327,7 @@ def test_a_shop_sends_20_invitation_emails_a_day(
     save(
         db,
         invitation(shop_id="shop"),
-        usage(key="invitation-emails:shop", day=today, count=19, max_count=20),
+        usage(key=email_key(db), day=today, count=19, max_count=20),
     )
     assert boss.post("/api/team/invitations/invitation/resend").status_code == 200
     before = everything(db)
@@ -391,7 +396,7 @@ def test_the_daily_limit_holds_for_requests_that_arrive_together(
     boss: TestClient, db: Database, mail: FakeMailjet
 ) -> None:
     today = singapore_day(datetime.now(UTC))
-    save(db, usage(key="invitation-emails:shop", day=today, count=18, max_count=20))
+    save(db, usage(key=email_key(db), day=today, count=18, max_count=20))
 
     assert len(invite_together(db, 5)) == 2
     assert len(table(db, "invitations")) == len(mail.messages) == 2
@@ -415,7 +420,7 @@ def test_both_limits_hold_when_another_request_finishes_first(
 
     save(db, Statement("DELETE FROM invitations"), Statement("DELETE FROM usage_counters"))
     today = singapore_day(datetime.now(UTC))
-    full = usage(key="invitation-emails:shop", day=today, count=20, max_count=20)
+    full = usage(key=email_key(db), day=today, count=20, max_count=20)
     before_next_batch(db, monkeypatch, full)
     assert refused(invite(boss)) == (429, "LIMIT_REACHED")
 
