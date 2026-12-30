@@ -9,7 +9,7 @@ One Worker serves the React files and the API, so there is no CORS setup.
 | Database | D1, accessed only through `db/` |
 | Item images | Workers KV, accessed only through `db/` |
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query, Tailwind, shadcn/ui |
-| QR and PDF | A browser QR library; `pdfmake`, loaded on tap |
+| QR and PDF | `lean-qr`, loaded on demand; `pdfmake`, loaded on tap |
 | Tooling | `uv`, `pywrangler`, pytest, Ruff, pnpm, Vitest, Pulumi |
 
 Google, Stripe and Mailjet are called over HTTPS, without their Python libraries.
