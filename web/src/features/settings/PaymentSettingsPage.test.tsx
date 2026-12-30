@@ -258,6 +258,30 @@ test("explains each problem under its field and sends nothing", async () => {
   expect(await screen.findByText("PayNow details saved.")).toBeDefined();
 });
 
+test("says which characters a display name can have, and saves once it is fixed", async () => {
+  const saves = recordSaves();
+  openPage();
+  await retype("Display name", "Café Kopi");
+  await userEvent.click(await ownNumber());
+  await userEvent.click(await button("Save PayNow details"));
+
+  expect(screen.getByRole("alert").textContent).toBe("Not saved. Fix the field below.");
+  const name = screen.getByRole("textbox", {
+    name: "Display name",
+    description: /plain English letters, numbers and symbols/,
+  });
+  expect(name.getAttribute("aria-invalid")).toBe("true");
+  expect(screen.getByText(/plain English letters/).closest("[aria-live=polite]")).not.toBeNull();
+  await waitFor(() => expect(document.activeElement).toBe(name));
+  expect(saves).toEqual([]);
+
+  await retype("Display name", "Cafe Kopi & Co.");
+  expect(screen.queryByRole("alert")).toBeNull();
+  await userEvent.click(await button("Save PayNow details"));
+  expect(await screen.findByText("PayNow details saved.")).toBeDefined();
+  expect(saves.map(({ display_name }) => display_name)).toEqual(["Cafe Kopi & Co."]);
+});
+
 test("changing the type asks for the new number and a new confirmation", async () => {
   openPage();
   await userEvent.click(await ownNumber());

@@ -31,6 +31,10 @@ export function validate(values: PayNowValues): PayNowErrors {
   const name = values.displayName.trim();
   if (!name) errors.displayName = "Enter a display name.";
   else if ([...name].length > 25) errors.displayName = "Use 25 characters or fewer.";
+  else if (!/^[ -~]+$/.test(name)) {
+    errors.displayName =
+      "Use plain English letters, numbers and symbols. No accents, emoji or curly quotes.";
+  }
   if (!values.isOwnNumber) {
     errors.isOwnNumber = "Tick this to confirm. Payments go to this mobile number or UEN.";
   }

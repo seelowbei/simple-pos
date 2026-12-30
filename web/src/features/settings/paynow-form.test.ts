@@ -49,11 +49,24 @@ test.each([
 );
 
 test("the display name is needed, and at most 25 characters after trimming", () => {
-  expect(validate({ ...uen, displayName: ` ${"A".repeat(24)}🍜 ` })).toEqual({});
+  expect(validate({ ...uen, displayName: ` ${"A".repeat(25)} ` })).toEqual({});
   expect(Object.keys(validate({ ...uen, displayName: "A".repeat(26) }))).toEqual(["displayName"]);
   expect(Object.keys(validate({ ...uen, displayName: "  " }))).toEqual(["displayName"]);
   expect(toDetails({ ...uen, displayName: " KOPI " }).display_name).toBe("KOPI");
 });
+
+test.each(["Kopi & Co. #01-23", "Ah Lim's", " !\"#$%&'()*+,-./ ", ":;<=>?@[\\]^_`{|}~"])(
+  "accepts the display name %j",
+  (displayName) => expect(validate({ ...uen, displayName })).toEqual({}),
+);
+
+test.each(["Café Kopi", "Ah Lim’s", "KOPI 🍜", "咖啡店", "KOPI\tCO", "KOPI\u00a0CO", "KOPI\u007f"])(
+  "says which characters the display name %j can have",
+  (displayName) =>
+    expect(validate({ ...uen, displayName })).toEqual({
+      displayName: expect.stringContaining("plain English letters, numbers and symbols"),
+    }),
+);
 
 test("saved details must be confirmed again on every save", () => {
   const saved = {
