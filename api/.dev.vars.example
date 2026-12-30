@@ -14,6 +14,9 @@ DEMO_STRIPE_ACCOUNT_ID=
 # Random, and different in each environment
 IP_HASH_KEY=
 
+# Temporary, for the page in docs/hosting-test.md
+HOSTING_TEST_KEY=
+
 # mobile or uen
 DEMO_PAYNOW_TYPE=
 # A mobile number is written as +65XXXXXXXX
