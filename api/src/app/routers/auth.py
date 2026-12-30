@@ -29,7 +29,7 @@ from app.dependencies import (
 from app.domain.user import User
 from app.errors import ErrorCode
 from app.routers.responses import PERSON_READ, PERSON_WRITE, errors
-from app.schemas.shop import AccountDelete, MeOut, ShopMembershipOut, ShopOut
+from app.schemas.shop import AccountDelete, DemoStart, MeOut, ShopMembershipOut, ShopOut
 from app.services import accounts, demo, sessions, shops
 from app.services import google_login as google_logins
 
@@ -112,11 +112,16 @@ async def google_callback(
     return response
 
 
-@router.post("/auth/demo", responses=errors(ErrorCode.LIMIT_REACHED))
+@router.post("/auth/demo", responses=errors(ErrorCode.VALIDATION, ErrorCode.LIMIT_REACHED))
 async def start_demo(
-    response: Response, settings: CurrentSettings, db: Db, client_ip: ClientIp
+    response: Response,
+    settings: CurrentSettings,
+    db: Db,
+    client_ip: ClientIp,
+    body: DemoStart | None = None,
 ) -> MeOut:
-    session = await demo.start_session(db, settings, client_ip)
+    role = body.role if body else "owner"
+    session = await demo.start_session(db, settings, client_ip, role)
     me = await me_out(db, await get_current_user(session.id, db))
     set_session_cookie(response, settings, session)
     return me

@@ -586,6 +586,11 @@ export interface components {
             /** Net Sales Cents */
             net_sales_cents: number;
         };
+        /** DemoStart */
+        DemoStart: {
+            /** @default owner */
+            role: components["schemas"]["Role"];
+        };
         /**
          * ErrorCode
          * @enum {string}
@@ -1366,7 +1371,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DemoStart"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1375,6 +1384,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description `VALIDATION` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description `LIMIT_REACHED` */

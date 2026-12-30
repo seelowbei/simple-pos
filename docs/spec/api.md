@@ -16,7 +16,7 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 | `GET /health` | P | Status and environment, for smoke tests |
 | `GET /auth/google/login` | P | Send the user to Google |
 | `GET /auth/google/callback` | P | Create or find the owner, start a session |
-| `POST /auth/demo` | P | Start a demo shop session |
+| `POST /auth/demo` | P | Start a demo shop session; takes an optional `{"role": "cashier"}`, `owner` by default |
 | `POST /auth/logout` | S | End the session |
 | `GET /me` | S | The signed-in person, the [current shop](#me) and all their shops |
 | `DELETE /me` | S | Delete the account and all its data; takes `{"confirm": "DELETE"}`. Not available in the demo shop |
@@ -84,7 +84,7 @@ A person without a current shop gets `NO_SHOP` from M and O routes, including a 
 }
 ```
 
-`email` is `null` in the demo shop. `shop` is `null` if the person has no membership of the session's shop. `role` is `owner` or `cashier`; there are no [cashiers](membership.md) yet.
+`email` is `null` in the demo shop. `shop` is `null` if the person has no membership of the session's shop. `role` is `owner` or `cashier`. Until [invitations](membership.md) are built, only a demo visitor can be a cashier.
 
 ### Cart quote
 

@@ -121,6 +121,23 @@
         ],
         "summary": "Start Demo",
         "operationId": "start_demo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DemoStart"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -128,6 +145,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`VALIDATION`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
                 }
               }
             }
@@ -2785,6 +2812,17 @@
           "net_sales_cents"
         ],
         "title": "DaySales"
+      },
+      "DemoStart": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "default": "owner"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DemoStart"
       },
       "ErrorCode": {
         "type": "string",

@@ -212,7 +212,7 @@ Cron runs in UTC.
 
 The demo shop is one `owners` row with `is_demo = 1`, a stable ID and seeded items, promo codes and past orders. It is GST-registered with a clearly fictional GST number. The first demo sign-in creates and seeds it, and the seed data is in `services/demo_seed.py`.
 
-- `POST /api/auth/demo` starts a 24-hour session for it.
+- `POST /api/auth/demo` starts a 24-hour session for it, as the owner or a cashier. Both count towards the same daily sign-in limit.
 - Settings and PayNow details are read-only; changes return `DEMO_LOCKED`.
 - It is the only shop with [Stripe PayNow](payments.md#stripe-paynow).
 - Items, promo codes, orders and refunds work normally, except that item images cannot be uploaded or removed.

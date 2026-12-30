@@ -16,8 +16,8 @@ ORIGIN = "http://localhost:5173"
 IP = "203.0.113.7"
 
 
-def demo_visitor(shop_name: str = "Demo shop") -> dict[str, Any]:
-    summary = {"id": "demo", "shop_name": shop_name, "role": "owner"}
+def demo_visitor(shop_name: str = "Demo shop", role: str = "owner") -> dict[str, Any]:
+    summary = {"id": "demo", "shop_name": shop_name, "role": role}
     details = {"is_demo": True, "gst_registered": True, "max_discount_percent": 20}
     return {"email": None, "shop": summary | details, "shops": [summary]}
 
@@ -44,8 +44,9 @@ def run(db: Database, *statements: Statement) -> None:
     asyncio.run(db.batch(statements))
 
 
-def start(client: TestClient, ip: str | None = IP) -> Any:
-    return client.post("/api/auth/demo", headers={"CF-Connecting-IP": ip} if ip else {})
+def start(client: TestClient, ip: str | None = IP, body: dict[str, Any] | None = None) -> Any:
+    headers = {"CF-Connecting-IP": ip} if ip else {}
+    return client.post("/api/auth/demo", headers=headers, json=body)
 
 
 def test_the_first_sign_in_creates_the_demo_shop(client: TestClient, db: Database) -> None:
@@ -64,6 +65,44 @@ def test_the_first_sign_in_creates_the_demo_shop(client: TestClient, db: Databas
         "M0-0000000-0",
         "1 Example Lane, Singapore 000001",
     )
+
+
+@pytest.mark.parametrize(
+    ("body", "role"),
+    [
+        (None, "owner"),
+        ({}, "owner"),
+        ({"role": "owner"}, "owner"),
+        ({"role": "cashier"}, "cashier"),
+    ],
+)
+def test_a_visitor_can_choose_a_role(
+    client: TestClient, db: Database, body: dict[str, Any] | None, role: str
+) -> None:
+    response = start(client, body=body)
+
+    assert (response.status_code, response.json()) == (200, demo_visitor(role=role))
+    assert client.get("/api/me").json() == demo_visitor(role=role)
+    assert [session["demo_role"] for session in rows(db, "member_sessions")] == [role]
+    assert client.get("/api/items").status_code == 200
+    assert client.get("/api/orders").status_code == (200 if role == "owner" else 403)
+
+
+@pytest.mark.parametrize("body", [{"role": "admin"}, {"role": None}, {"shop_id": "other"}])
+def test_other_roles_and_fields_are_refused(
+    client: TestClient, db: Database, body: dict[str, Any]
+) -> None:
+    response = start(client, body=body)
+
+    assert (response.status_code, response.json()["error"]["code"]) == (422, "VALIDATION")
+    assert rows(db, "member_sessions") == []
+
+
+def test_both_roles_count_towards_the_same_limit(client: TestClient, db: Database) -> None:
+    start(client)
+    start(client, body={"role": "cashier"})
+
+    assert [row["count"] for row in rows(db, "usage_counters")] == [2]
 
 
 def test_the_first_sign_in_adds_the_seed_data_and_a_later_one_keeps_changes(

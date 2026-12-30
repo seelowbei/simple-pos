@@ -29,5 +29,9 @@ class MeOut(BaseModel):
     shops: list[ShopMembershipOut]
 
 
+class DemoStart(RequestBody):
+    role: Role = "owner"
+
+
 class AccountDelete(RequestBody):
     confirm: Literal["DELETE"]
