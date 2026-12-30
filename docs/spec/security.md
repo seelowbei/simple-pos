@@ -59,11 +59,23 @@
 
 ## Email
 
+### Invoice emails
+
 The sender is `SENDER_ADDRESS`, which differs between [staging and production](environments.md#variables), named "`<shop name>` via Simple POS". Remove line breaks from shop names and escape all shop text in the HTML. The subject is "Invoice `<number>` from `<shop name>`". The app sets its wording and the links, not the owner.
 
+### Welcome email
+
+The Google login that creates a shop also sends one email to the owner's Google address, from `SENDER_ADDRESS` with the name "Simple POS". It says the account was created, lists the first steps and links to the app. It holds no shop text.
+
+- Later logins send nothing. Deleting the account and signing in again creates a new shop, so it sends another.
+- The demo shop never sends one, because it does not use Google login.
+- It is sent after the shop is saved and before the redirect. If it fails, the log says why, the login still succeeds and nothing is retried.
+
+### All emails
+
 - Mailjet's open and click tracking are off for every message. Click tracking would pass the private invoice link through Mailjet's redirects.
-- `EMAIL_FAILED` covers a refused message, a missing setting and a timeout. After a timeout the email may still have been sent, so the server never retries.
-- On staging, an address that is not in `EMAIL_ALLOWLIST` is counted and returns `EMAIL_FAILED`, without calling Mailjet.
+- For invoices, `EMAIL_FAILED` covers a refused message, a missing setting and a timeout. After a timeout the email may still have been sent, so the server never retries.
+- On staging, an address that is not in `EMAIL_ALLOWLIST` is never sent to Mailjet. An invoice email is still counted and returns `EMAIL_FAILED`; a welcome email is only logged.
 
 ## Other rules
 

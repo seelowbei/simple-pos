@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import logging
 import secrets
 import time
 from dataclasses import dataclass, field
@@ -7,11 +8,17 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from app.clients.google import Google, GoogleError
+from app.clients.mailjet import Mailjet, MailjetError
+from app.config import Settings
 from app.db import owners, sessions
 from app.db.database import Database
 from app.domain.google_login import default_shop_name, failed_check
 from app.domain.times import utc_text
+from app.domain.welcome_email import write_welcome_email
+from app.services import emails
 from app.services.sessions import NewSession, new_session
+
+logger = logging.getLogger(__name__)
 
 SESSION_LIFETIME = timedelta(days=14)
 
@@ -46,7 +53,13 @@ def start_login(google: Google) -> tuple[str, LoginAttempt]:
 
 
 async def finish_login(
-    db: Database, google: Google, attempt: LoginAttempt | None, state: str | None, code: str | None
+    db: Database,
+    settings: Settings,
+    google: Google,
+    mailjet: Mailjet,
+    attempt: LoginAttempt | None,
+    state: str | None,
+    code: str | None,
 ) -> NewSession:
     if not attempt or not state:
         raise GoogleError("the state is missing")
@@ -61,10 +74,11 @@ async def finish_login(
         raise GoogleError(f"the ID token failed the {failed} check")
 
     session = new_session(SESSION_LIFETIME)
-    await db.batch(
+    owner_id = str(uuid4())
+    [saved, _] = await db.batch(
         [
             owners.save_google_owner(
-                owner_id=str(uuid4()),
+                owner_id=owner_id,
                 google_sub=claims["sub"],
                 email=claims["email"],
                 shop_name=default_shop_name(claims["email"]),
@@ -77,4 +91,14 @@ async def finish_login(
             ),
         ]
     )
+    if saved.rows[0]["id"] == owner_id:
+        await _send_welcome(settings, mailjet, claims["email"])
     return session
+
+
+async def _send_welcome(settings: Settings, mailjet: Mailjet, address: str) -> None:
+    """Email a new owner. A failed send is only logged, because the shop already exists."""
+    try:
+        await emails.send(settings, mailjet, address, write_welcome_email(settings.app_origin))
+    except MailjetError as error:
+        logger.error("Welcome email failed: %s", error)

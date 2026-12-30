@@ -20,6 +20,7 @@ from app.dependencies import (
     Db,
     GoogleClient,
     Images,
+    MailjetClient,
     SessionId,
     UnlockedOwner,
     get_current_owner,
@@ -77,6 +78,7 @@ async def google_callback(
     settings: CurrentSettings,
     db: Db,
     google: GoogleClient,
+    mailjet: MailjetClient,
     code: str | None = None,
     state: str | None = None,
     error: str | None = None,
@@ -85,7 +87,9 @@ async def google_callback(
         read_cookie(request, settings, GOOGLE_LOGIN) or ""
     )
     try:
-        session = await google_logins.finish_login(db, google, attempt, state, code)
+        session = await google_logins.finish_login(
+            db, settings, google, mailjet, attempt, state, code
+        )
     except GoogleError as failure:
         response = login_failed(settings, failure)
     else:

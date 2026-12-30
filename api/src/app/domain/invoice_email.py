@@ -1,7 +1,7 @@
-from dataclasses import dataclass
 from decimal import Decimal
 from html import escape
 
+from app.domain.email import EmailContent
 from app.domain.invoice import PublicInvoice
 from app.domain.money import format_cents
 from app.domain.order import PaymentMethod, format_invoice_no
@@ -17,15 +17,7 @@ PAID_BY: dict[PaymentMethod, str] = {
 type Row = tuple[str, str]
 
 
-@dataclass(frozen=True, slots=True)
-class InvoiceEmail:
-    sender_name: str
-    subject: str
-    text: str
-    html: str
-
-
-def write_invoice_email(invoice: PublicInvoice, url: str) -> InvoiceEmail:
+def write_invoice_email(invoice: PublicInvoice, url: str) -> EmailContent:
     shop = _one_line(invoice.shop_name)
     number = format_invoice_no(invoice.invoice_no)
     heading = [
@@ -47,7 +39,7 @@ def write_invoice_email(invoice: PublicInvoice, url: str) -> InvoiceEmail:
     if invoice.gst_registered:
         note = f"Price payable includes GST. {note}"
     refunds = _refunds(invoice)
-    return InvoiceEmail(
+    return EmailContent(
         sender_name=f"{shop} via Simple POS",
         subject=f"Invoice {number} from {shop}",
         text=_text(heading, details, items, amounts, note, refunds, url),
