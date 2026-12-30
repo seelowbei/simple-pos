@@ -2,8 +2,15 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from app.clients.google import Google
 from app.config import Settings
+from app.cookies import SESSION, read_cookie
 from app.db.database import Database
+from app.domain.owner import Owner
+from app.errors import AppError, ErrorCode
+from app.services import sessions
+
+READ_METHODS = ("GET", "HEAD", "OPTIONS")
 
 
 async def get_settings(request: Request) -> Settings:
@@ -16,3 +23,31 @@ async def get_db(request: Request) -> Database:
 
 CurrentSettings = Annotated[Settings, Depends(get_settings)]
 Db = Annotated[Database, Depends(get_db)]
+
+
+async def get_google(settings: CurrentSettings) -> Google:
+    return Google(settings)
+
+
+async def get_session_id(request: Request, settings: CurrentSettings) -> str:
+    """Check the `Origin` of a request that changes data, then read the session cookie."""
+    if request.method not in READ_METHODS and request.headers.get("origin") != settings.app_origin:
+        raise AppError(ErrorCode.BAD_ORIGIN, "This request did not come from the app.")
+    session_id = read_cookie(request, settings, SESSION)
+    if not session_id:
+        raise AppError(ErrorCode.NOT_SIGNED_IN, "Sign in to continue.")
+    return session_id
+
+
+GoogleClient = Annotated[Google, Depends(get_google)]
+SessionId = Annotated[str, Depends(get_session_id)]
+
+
+async def get_current_owner(session_id: SessionId, db: Db) -> Owner:
+    owner = await sessions.find_owner(db, session_id)
+    if owner is None:
+        raise AppError(ErrorCode.NOT_SIGNED_IN, "Sign in to continue.")
+    return owner
+
+
+CurrentOwner = Annotated[Owner, Depends(get_current_owner)]

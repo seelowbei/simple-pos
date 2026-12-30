@@ -22,11 +22,7 @@ TOKEN = {"X-Invoice-Token": "token-1"}
 
 # A valid request for each route that is not built yet. Remove a route here when it is built.
 NOT_BUILT = {
-    ("GET", "/auth/google/login"): {},
-    ("GET", "/auth/google/callback"): {"params": {"code": "c", "state": "s"}},
     ("POST", "/auth/demo"): {},
-    ("POST", "/auth/logout"): {},
-    ("GET", "/me"): {},
     ("GET", "/items"): {},
     ("POST", "/items"): {"json": {"name": "Kopi O", "price_cents": 160}},
     ("PATCH", "/items/{item_id}"): {"json": {"sku": None, "active": True}},
