@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
 import { cn } from "../lib/cn.ts";
+import { useShop } from "../lib/shop.ts";
 import { Loading, Skeleton } from "./Loading.tsx";
 import { Button } from "./ui/Button.tsx";
 import { StatusBadge } from "./ui/StatusBadge.tsx";
@@ -61,14 +62,18 @@ export function QrCode({ data, label, className }: QrCodeProps) {
   );
 }
 
-/** Moves real money, so the warning is part of the QR and cannot be left out. */
+/** Moves real money. Until the shop is known not to be the demo, it is labelled as one. */
 export function SystemPayNowQr({ className, ...props }: QrCodeProps) {
+  const { data: shop } = useShop();
+  const isDemo = shop?.is_demo ?? true;
   return (
     <div className="flex max-w-full flex-col items-center gap-4">
       <QrCode className={className} {...props} />
-      <StatusBadge tone="problem" icon={TriangleAlert} size="large">
-        Demo: do not pay
-      </StatusBadge>
+      {isDemo && (
+        <StatusBadge tone="problem" icon={TriangleAlert} size="large">
+          Demo: do not pay
+        </StatusBadge>
+      )}
     </div>
   );
 }

@@ -16,7 +16,7 @@ class PayNowDetailsIn(RequestBody):
 
 
 class PayNowDetailsOut(BaseModel):
-    """`preview_qr_data` moves real money. Always show "Demo: do not pay" next to it."""
+    """`preview_qr_data` moves real money. Show "Demo: do not pay" next to it in the demo shop."""
 
     type: PayNowType
     value: str

@@ -31,7 +31,7 @@ class StripeQrCode:
 
 @dataclass(frozen=True, slots=True)
 class SystemQrCode:
-    """Moves real money. Always show "Demo: do not pay" next to it."""
+    """Moves real money. Show "Demo: do not pay" next to it in the demo shop."""
 
     amount_cents: int
     qr_data: str

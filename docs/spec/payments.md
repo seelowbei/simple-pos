@@ -111,7 +111,7 @@ The server builds the text and the browser draws the QR.
 
 This layout is from general knowledge of the format, not a checked source. The bank-app acceptance check must pass before release; compare the decoded details and do not send the payment.
 
-- Every system QR, including the preview in settings, shows "Demo: do not pay" next to it.
+- The demo shop's system QR, including the preview in settings, shows "Demo: do not pay" next to it. Other shops' QRs do not. If the page cannot tell which shop it is, it shows the label.
 - The preview asks for $0.01 with the reference `PREVIEW`, so it has the same layout as a real one.
 - Owners must tick "This is my own mobile number or UEN" when saving.
 - A mobile number has 8 digits after `+65`. A UEN has 9 to 13 letters and digits. Spaces and hyphens are removed, and nothing checks that the number is registered for PayNow.

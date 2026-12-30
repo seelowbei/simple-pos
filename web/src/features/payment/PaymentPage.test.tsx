@@ -238,7 +238,8 @@ test("when Stripe does not answer, the shop’s own QR can be used", async () =>
   await heading("Stripe isn’t responding");
   expect(await button("Try again")).toBeDefined();
   await click("Use the shop’s own QR");
-  expect(await screen.findByText("Demo: do not pay")).toBeDefined();
+  expect(await screen.findByRole("img", { name: "The shop’s own PayNow QR" })).toBeDefined();
+  expect(screen.queryByText("Demo: do not pay")).toBeNull();
   expect(calls.at(-1)).toEqual({ action: "pay/paynow", body: { method: "system" } });
   await click("Payment received");
   await donePage();
@@ -265,15 +266,17 @@ test.each([
 ])("leaving the shop’s own QR by %s asks about a transfer first", async (_, leave) => {
   mockPayNow("system");
   const router = open();
-  await screen.findByText("Demo: do not pay");
+  await screen.findByRole("img", { name: "The shop’s own PayNow QR" });
   await leave();
   await screen.findByRole("alertdialog", { name: "Did a transfer arrive?" });
   await click("Go back to the QR");
-  expect(screen.getByText("Demo: do not pay")).toBeDefined();
+  expect(screen.getByRole("img", { name: "The shop’s own PayNow QR" })).toBeDefined();
   expect(router.state.location.pathname).toBe(`/pay/${pending.id}`);
   await leave();
   await click("No transfer arrived");
-  await waitFor(() => expect(screen.queryByText("Demo: do not pay")).toBeNull());
+  await waitFor(() =>
+    expect(screen.queryByRole("img", { name: "The shop’s own PayNow QR" })).toBeNull(),
+  );
   expect(screen.queryByRole("alertdialog")).toBeNull();
 });
 
