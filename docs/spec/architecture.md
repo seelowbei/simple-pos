@@ -170,7 +170,7 @@ The top level is for local development only, and custom domains are managed by P
 
 In `worker.py`, FastAPI is exposed with `asgi.entrypoint(app)`. Dependencies read bindings from `request.scope["env"]`. The scheduled handler is `async def scheduled(self, controller, env, ctx)`. The hosting test must confirm that one entrypoint can serve both.
 
-**Secrets**, set separately in each environment: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE`, `DEMO_STRIPE_ACCOUNT_ID`.
+**Secrets**, set separately in each environment: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `IP_HASH_KEY`, `DEMO_PAYNOW_TYPE`, `DEMO_PAYNOW_VALUE`, `DEMO_STRIPE_ACCOUNT_ID`. `HOSTING_TEST_KEY` is temporary, for [the hosting test](../hosting-test.md).
 
 The app refuses to use a Stripe key that is not a test key.
 

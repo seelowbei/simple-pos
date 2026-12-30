@@ -16,6 +16,7 @@ SECRETS = {
     "MAILJET_API_KEY": "fake-mailjet-key",
     "MAILJET_SECRET_KEY": "fake-mailjet-secret",
     "IP_HASH_KEY": "fake-hash-key",
+    "HOSTING_TEST_KEY": "fake-hosting-test-key",
     "DEMO_PAYNOW_TYPE": "uen",
     "DEMO_PAYNOW_VALUE": "fake-uen",
     "DEMO_STRIPE_ACCOUNT_ID": "acct_fake",

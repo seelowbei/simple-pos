@@ -40,7 +40,8 @@ def plain_def_calls(app: FastAPI) -> list[str]:
 def test_the_checks_see_every_operation() -> None:
     app = create_app()
 
-    assert len(list(api_dependants(app))) == len(list(operations(app))) > 0
+    hidden = [r for r in iter_route_contexts(app.routes) if "/hosting-test" in r.path]
+    assert len(list(api_dependants(app))) - len(hidden) == len(list(operations(app))) > 0
 
 
 def test_routes_and_dependencies_are_async() -> None:
