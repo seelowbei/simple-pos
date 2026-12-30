@@ -153,7 +153,8 @@ Items without an image, and images that fail to load, show the first letter of t
       "vars": {
         "ENVIRONMENT": "staging",
         "APP_ORIGIN": "https://pos-staging.cellow.space",
-        "SENDER_ADDRESS": "invoices-staging@cellow.space"
+        "SENDER_ADDRESS": "invoices-staging@cellow.space",
+        "WELCOME_SENDER_ADDRESS": "no-reply-staging@cellow.space"
       },
       "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-staging", "database_id": "<id>" }],
       "kv_namespaces": [{ "binding": "IMAGES", "id": "<id>" }],
@@ -163,7 +164,8 @@ Items without an image, and images that fail to load, show the first letter of t
       "vars": {
         "ENVIRONMENT": "production",
         "APP_ORIGIN": "https://pos.cellow.space",
-        "SENDER_ADDRESS": "invoices@cellow.space"
+        "SENDER_ADDRESS": "invoices@cellow.space",
+        "WELCOME_SENDER_ADDRESS": "noreply@cellow.space"
       },
       "d1_databases": [{ "binding": "DB", "database_name": "simple-pos-production", "database_id": "<id>" }],
       "kv_namespaces": [{ "binding": "IMAGES", "id": "<id>" }],

@@ -247,7 +247,7 @@ If the secret key is lost, stop. Generating a new one breaks anything that still
    - **Same:** run the check.
    - **Different: stop, and do not replace the DNS record** until you know which Mailjet account uses it.
 
-**It worked if** Mailjet shows `cellow.space` as active, with green ticks for SPF and DKIM. The whole domain is then valid, so `invoices@cellow.space` and `invoices-staging@cellow.space` need no mailbox. S8 sent the first email from staging.
+**It worked if** Mailjet shows `cellow.space` as active, with green ticks for SPF and DKIM. The whole domain is then valid, so the sender addresses in [environments.md](spec/environments.md#variables) need no mailbox. S8 sent the first email from staging.
 
 **Not confirmed:** the exact menu names. Mailjet's help pages disagree with each other and could be read only through search results.
 

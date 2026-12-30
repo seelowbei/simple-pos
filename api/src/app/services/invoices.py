@@ -38,7 +38,7 @@ async def email_copy(
 
     try:
         content = write_invoice_email(invoice, link(settings, token))
-        await emails.send(settings, mailjet, address, content)
+        await emails.send(settings, mailjet, settings.sender_address, address, content)
     except MailjetError as error:
         logger.error("Invoice email failed: %s", error)
         message = "We could not confirm that the email was sent."

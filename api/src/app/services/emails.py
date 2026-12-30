@@ -9,9 +9,11 @@ from app.domain.email import EmailContent
 logger = logging.getLogger(__name__)
 
 
-async def send(settings: Settings, mailjet: Mailjet, address: str, content: EmailContent) -> None:
+async def send(
+    settings: Settings, mailjet: Mailjet, sender: str | None, address: str, content: EmailContent
+) -> None:
     """Send an email under the environment's rules, or raise `MailjetError`."""
-    email = Email(to=address, **asdict(content))
+    email = Email(to=address, sender_address=sender, **asdict(content))
     if settings.environment == "local":
         await _send_to_mailpit(settings.mailpit_url, email)
         return

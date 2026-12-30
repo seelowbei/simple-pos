@@ -21,7 +21,8 @@
       "vars": {
         "ENVIRONMENT": "staging",
         "APP_ORIGIN": "https://pos-staging.cellow.space",
-        "SENDER_ADDRESS": "invoices-staging@cellow.space"
+        "SENDER_ADDRESS": "invoices-staging@cellow.space",
+        "WELCOME_SENDER_ADDRESS": "no-reply-staging@cellow.space"
       },
       "d1_databases": [
         {
@@ -37,7 +38,8 @@
       "vars": {
         "ENVIRONMENT": "production",
         "APP_ORIGIN": "https://pos.cellow.space",
-        "SENDER_ADDRESS": "invoices@cellow.space"
+        "SENDER_ADDRESS": "invoices@cellow.space",
+        "WELCOME_SENDER_ADDRESS": "noreply@cellow.space"
       },
       "d1_databases": [
         {

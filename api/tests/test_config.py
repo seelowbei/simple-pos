@@ -145,7 +145,8 @@ def test_the_example_file_lists_every_local_secret_without_values() -> None:
     assert SECRETS.keys() == {
         name.upper()
         for name in Settings.model_fields.keys()
-        - {"environment", "app_origin", "sender_address", "stripe_api_url", "mailpit_url"}
+        - {"environment", "app_origin", "sender_address", "welcome_sender_address"}
+        - {"stripe_api_url", "mailpit_url"}
     }
 
 
