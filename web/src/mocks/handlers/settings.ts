@@ -44,7 +44,13 @@ export const settingsHandlers = [
     response(200).json(currentPaymentSettings()),
   ),
   http.put("/api/settings/paynow", async ({ request, response }) => {
-    const { type, value, display_name } = await request.json();
+    const { type, value, ...body } = await request.json();
+    const display_name = body.display_name.trim();
+    if (!/^[ -~]{1,25}$/.test(display_name)) {
+      return response(422).json({
+        error: { code: "VALIDATION", message: "Check the display name." },
+      });
+    }
     const preview_qr_data = "Mock QR: do not pay";
     return response(200).json({
       ...currentPaymentSettings(),
