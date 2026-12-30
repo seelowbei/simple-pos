@@ -183,7 +183,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | --- | --- |
 | `/login` | Google sign-in, with a notice that continuing confirms the person is 18 or over and agrees to the terms of use and privacy policy; "Try the demo", and "Try it as a cashier" below it |
 | `/invitations` | Any person. One card for each invitation, with "Join" and "Decline". "Not now" if the person has a shop |
-| `/start` | A person with no current shop. Their other shops, or "You're not in a shop", with "Create your own shop" if they own none |
+| `/start` | A person with no current shop. Their other shops, or "You're not in a shop", with "Create your own shop" if they own none. "Delete account" is below "Sign out" |
 | `/items` | Image upload, hidden in the demo shop |
 | `/pos` | The cart stays in the browser until Pay |
 | `/pay/:orderId` | Asks for the payment method first, "Check payment", QR expiry and new QR. No customer fields. |

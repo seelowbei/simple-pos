@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
 import { createMemoryRouter } from "react-router";
@@ -135,6 +135,62 @@ test("a person who already has a shop is not offered another", async () => {
   open("choose-shop");
   expect(await heading("Choose a shop")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Create your own shop" })).toBeNull();
+});
+
+const cashierOnly = sessions.cashier.shops;
+
+async function openDeletion() {
+  await click("Delete account");
+  return within(await screen.findByRole("alertdialog", { name: "Delete your account?" }));
+}
+
+test.each([
+  ["no shops", [], /^Deletes your account for good\./, /^Any shop you worked in keeps/],
+  ["another shop", cashierOnly, /takes you out of every shop/, /^You lose access to every shop/],
+  [
+    "a shop of their own",
+    sessions["choose-shop"].shops,
+    /^Deletes your own shop/,
+    /^This permanently deletes your own shop, items/,
+  ],
+])(
+  "a person with %s can delete their account from the start page",
+  async (_, shops, summary, detail) => {
+    const bodies: unknown[] = [];
+    server.use(
+      http.delete("/api/me", async ({ request, response }) => {
+        bodies.push(await request.json());
+        return response(204).empty();
+      }),
+    );
+    sessionStorage.setItem("mock-session", "no-shop");
+    changeMe({ shops });
+    const router = open("no-shop");
+    expect(await screen.findByText(summary)).toBeDefined();
+    const dialog = await openDeletion();
+    expect(dialog.getByText(detail)).toBeDefined();
+    await userEvent.type(dialog.getByLabelText("Type DELETE to confirm"), "DELETE{Enter}");
+
+    expect(await screen.findByText("Your account was deleted.")).toBeDefined();
+    expect(router.state.location.pathname).toBe("/login");
+    expect(bodies).toEqual([{ confirm: "DELETE" }]);
+    expect(sessionStorage.getItem("mock-me")).toBeNull();
+  },
+);
+
+test("an account that was not deleted stays on the start page and can be tried again", async () => {
+  server.use(
+    http.delete("/api/me", ({ response }) => response.untyped(HttpResponse.error()), {
+      once: true,
+    }),
+  );
+  const router = open("no-shop");
+  const dialog = await openDeletion();
+  await userEvent.type(dialog.getByLabelText("Type DELETE to confirm"), "DELETE{Enter}");
+  expect((await dialog.findByRole("alert")).textContent).toMatch(/^Not deleted\..*connection/);
+  expect(router.state.location.pathname).toBe("/start");
+  await userEvent.click(dialog.getByRole("button", { name: "Delete account permanently" }));
+  expect(await screen.findByText("Your account was deleted.")).toBeDefined();
 });
 
 test("signing out works without a shop", async () => {

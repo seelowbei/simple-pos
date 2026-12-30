@@ -1,3 +1,4 @@
+import { DeleteAccount } from "../../components/DeleteAccount.tsx";
 import { PhoneMenuHeader } from "../../components/layout/PhoneMenuHeader.tsx";
 import { Loading, Skeleton } from "../../components/Loading.tsx";
 import { StateMessage } from "../../components/StateMessage.tsx";
@@ -6,7 +7,6 @@ import { Notice } from "../../components/ui/Notice.tsx";
 import { ApiError } from "../../lib/api.ts";
 import { cn } from "../../lib/cn.ts";
 import { useMe, useShop } from "../../lib/shop.ts";
-import { DeleteAccount } from "./DeleteAccount.tsx";
 import { LeaveShop } from "./LeaveShop.tsx";
 import { SettingsTabs } from "./SettingsTabs.tsx";
 

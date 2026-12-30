@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { query } from "./database.ts";
 import { PEOPLE, SHOPS } from "./settings.ts";
 import { addItem, signIn } from "./shop.ts";
 
@@ -90,7 +91,9 @@ test("a person in two shops sees only the current shop, and switching clears the
   await expect(page.getByRole("heading", { name: "No items yet" })).toBeVisible();
 });
 
-test("an owner invites a person, who joins, and removes them again", async ({ browser }) => {
+test("an owner invites a cashier and removes them, who then deletes their account", async ({
+  browser,
+}) => {
   const owner = await openAs(browser, SHOPS.inviting);
   await addItem(owner, "Kaya jar", 700);
   await owner.goto("/settings/team");
@@ -117,6 +120,12 @@ test("an owner invites a person, who joins, and removes them again", async ({ br
   await expect(person.getByRole("heading", { name: "You’re not in a shop" })).toBeVisible();
   await expect(person.getByText("You no longer have access to inviting.")).toBeVisible();
   await expect(person).toHaveURL("/start");
+
+  await person.getByRole("button", { name: "Delete account" }).click();
+  await person.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await person.getByRole("button", { name: "Delete account permanently" }).click();
+  await expect(person.getByText("Your account was deleted.")).toBeVisible();
+  expect(query("SELECT id FROM users WHERE email = 'invited@example.com'")).toEqual([]);
 });
 
 test("a visitor tries the demo as a cashier", async ({ page }) => {

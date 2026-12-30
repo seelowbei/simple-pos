@@ -10,9 +10,11 @@ type PersonPageProps = {
   titleRef?: Ref<HTMLHeadingElement>;
   email: string | null;
   children: ReactNode;
+  /** Shown last, under "Sign out". */
+  footer?: ReactNode;
 };
 
-export function PersonPage({ title, titleRef, email, children }: PersonPageProps) {
+export function PersonPage({ title, titleRef, email, children, footer }: PersonPageProps) {
   const lostShop = useLostShopName();
   const { onSignOut, signingOut, signOutFailed } = useSignOut();
   return (
@@ -41,6 +43,7 @@ export function PersonPage({ title, titleRef, email, children }: PersonPageProps
           Sign out
         </Button>
       </div>
+      {footer && <div className="border-t pt-5">{footer}</div>}
     </div>
   );
 }

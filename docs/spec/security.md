@@ -62,7 +62,7 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 
 ## Account deletion
 
-- A person deletes their account on the Account page, after typing DELETE. This needs a current shop, because the start page has no link to it. It removes the person, their own shop with its items, photos, promo codes, orders, refunds and invoices, and their sessions on every device. Other shops they belong to are kept. There is no undo or grace period.
+- A person deletes their account on the Account page, or on the start page without a current shop, after typing DELETE. It removes the person, their own shop with its items, photos, promo codes, orders, refunds and invoices, and their sessions on every device. Other shops they belong to are kept. There is no undo or grace period.
 - Invoice links that customers already have stop working. The page says to save any records first.
 - It is refused while a Stripe payment is open, so money cannot arrive for an order that no longer exists.
 - Signing in with the same Google account later creates a new, empty shop.

@@ -57,7 +57,6 @@ These fill gaps in the product spec. Change any of them before the related build
 ## Known limits
 
 - **Credit notes:** IRAS guidance appears to require one when goods are returned after a tax invoice. A real GST-registered shop would need this added.
-- **Deleting an account without a shop:** the Account page needs a current shop, so a removed cashier must first create or join one.
 - **Finding a sale again:** cashiers have no Orders page. If the tab closes, only the owner can reopen an unpaid order or show a paid order's invoice.
 - **Discounts:** any cashier can give the shop's maximum discount, so it prevents mistakes, not misuse. The order details tell the owner who sold it, but the report has no figures for each cashier.
 - **Shared demo data:** demo visitors see each other's items and orders until the nightly reset.
