@@ -238,6 +238,11 @@ After [lost access](payments.md#lost-access), the same batch first sets the atte
 2. Delete its data, children first, but only attempts that are not live. An order with a live attempt then breaks a foreign key, which rolls everything back. Each delete also requires `is_demo = 1`.
 3. Insert the seed data with the same statements as real sales, so its numbers follow the shop's counters.
 
+**Delete an account**
+1. Delete the shop's data with the same statements as the demo reset, but each requires `is_demo = 0`. A live Stripe attempt rolls everything back and returns `PAYMENTS_PENDING`.
+2. Delete all its sessions, then the owner.
+3. After the batch, delete the item images from KV, using the image IDs the batch returned. A file that cannot be deleted is logged, and the account stays deleted.
+
 **Refund**
 1. Insert the refund with `refund_no` = the number of refunds just read, plus 1. Two simultaneous refunds clash on the unique key, and the loser gets `REFUND_CHANGED`.
 2. Insert refund lines and increase each line's `refunded_qty`.

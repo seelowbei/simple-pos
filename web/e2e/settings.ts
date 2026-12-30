@@ -4,6 +4,7 @@ export const SIGNING_PHRASE = "whsec_end_to_end";
 
 /** Each check has its own shop, which starts empty and signed in with this session. */
 export const SHOPS = {
+  account: "end-to-end-account",
   coreSale: "end-to-end-core-sale",
   ownQr: "end-to-end-own-qr",
   stripe: "end-to-end-stripe",

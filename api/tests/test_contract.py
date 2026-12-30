@@ -90,6 +90,7 @@ def test_every_route_has_a_response_schema() -> None:
         ("GET", "/auth/google/login"),
         ("GET", "/auth/google/callback"),
         ("POST", "/auth/logout"),
+        ("DELETE", "/me"),
         ("GET", "/images/{image_id}"),
     }
     missing = {

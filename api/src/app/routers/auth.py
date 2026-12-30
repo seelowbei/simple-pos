@@ -19,14 +19,16 @@ from app.dependencies import (
     CurrentSettings,
     Db,
     GoogleClient,
+    Images,
     SessionId,
+    UnlockedOwner,
     get_current_owner,
 )
 from app.domain.owner import Owner
 from app.errors import ErrorCode
 from app.routers.responses import SESSION_READ, SESSION_WRITE, errors
-from app.schemas.shop import ShopOut
-from app.services import demo, sessions
+from app.schemas.shop import AccountDelete, ShopOut
+from app.services import accounts, demo, sessions
 from app.services import google_login as google_logins
 
 logger = logging.getLogger(__name__)
@@ -118,3 +120,22 @@ async def logout(
 @router.get("/me", responses=errors(*SESSION_READ))
 async def get_me(owner: CurrentOwner) -> ShopOut:
     return shop_out(owner)
+
+
+@router.delete(
+    "/me",
+    status_code=204,
+    responses=errors(
+        *SESSION_WRITE, ErrorCode.DEMO_LOCKED, ErrorCode.PAYMENTS_PENDING, ErrorCode.VALIDATION
+    ),
+)
+async def delete_account(
+    body: AccountDelete,
+    response: Response,
+    settings: CurrentSettings,
+    db: Db,
+    images: Images,
+    owner: UnlockedOwner,
+) -> None:
+    await accounts.delete_account(db, images, owner.id)
+    clear_cookie(response, settings, SESSION)

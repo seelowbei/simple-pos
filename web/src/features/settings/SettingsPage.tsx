@@ -4,6 +4,7 @@ import { StateMessage } from "../../components/StateMessage.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { ApiError } from "../../lib/api.ts";
 import { useShop } from "../../lib/shop.ts";
+import { DeleteAccount } from "./DeleteAccount.tsx";
 import { SettingsForm } from "./SettingsForm.tsx";
 import { useSettings } from "./settings-queries.ts";
 import { SettingsTabs } from "./SettingsTabs.tsx";
@@ -28,7 +29,12 @@ function ShopSettings() {
   const shop = useShop();
 
   if (settings.data && shop.data) {
-    return <SettingsForm settings={settings.data} readOnly={shop.data.is_demo} />;
+    return (
+      <>
+        <SettingsForm settings={settings.data} readOnly={shop.data.is_demo} />
+        {!shop.data.is_demo && <DeleteAccount />}
+      </>
+    );
   }
 
   const failed = [settings, shop].filter((query) => query.isError);

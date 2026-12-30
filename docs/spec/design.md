@@ -114,6 +114,7 @@ These work the same way at every width. A message sits where the missing content
 | Item no longer on sale, or a promo code problem | Marks the item or field, hides the total and disables Pay until it is fixed |
 | Form not saved | Says so at the top and explains each problem under its field. What was typed is kept. |
 | Signed out | Goes to the login page with "You've been signed out" |
+| Account not deleted | Says so in the dialog and keeps it open, so the owner can try again |
 | Page did not open, or crashed | "This page didn't open", with "Try again". Cashier pages keep the menus. |
 | Page or record not found | "We can't find that page", with a link to Sell |
 | QR expired | Replaces the QR with a message and "New QR" |

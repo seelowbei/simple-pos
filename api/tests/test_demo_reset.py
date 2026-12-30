@@ -20,7 +20,7 @@ from rows import (
 )
 
 from app.clients.stripe import Stripe
-from app.db import payment_attempts
+from app.db import payment_attempts, shop_data
 from app.db.database import Database, Param, Row, Statement
 from app.domain.times import utc_text
 from app.services import demo, demo_seed
@@ -159,7 +159,7 @@ def test_a_shop_that_is_not_the_demo_shop_is_never_deleted(
     save(db, *sale("real", "demo"))
     before = {name: table(db, name) for name in TABLES}
 
-    save(db, *demo.demo_shop.delete_data("demo"))
+    save(db, *shop_data.delete_data("demo", is_demo=True))
 
     assert {name: table(db, name) for name in TABLES} == before
 

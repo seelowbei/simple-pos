@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 from app.clients.stripe import Stripe
 from app.config import Settings
-from app.db import demo_shop, owners, payment_attempts, sessions
+from app.db import owners, payment_attempts, sessions, shop_data
 from app.db.database import ConstraintError, Database, Statement
 from app.domain.demo_shop import DEMO_OWNER_ID, DEMO_SHOP
 from app.domain.times import utc_text
@@ -58,7 +58,7 @@ async def reset(db: Database, stripe: Stripe) -> None:
     try:
         await _seed(db)
     except ConstraintError as error:
-        if not demo_shop.has_live_attempt(error):
+        if not shop_data.has_live_attempt(error):
             raise
         logger.warning("The demo shop was not reset: a Stripe payment is still open")
 
@@ -76,7 +76,7 @@ async def _seed(db: Database) -> None:
     await db.batch(
         [
             create,
-            *demo_shop.delete_data(DEMO_OWNER_ID),
+            *shop_data.delete_data(DEMO_OWNER_ID, is_demo=True),
             *demo_seed.insert(DEMO_OWNER_ID, DEMO_SHOP, now),
         ]
     )
