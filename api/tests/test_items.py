@@ -104,6 +104,12 @@ def test_an_edit_changes_only_the_fields_sent(
     assert signed_in.get("/api/items").json() == [before | changes]
 
 
+def test_an_item_can_be_free(signed_in: TestClient) -> None:
+    created = signed_in.post("/api/items", json={"name": "Tap water", "price_cents": 0})
+
+    assert (created.status_code, created.json()["price_cents"]) == (201, 0)
+
+
 def test_a_hidden_item_keeps_its_image_and_can_be_shown_again(shop: TestClient, kv: FakeKV) -> None:
     url = upload(shop).json()["image_url"]
 

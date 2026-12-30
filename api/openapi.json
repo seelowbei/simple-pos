@@ -3095,7 +3095,7 @@
           "price_cents": {
             "type": "integer",
             "maximum": 100000.0,
-            "minimum": 1.0,
+            "minimum": 0.0,
             "title": "Price Cents"
           }
         },
@@ -3211,7 +3211,7 @@
           "price_cents": {
             "type": "integer",
             "maximum": 100000.0,
-            "minimum": 1.0,
+            "minimum": 0.0,
             "title": "Price Cents"
           },
           "active": {

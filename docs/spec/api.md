@@ -77,7 +77,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | GST number | 20 characters |
 | PayNow display name | 25 plain English letters, digits and symbols |
 | Promo code | 3 to 20 letters and digits |
-| Item price | $0.01 to $1,000.00 |
+| Item price | $0.00 to $1,000.00 |
 | Any other amount, and a promo code's use limit | 1,000,000 cents or uses |
 
 ## Create an order

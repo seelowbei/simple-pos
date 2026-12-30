@@ -32,8 +32,8 @@ export function readDraft(draft: ItemDraft): Read {
   if (length(sku) > MAX_SKU) errors.sku = `Use ${MAX_SKU} characters or fewer.`;
 
   if (price_cents === null) errors.price = "Enter a price, such as 5.50.";
-  else if (price_cents < 1 || price_cents > MAX_PRICE_CENTS) {
-    errors.price = `Enter a price from ${formatCents(1)} to ${formatCents(MAX_PRICE_CENTS)}.`;
+  else if (price_cents < 0 || price_cents > MAX_PRICE_CENTS) {
+    errors.price = `Enter a price from ${formatCents(0)} to ${formatCents(MAX_PRICE_CENTS)}.`;
   }
 
   if (price_cents === null || Object.keys(errors).length > 0) return { errors };

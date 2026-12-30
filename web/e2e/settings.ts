@@ -6,6 +6,7 @@ export const SIGNING_PHRASE = "whsec_end_to_end";
 export const SHOPS = {
   account: "end-to-end-account",
   coreSale: "end-to-end-core-sale",
+  items: "end-to-end-items",
   ownQr: "end-to-end-own-qr",
   stripe: "end-to-end-stripe",
   promos: "end-to-end-promos",

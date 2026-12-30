@@ -8,8 +8,15 @@ import { Field } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { useShop } from "../../lib/shop.ts";
 import { EditorPanel } from "./EditorPanel.tsx";
+import { FreeItemDialog } from "./FreeItemDialog.tsx";
 import { adviceFor, draftOf, readDraft, type ItemDraft, type ItemErrors } from "./item-form.ts";
-import { PhotoNotSavedError, useSaveItem, useSetItemActive, type Item } from "./items-api.ts";
+import {
+  PhotoNotSavedError,
+  useSaveItem,
+  useSetItemActive,
+  type Item,
+  type ItemFields,
+} from "./items-api.ts";
 import { PhotoField } from "./PhotoField.tsx";
 
 type ItemEditorProps = {
@@ -25,7 +32,9 @@ export function ItemEditor({ item, onClose, onSaved }: ItemEditorProps) {
   const [draft, setDraft] = useState(() => draftOf(item));
   const [photo, setPhoto] = useState<Blob | null>();
   const [errors, setErrors] = useState<ItemErrors>({});
+  const [freeFields, setFreeFields] = useState<ItemFields | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const price = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const save = useSaveItem();
   const setActive = useSetItemActive();
@@ -53,6 +62,11 @@ export function ItemEditor({ item, onClose, onSaved }: ItemEditorProps) {
       top.current?.scrollIntoView?.({ block: "nearest" });
       return;
     }
+    if (fields.price_cents === 0 && saved?.price_cents !== 0) setFreeFields(fields);
+    else saveFields(fields);
+  };
+
+  const saveFields = (fields: ItemFields) => {
     save.mutate(
       { item: saved, fields, photo },
       {
@@ -127,7 +141,9 @@ export function ItemEditor({ item, onClose, onSaved }: ItemEditorProps) {
             label={shop?.gst_registered ? "Price, including GST" : "Price"}
             error={errors.price}
           >
-            {(control) => <Input {...control} {...inputFor("price")} inputMode="decimal" />}
+            {(control) => (
+              <Input {...control} {...inputFor("price")} ref={price} inputMode="decimal" />
+            )}
           </Field>
           {activeButton("wide:hidden")}
         </div>
@@ -138,6 +154,16 @@ export function ItemEditor({ item, onClose, onSaved }: ItemEditorProps) {
           {activeButton("hidden wide:flex")}
         </BottomBar>
       </form>
+      {freeFields && (
+        <FreeItemDialog
+          onConfirm={() => {
+            setFreeFields(null);
+            saveFields(freeFields);
+          }}
+          onCancel={() => setFreeFields(null)}
+          onClosed={() => price.current?.focus()}
+        />
+      )}
     </EditorPanel>
   );
 }

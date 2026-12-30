@@ -52,7 +52,7 @@ def test_a_complete_sale_is_accepted(db: Database) -> None:
         ([], owner(stripe_status="other"), "CHECK", "stripe_status IN"),
         ([], owner(paynow_type="email"), "CHECK", "paynow_type IN"),
         (SHOP, owner(id="two"), "UNIQUE", "owners.google_sub"),
-        (SHOP, item(id="two", price_cents=0), "CHECK", "price_cents BETWEEN"),
+        (SHOP, item(id="two", price_cents=-1), "CHECK", "price_cents BETWEEN"),
         (SHOP, item(id="two", price_cents=100001), "CHECK", "price_cents BETWEEN"),
         (SHOP, item(id="two", owner_id="missing"), "FOREIGN KEY", ""),
         (SHOP, promo(id="two"), "UNIQUE", "promo_codes.code"),

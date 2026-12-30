@@ -42,7 +42,7 @@ CREATE TABLE items (
   owner_id TEXT NOT NULL REFERENCES owners(id),
   name TEXT NOT NULL,
   sku TEXT,
-  price_cents INTEGER NOT NULL CHECK (price_cents BETWEEN 1 AND 100000),
+  price_cents INTEGER NOT NULL CHECK (price_cents BETWEEN 0 AND 100000),
   image_id TEXT,
   active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
 );
