@@ -9,6 +9,7 @@ from app.db.database import ConstraintError, Database, Statement
 from app.domain.invitation_email import write_invitation_email
 from app.domain.owner import Owner
 from app.domain.team import (
+    EXPIRED_INVITATION_KEPT,
     INVITATION_LIFETIME,
     MAX_INVITATION_EMAILS_PER_DAY,
     MAX_TEAM,
@@ -97,6 +98,11 @@ async def remove_cashier(db: Database, shop_id: str, user_id: str) -> None:
     [deleted] = await db.batch([memberships.delete_cashier(shop_id=shop_id, user_id=user_id)])
     if not deleted.rows:
         raise AppError(ErrorCode.NOT_FOUND, "This cashier was not found.")
+
+
+async def delete_old_invitations(db: Database) -> None:
+    moment = utc_text(datetime.now(UTC) - EXPIRED_INVITATION_KEPT)
+    await db.batch([invitations.delete_expired_before(moment)])
 
 
 def invitation_not_found() -> AppError:

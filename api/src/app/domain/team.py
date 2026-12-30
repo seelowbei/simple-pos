@@ -7,6 +7,7 @@ from app.domain.user import Role
 MAX_TEAM = 20
 MAX_INVITATION_EMAILS_PER_DAY = 20
 INVITATION_LIFETIME = timedelta(days=7)
+EXPIRED_INVITATION_KEPT = timedelta(days=7)
 
 
 @dataclass(frozen=True, slots=True)

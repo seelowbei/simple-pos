@@ -90,5 +90,9 @@ def delete_accepted(*, invitation_id: str, user_id: str, email: str, now: str) -
     )
 
 
+def delete_expired_before(moment: str) -> Statement:
+    return Statement("DELETE FROM invitations WHERE expires_at <= ?", (moment,))
+
+
 def is_duplicate(error: ConstraintError) -> bool:
     return error.kind == "UNIQUE" and "invitations.email" in error.detail

@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from fake_stripe import ACCOUNT, READY, FakeStripe, refusal, reply, stripe_settings
 from fastapi.testclient import TestClient
-from rows import attempt, order, owner, promo, session, usage
+from rows import attempt, invitation, order, owner, promo, session, usage
 
 from app.clients import http
 from app.clients.stripe import Stripe
@@ -344,6 +344,22 @@ def test_the_nightly_job_deletes_expired_sessions_and_old_counters(
     assert "current" in hashes and "expired" not in hashes
     assert rows(db, "SELECT * FROM sessions") == []
     assert rows(db, "SELECT day FROM usage_counters") == [(today,)]
+
+
+def test_invitations_are_deleted_seven_days_after_they_expire(
+    shop: TestClient, db: Database
+) -> None:
+    later = utc_text(datetime.now(UTC) + timedelta(hours=1))
+    for name, expires_at in [
+        ("old", ago(days=7, minutes=1)),
+        ("expired", ago(days=6, hours=23)),
+        ("open", later),
+    ]:
+        save(db, invitation(id=name, email=f"{name}@example.test", expires_at=expires_at))
+
+    run(db, NIGHTLY)
+
+    assert rows(db, "SELECT id FROM invitations ORDER BY id") == [("expired",), ("open",)]
 
 
 def test_a_failing_nightly_job_does_not_stop_the_next(
