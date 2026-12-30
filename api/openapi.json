@@ -1565,7 +1565,7 @@
             }
           },
           "409": {
-            "description": "`ORDER_NOT_PENDING`",
+            "description": "`ORDER_NOT_PENDING`, `PAYMENT_LIVE`",
             "content": {
               "application/json": {
                 "schema": {

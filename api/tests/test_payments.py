@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from rows import attempt, order, owner
 
+from app.db import payment_attempts
 from app.db.database import Database, Param, Statement
 from app.domain.order import Order
 from app.errors import AppError, ErrorCode
@@ -123,10 +124,20 @@ def test_an_order_that_is_not_unpaid_cannot_be_paid(
 
 @pytest.mark.parametrize("status", ["creating", "open", "failed"])
 @pytest.mark.parametrize(("pay", "total"), [(pay_cash, {}), (pay_none, FREE)])
-def test_a_live_attempt_blocks_other_payments(
-    signed_in: TestClient, db: Database, status: str, pay: Any, total: dict[str, Param]
+def test_an_attempt_started_while_paying_blocks_other_payments(
+    signed_in: TestClient,
+    db: Database,
+    monkeypatch: pytest.MonkeyPatch,
+    status: str,
+    pay: Any,
+    total: dict[str, Param],
 ) -> None:
     save(db, order(**total), attempt(status=status))
+
+    async def none_yet(*args: Any, **values: Any) -> None:
+        return None
+
+    monkeypatch.setattr(payment_attempts, "find_live", none_yet)
 
     assert failure(pay(signed_in)) == (409, "PAYMENT_LIVE")
     assert rows(db, "SELECT o.status, a.status AS a FROM orders o, payment_attempts a") == [

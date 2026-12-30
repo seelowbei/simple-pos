@@ -17,7 +17,9 @@ An order is `pending`, then `paid` or `cancelled`. Every payment method ends in 
 
 1. Create a connected account in Singapore with full Dashboard access: `stripe_dashboard.type=full`, `fees.payer=account`, `losses.payments=stripe`, `requirement_collection=stripe`. Request the `paynow_payments` capability.
 2. Send the owner to Stripe-hosted onboarding.
-3. On return, and on every `account.updated` event, fetch the account from Stripe and save its status.
+3. On return, and on every `account.updated` event, fetch the account from Stripe and save its status. Stripe returns the owner to `/settings/payments`, so `GET /settings/payments` does the fetch until the account is `ready`. If Stripe does not answer, it returns the saved status.
+
+Stripe's hosted onboarding has no OAuth step, so there is no `state` to check. If a reconnected account is already set up, the owner goes straight back to the settings page. The demo shop is linked to `DEMO_STRIPE_ACCOUNT_ID` at demo sign-in.
 
 | Status | Rule |
 | --- | --- |
@@ -43,7 +45,7 @@ Stripe's PayNow guide confirms in the browser with Stripe.js. The hosting test p
 
 Used before switching method, making a new QR, cancelling, and resetting the demo shop.
 
-1. If the PaymentIntent ID was never saved, repeat the create call with the same idempotency key to recover it. If Stripe definitely rejected the request, mark the attempt `cancelled` and stop.
+1. If the PaymentIntent ID was never saved, repeat the create call with the same idempotency key to recover it. If Stripe definitely rejected the request, mark the attempt `cancelled` and stop. Losing access (401 or 403), a rate limit and a key conflict are not definite, because the first request may have worked.
 2. Ask Stripe to cancel the PaymentIntent. On success, mark the attempt `cancelled`.
 3. If Stripe refuses, fetch the PaymentIntent:
    - `succeeded`: mark the order paid and stop the original action.
@@ -66,6 +68,8 @@ Cash, system QR and cancellation are never allowed while an attempt is live.
 | `payment_intent.payment_failed` | Set the attempt to `failed`; the page offers a new QR |
 | `account.updated` | Refresh the owner's Stripe status |
 | `account.application.deauthorized` | Unlink the account |
+
+If an old attempt is paid while a newer one is live, the event is refused, so Stripe sends it again after the newer one closes.
 
 Unknown events and orders return 200 and change nothing. A mismatch is logged, returns 200 and does not mark the order paid.
 

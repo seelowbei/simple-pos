@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from uuid import uuid4
 
-from app.db import items, order_status, orders, owners, promos
+from app.db import items, orders, owners, promos
 from app.db.database import ConstraintError, Database, Statement
 from app.domain.item import Item
 from app.domain.order import Order, OrderSummary, PaymentWarning
@@ -158,19 +158,10 @@ async def list_page(
     )
 
 
-async def cancel(db: Database, owner_id: str, order_id: str) -> Order:
-    """Cancel an unpaid order and return its promo use. A repeat returns the cancelled order."""
-    writes = order_status.cancel(owner_id=owner_id, order_id=order_id)
-    order = await save(db, owner_id, order_id, writes)
-    if order.status != "cancelled":
-        raise not_unpaid(order)
-    return order
-
-
 def not_unpaid(order: Order) -> AppError:
     """Say why the guard in `db/order_status.py` refused to change this order."""
     if order.status == "pending":
-        message = "A Stripe payment for this order is still open. Close it first."
+        message = "A Stripe payment for this order is still open."
         return AppError(ErrorCode.PAYMENT_LIVE, message)
     message = (
         "This order is already paid." if order.status == "paid" else "This order was cancelled."

@@ -423,16 +423,24 @@ def test_cancelling_an_order_without_a_code_returns_nothing(shop: TestClient, db
 
 @pytest.mark.parametrize(
     ("status", "attempts", "code"),
-    [("paid", [], "ORDER_NOT_PENDING"), ("pending", [attempt()], "PAYMENT_LIVE")],
+    [
+        ("paid", [], (409, "ORDER_NOT_PENDING")),
+        ("pending", [attempt()], (502, "PAYMENT_UNCERTAIN")),
+    ],
 )
 def test_an_order_that_cannot_be_cancelled_keeps_its_use(
-    shop: TestClient, open_shop: OpenShop, db: Database, status: str, attempts: list, code: str
+    shop: TestClient,
+    open_shop: OpenShop,
+    db: Database,
+    status: str,
+    attempts: list,
+    code: tuple[int, str],
 ) -> None:
     second = open_shop(id="second")
     used_code = {"promo_code_id": "promo", "promo_code": "SAVE5"}
     save(db, promo(used_count=1), order(status=status, **used_code), *attempts)
 
-    assert failure(cancel(shop, "order")) == (409, code)
+    assert failure(cancel(shop, "order")) == code
     assert failure(cancel(second, "order")) == (404, "NOT_FOUND")
     assert used(db) == 1
 

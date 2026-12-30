@@ -24,10 +24,12 @@ def mark_paid(
     cash_received_cents: int | None,
     change_cents: int | None,
     attempt_id: str | None,
+    payment_intent_id: str | None,
 ) -> list[Statement]:
     """Pay the order and create its invoice, or change nothing if the guard does not hold.
 
-    `attempt_id` is the Stripe attempt being paid, the only one that may be live.
+    `attempt_id` is the Stripe attempt being paid, the only one that may be live. It is saved as
+    `succeeded` even if the order was already cancelled or paid another way.
     """
     guard = (order_id, owner_id, attempt_id)
     statements = [
@@ -48,16 +50,6 @@ def mark_paid(
             (owner_id, *guard),
         ),
     ]
-    if attempt_id is not None:
-        statements.append(
-            Statement(
-                f"""
-                UPDATE payment_attempts SET status = 'succeeded'
-                WHERE id = ? AND order_id = ({UNPAID_ORDER})
-                """,
-                (attempt_id, *guard),
-            )
-        )
     statements.append(
         Statement(
             f"""
@@ -69,6 +61,19 @@ def mark_paid(
             (payment_method, paid_at, cash_received_cents, change_cents, *guard),
         )
     )
+    if attempt_id is not None:
+        statements.append(
+            Statement(
+                """
+                UPDATE payment_attempts
+                SET status = 'succeeded', payment_intent_id = COALESCE(payment_intent_id, ?)
+                WHERE id = ? AND order_id = (
+                  SELECT id FROM orders WHERE id = ? AND owner_id = ? AND status <> 'pending'
+                )
+                """,
+                (payment_intent_id, attempt_id, order_id, owner_id),
+            )
+        )
     return statements
 
 

@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from rows import attempt, invoice, item, order, order_line, refund, refund_line, usage
 
+from app.db import payment_attempts
 from app.db.database import Database, Param, Result, Statement
 from app.dependencies import get_db
 from app.domain.times import singapore_day
@@ -475,8 +476,15 @@ def test_a_paid_order_cannot_be_cancelled(signed_in: TestClient, db: Database) -
 
 
 @pytest.mark.parametrize("status", ["creating", "open", "failed"])
-def test_a_live_attempt_blocks_cancelling(signed_in: TestClient, db: Database, status: str) -> None:
+def test_an_attempt_started_while_cancelling_blocks_it(
+    signed_in: TestClient, db: Database, monkeypatch: pytest.MonkeyPatch, status: str
+) -> None:
     save(db, order(), attempt(status=status))
+
+    async def none_yet(*args: Any, **values: Any) -> None:
+        return None
+
+    monkeypatch.setattr(payment_attempts, "find_live", none_yet)
 
     assert failure(cancel(signed_in)) == (409, "PAYMENT_LIVE")
     assert rows(db, "SELECT status FROM orders") == [("pending",)]

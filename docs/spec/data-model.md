@@ -211,14 +211,14 @@ D1 receives Python integers as `REAL`, because they pass through JavaScript numb
 4. Insert the lines.
 5. In the demo shop, count the order towards the daily limit. This is last, so a repeated request fails on its idempotency key and not on the limit.
 
-**Mark paid**, shared by every payment method. All three writes repeat the same guard: the order is `pending`, and no attempt is live except the one being paid.
+**Mark paid**, shared by every payment method. The first three writes repeat the same guard: the order is `pending`, and no attempt is live except the one being paid.
 1. Insert the invoice by selecting from the guarded order and `owners.next_invoice_no`.
 2. Increase `owners.next_invoice_no` if the guard holds.
-3. For Stripe, set the attempt to `succeeded`.
-4. Set the order to `paid` last.
+3. Set the order to `paid`.
+4. For Stripe, save the PaymentIntent ID and set the attempt to `succeeded` if the order is no longer `pending`. This also records a payment that arrives after the order was cancelled or paid another way.
 5. Read back the order and invoice.
 
-For Stripe, the guard ignores the attempt being paid by its ID, so step 3 does not change it. A repeat matches nothing and returns the existing invoice.
+For Stripe, the guard ignores the attempt being paid by its ID. A repeat matches nothing and returns the existing invoice.
 
 **Cancel**
 1. Decrease the promo code's `used_count` if the order is `pending` with no live attempt.

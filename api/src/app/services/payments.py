@@ -1,22 +1,39 @@
+import logging
 import secrets
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from app.db import order_status
-from app.db.database import Database
-from app.domain.order import Order, PaymentMethod
+from app.clients.stripe import Stripe, StripeError, StripeRefused
+from app.db import order_status, owners, payment_attempts
+from app.db.database import ConstraintError, Database
+from app.domain.order import Order, PaymentMethod, StripeAttempt
+from app.domain.stripe import MIN_STRIPE_CENTS, PaymentAttempt, PaymentIntent, mismatch
 from app.domain.times import utc_text
 from app.errors import AppError, ErrorCode
 from app.services.orders import get, not_unpaid, save
 
 INVOICE_TOKEN_BYTES = 20
 
+logger = logging.getLogger(__name__)
 
-async def pay_cash(db: Database, owner_id: str, order_id: str, received_cents: int) -> Order:
+
+@dataclass(frozen=True, slots=True)
+class StripeQrCode:
+    amount_cents: int
+    qr_data: str
+    expires_at: str
+
+
+async def pay_cash(
+    db: Database, stripe: Stripe, owner_id: str, order_id: str, received_cents: int
+) -> Order:
     order = await get(db, owner_id, order_id)
     change_cents = received_cents - order.total_cents
-    if order.status == "pending" and change_cents < 0:
-        raise AppError(ErrorCode.CASH_TOO_LOW, "The cash received is less than the total.")
+    if order.status == "pending":
+        if change_cents < 0:
+            raise AppError(ErrorCode.CASH_TOO_LOW, "The cash received is less than the total.")
+        await close_live_attempt(db, stripe, owner_id, order_id)
     return await mark_paid(
         db,
         owner_id,
@@ -34,6 +51,18 @@ async def pay_none(db: Database, owner_id: str, order_id: str) -> Order:
     return await mark_paid(db, owner_id, order_id, "none")
 
 
+async def cancel_order(db: Database, stripe: Stripe, owner_id: str, order_id: str) -> Order:
+    """Cancel an unpaid order and return its promo use. A repeat returns the cancelled order."""
+    order = await get(db, owner_id, order_id)
+    if order.status == "pending":
+        await close_live_attempt(db, stripe, owner_id, order_id)
+        writes = order_status.cancel(owner_id=owner_id, order_id=order_id)
+        order = await save(db, owner_id, order_id, writes)
+    if order.status != "cancelled":
+        raise not_unpaid(order)
+    return order
+
+
 async def mark_paid(
     db: Database,
     owner_id: str,
@@ -43,6 +72,7 @@ async def mark_paid(
     cash_received_cents: int | None = None,
     change_cents: int | None = None,
     attempt_id: str | None = None,
+    payment_intent_id: str | None = None,
 ) -> Order:
     """Pay an order by any method and create its one invoice.
 
@@ -59,8 +89,188 @@ async def mark_paid(
         cash_received_cents=cash_received_cents,
         change_cents=change_cents,
         attempt_id=attempt_id,
+        payment_intent_id=payment_intent_id,
     )
     order = await save(db, owner_id, order_id, writes)
     if order.status != "paid" or order.payment_method != payment_method:
         raise not_unpaid(order)
     return order
+
+
+async def pay_paynow_auto(
+    db: Database, stripe: Stripe, owner_id: str, order_id: str
+) -> StripeQrCode:
+    """Close any earlier QR and make a new one with Stripe, if the shop can use it."""
+    order = await get(db, owner_id, order_id)
+    if order.status != "pending":
+        raise not_unpaid(order)
+    link = await owners.get_stripe_link(db, owner_id)
+    if link.status != "ready" or order.total_cents < MIN_STRIPE_CENTS:
+        raise paynow_unavailable()
+    await close_live_attempt(db, stripe, owner_id, order_id)
+    attempt = await _start_attempt(db, owner_id, order_id)
+    return await _make_stripe_qr(db, stripe, attempt)
+
+
+def paynow_unavailable() -> AppError:
+    return AppError(ErrorCode.PAYNOW_UNAVAILABLE, "PayNow is not available for this order.")
+
+
+async def check_payment(db: Database, stripe: Stripe, owner_id: str, order_id: str) -> Order:
+    """Ask Stripe about the order's live attempt and save what it says."""
+    order = await get(db, owner_id, order_id)
+    attempt = await payment_attempts.find_live(db, owner_id=owner_id, order_id=order_id)
+    if order.status != "pending" or attempt is None:
+        return order
+    try:
+        if attempt.payment_intent_id is None:
+            attempt = await _recover(db, stripe, attempt)
+            if attempt is None:
+                return await get(db, owner_id, order_id)
+        intent = await _fetch(stripe, attempt)
+    except StripeError as error:
+        logger.warning("Payment check failed: %s", error)
+        raise AppError(ErrorCode.STRIPE_ERROR, "Stripe did not answer. Check again.") from None
+    if problem := mismatch(attempt, intent, attempt.stripe_account_id):
+        _log_mismatch(attempt, problem)
+        raise _uncertain()
+    if intent.status == "succeeded":
+        await settle(db, attempt, intent)
+    elif intent.status == "canceled":
+        await db.batch([payment_attempts.set_cancelled(attempt.id)])
+    elif intent.status == "requires_payment_method":
+        await db.batch([payment_attempts.set_failed(attempt.id, intent.id)])
+    return await get(db, owner_id, order_id)
+
+
+async def settle(db: Database, attempt: PaymentAttempt, intent: PaymentIntent) -> None:
+    """Mark the order paid. The caller has checked that this is the attempt's successful payment.
+
+    If the order was already cancelled or paid another way, this only records the late payment.
+    """
+    try:
+        await mark_paid(
+            db,
+            attempt.owner_id,
+            attempt.order_id,
+            "paynow_stripe",
+            attempt_id=attempt.id,
+            payment_intent_id=intent.id,
+        )
+    except AppError as error:
+        if error.code != ErrorCode.ORDER_NOT_PENDING:
+            raise
+        logger.warning("Stripe attempt %s was paid after its order was closed", attempt.id)
+
+
+async def close_live_attempt(db: Database, stripe: Stripe, owner_id: str, order_id: str) -> None:
+    """Make sure the order's Stripe QR can no longer be paid.
+
+    If it was already paid, mark the order paid and stop the caller with ORDER_NOT_PENDING. If
+    Stripe gives no clear answer, stop with PAYMENT_UNCERTAIN and change nothing.
+    """
+    attempt = await payment_attempts.find_live(db, owner_id=owner_id, order_id=order_id)
+    if attempt is None:
+        return
+    try:
+        if attempt.payment_intent_id is None:
+            attempt = await _recover(db, stripe, attempt)
+            if attempt is None:
+                return
+        intent = await _cancel_or_fetch(stripe, attempt)
+    except StripeError as error:
+        logger.warning("Closing Stripe attempt failed: %s", error)
+        raise _uncertain() from None
+    if intent.status == "canceled":
+        await db.batch([payment_attempts.set_cancelled(attempt.id)])
+        return
+    if intent.status != "succeeded":
+        raise _uncertain()
+    if problem := mismatch(attempt, intent, attempt.stripe_account_id):
+        _log_mismatch(attempt, problem)
+        raise _uncertain()
+    await settle(db, attempt, intent)
+    raise not_unpaid(await get(db, owner_id, order_id))
+
+
+async def _start_attempt(db: Database, owner_id: str, order_id: str) -> PaymentAttempt:
+    attempt_id = str(uuid4())
+    start = payment_attempts.insert(
+        attempt_id=attempt_id,
+        owner_id=owner_id,
+        order_id=order_id,
+        created_at=utc_text(datetime.now(UTC)),
+    )
+    try:
+        _, saved = await db.batch([start, payment_attempts.select(attempt_id)])
+    except ConstraintError as error:
+        if payment_attempts.is_already_live(error):
+            message = "Another QR is being made for this order."
+            raise AppError(ErrorCode.PAYMENT_LIVE, message) from error
+        raise
+    if saved.rows:
+        return payment_attempts.to_attempt(saved.rows[0])
+    order = await get(db, owner_id, order_id)
+    raise paynow_unavailable() if order.status == "pending" else not_unpaid(order)
+
+
+async def _make_stripe_qr(db: Database, stripe: Stripe, attempt: PaymentAttempt) -> StripeQrCode:
+    failed = AppError(ErrorCode.STRIPE_ERROR, "Stripe could not make a QR. Try again.")
+    try:
+        intent = await stripe.create_payment(attempt)
+    except StripeError as error:
+        logger.warning("Making a Stripe QR failed: %s", error)
+        if isinstance(error, StripeRefused):
+            await db.batch([payment_attempts.set_cancelled(attempt.id)])
+        raise failed from None
+
+    _, saved = await db.batch(
+        [payment_attempts.set_open(attempt.id, intent.id), payment_attempts.select(attempt.id)]
+    )
+    if saved.rows[0]["status"] != "open":
+        order = await get(db, attempt.owner_id, attempt.order_id)
+        raise failed if order.status == "pending" else not_unpaid(order)
+    if problem := mismatch(attempt, intent, attempt.stripe_account_id):
+        _log_mismatch(attempt, problem)
+        raise failed
+    if intent.status != "requires_action" or not intent.qr_data:
+        logger.error("Stripe returned a payment without a QR, with status %s", intent.status)
+        raise failed
+    expires_at = StripeAttempt("open", attempt.created_at).expires_at
+    return StripeQrCode(attempt.amount_cents, intent.qr_data, expires_at)
+
+
+async def _recover(db: Database, stripe: Stripe, attempt: PaymentAttempt) -> PaymentAttempt | None:
+    """Get the PaymentIntent ID that was never saved, or None if Stripe never made the payment."""
+    try:
+        intent = await stripe.create_payment(attempt)
+    except StripeRefused as error:
+        # Without access, Stripe says nothing about whether the first request worked.
+        if error.no_access:
+            raise
+        await db.batch([payment_attempts.set_cancelled(attempt.id)])
+        return None
+    await db.batch([payment_attempts.set_open(attempt.id, intent.id)])
+    return replace(attempt, payment_intent_id=intent.id)
+
+
+async def _fetch(stripe: Stripe, attempt: PaymentAttempt) -> PaymentIntent:
+    assert attempt.payment_intent_id is not None
+    return await stripe.get_payment(attempt.stripe_account_id, attempt.payment_intent_id)
+
+
+async def _cancel_or_fetch(stripe: Stripe, attempt: PaymentAttempt) -> PaymentIntent:
+    assert attempt.payment_intent_id is not None
+    try:
+        return await stripe.cancel_payment(attempt.stripe_account_id, attempt.payment_intent_id)
+    except StripeRefused:
+        return await _fetch(stripe, attempt)
+
+
+def _log_mismatch(attempt: PaymentAttempt, problem: str) -> None:
+    logger.error("Stripe attempt %s does not match its payment: %s", attempt.id, problem)
+
+
+def _uncertain() -> AppError:
+    message = "Stripe has not confirmed what happened to this payment. Check it again."
+    return AppError(ErrorCode.PAYMENT_UNCERTAIN, message)
