@@ -1,7 +1,7 @@
 from decimal import Decimal
 from html import escape
 
-from app.domain.email import EmailContent
+from app.domain.email import EmailContent, one_line
 from app.domain.invoice import PublicInvoice
 from app.domain.money import format_cents
 from app.domain.order import PaymentMethod, format_invoice_no
@@ -18,18 +18,18 @@ type Row = tuple[str, str]
 
 
 def write_invoice_email(invoice: PublicInvoice, url: str) -> EmailContent:
-    shop = _one_line(invoice.shop_name)
+    shop = one_line(invoice.shop_name)
     number = format_invoice_no(invoice.invoice_no)
     heading = [
         shop,
-        *([_one_line(invoice.shop_address)] if invoice.shop_address else []),
+        *([one_line(invoice.shop_address)] if invoice.shop_address else []),
         *([f"GST reg. no. {invoice.gst_reg_no}"] if invoice.gst_registered else []),
     ]
     title = "Tax invoice" if invoice.gst_registered else "Invoice"
     details = [f"{title} {number}", _format_time(invoice.issued_at)]
     items = [
         (
-            f"{_one_line(line.name)}, {line.qty} × {format_cents(line.unit_price_cents)}",
+            f"{one_line(line.name)}, {line.qty} × {format_cents(line.unit_price_cents)}",
             format_cents(line.unit_price_cents * line.qty),
         )
         for line in invoice.lines
@@ -137,10 +137,6 @@ def _html(
         f'<p><a href="{escape(url)}" style="color:#111111">View this invoice</a></p>'
         "</div></body></html>"
     )
-
-
-def _one_line(text: str) -> str:
-    return " ".join(text.split())
 
 
 def _format_time(utc: str) -> str:
