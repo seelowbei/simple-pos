@@ -6,18 +6,21 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from uuid import uuid4
 
-from app.db import items, order_status, orders, owners
+from app.db import items, order_status, orders, owners, promos
 from app.db.database import ConstraintError, Database, Statement
 from app.domain.item import Item
 from app.domain.order import Order, OrderSummary, PaymentWarning
 from app.domain.owner import Owner
 from app.domain.pricing import (
+    PROMO_PROBLEMS,
     Cart,
     CartQuote,
+    PromoStatus,
     merge_lines,
     normalize_promo_code,
     quote_cart,
 )
+from app.domain.promo import PromoCode
 from app.domain.shop_settings import ShopSettings
 from app.domain.times import singapore_day_end, singapore_day_start, utc_text
 from app.errors import AppError, ErrorCode
@@ -36,6 +39,7 @@ class QuotedCart:
     quote: CartQuote
     shop: ShopSettings
     items: dict[str, Item]
+    promo: PromoCode | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,16 +64,23 @@ async def create(db: Database, owner: Owner, cart: Cart, idempotency_key: str) -
     quoted = await _quote(db, owner.id, cart, now)
     priced = quoted.quote.priced
     if priced is None:
+        # A simultaneous request with this key may have just taken the code's last use.
+        if repeated := await _find_repeated(db, owner.id, idempotency_key, request_hash):
+            return repeated
         problem = quoted.quote.problems[0]
         raise AppError(ErrorCode(problem.code), problem.message)
 
     order_id = str(uuid4())
-    writes = orders.insert(
+    writes: list[Statement] = []
+    if quoted.promo:
+        writes.append(promos.claim_use(owner_id=owner.id, promo_id=quoted.promo.id))
+    writes += orders.insert(
         order_id=order_id,
         owner_id=owner.id,
         idempotency_key=idempotency_key,
         request_hash=request_hash,
         shop=quoted.shop,
+        promo=quoted.promo,
         discount_percent=cart.discount_percent,
         cart=priced,
         lines=[
@@ -93,10 +104,13 @@ async def create(db: Database, owner: Owner, cart: Cart, idempotency_key: str) -
         with refuse_over_limit("The demo shop has reached its limit of orders for today."):
             return await save(db, owner.id, order_id, writes)
     except ConstraintError as error:
-        if orders.is_repeated_key(error) and (
-            repeated := await _find_repeated(db, owner.id, idempotency_key, request_hash)
-        ):
+        # Checked first, because a repeat can fail on the code's limit before it fails on its key.
+        if repeated := await _find_repeated(db, owner.id, idempotency_key, request_hash):
             return repeated
+        if promos.is_over_limit(error):
+            raise _promo_refused("used_up") from error
+        if orders.is_promo_missing(error):
+            raise _promo_refused("inactive") from error
         raise
 
 
@@ -145,7 +159,7 @@ async def list_page(
 
 
 async def cancel(db: Database, owner_id: str, order_id: str) -> Order:
-    """Cancel an unpaid order. A repeat returns the cancelled order."""
+    """Cancel an unpaid order and return its promo use. A repeat returns the cancelled order."""
     writes = order_status.cancel(owner_id=owner_id, order_id=order_id)
     order = await save(db, owner_id, order_id, writes)
     if order.status != "cancelled":
@@ -164,27 +178,35 @@ def not_unpaid(order: Order) -> AppError:
     return AppError(ErrorCode.ORDER_NOT_PENDING, message)
 
 
+def _promo_refused(status: PromoStatus) -> AppError:
+    code, message = PROMO_PROBLEMS[status]
+    return AppError(ErrorCode(code), message)
+
+
 async def _quote(db: Database, owner_id: str, cart: Cart, now: datetime) -> QuotedCart:
     item_ids = [line.item_id for line in cart.lines]
-    shop_result, items_result = await db.batch(
-        [
-            owners.select_settings(owner_id),
-            items.select_on_sale(owner_id=owner_id, item_ids=item_ids),
-        ]
-    )
+    reads = [
+        owners.select_settings(owner_id),
+        items.select_on_sale(owner_id=owner_id, item_ids=item_ids),
+    ]
+    if cart.promo_code:
+        reads.append(promos.select_by_code(owner_id=owner_id, code=cart.promo_code))
+    shop_result, items_result, *promo_results = await db.batch(reads)
     shop = owners.to_settings(shop_result.rows[0])
     on_sale = {row["id"]: items.to_item(row) for row in items_result.rows}
+    promo_rows = [row for result in promo_results for row in result.rows]
+    promo = promos.to_promo_code(promo_rows[0]) if promo_rows else None
     priced = quote_cart(
         cart.lines,
         {item.id: item.price_cents for item in on_sale.values()},
         discount_percent=cart.discount_percent,
         max_discount_percent=shop.max_discount_percent,
         promo_code=cart.promo_code,
-        promo=None,
+        promo=promo.promo if promo else None,
         gst_rate_bp=shop.gst_rate_bp if shop.gst_registered else None,
         now=now,
     )
-    return QuotedCart(cart=cart, quote=priced, shop=shop, items=on_sale)
+    return QuotedCart(cart=cart, quote=priced, shop=shop, items=on_sale, promo=promo)
 
 
 async def _find_repeated(
