@@ -49,7 +49,9 @@ export function useItemImages() {
   return (itemId: string) => data?.find(({ id }) => id === itemId)?.image_url ?? null;
 }
 
-export const askPayNow = (id: string, method: Schemas["PayNowRequest"]["method"]) =>
+export type PayNowMethod = Schemas["PayNowRequest"]["method"];
+
+export const askPayNow = (id: string, method: PayNowMethod) =>
   request(api.POST("/api/orders/{order_id}/pay/paynow", { ...path(id), body: { method } }));
 
 export const payCash = (id: string, received_cents: number) =>

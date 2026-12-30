@@ -454,24 +454,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/stripe/connect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Connect Stripe */
-        post: operations["connect_stripe"];
-        /** Disconnect Stripe */
-        delete: operations["disconnect_stripe"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/reports/sales": {
         parameters: {
             query?: never;
@@ -903,22 +885,22 @@ export interface components {
         };
         /**
          * PayNowRequest
-         * @description `auto` picks Stripe if it is ready, or the shop's own QR if not.
+         * @description `stripe` works only in the demo shop. `system` is the shop's own QR.
          */
         PayNowRequest: {
             /**
              * Method
              * @enum {string}
              */
-            method: "auto" | "system";
+            method: "stripe" | "system";
         };
-        /** PaymentSettingsOut */
+        /**
+         * PaymentSettingsOut
+         * @description `stripe_ready` is always false outside the demo shop.
+         */
         PaymentSettingsOut: {
-            /**
-             * Stripe Status
-             * @enum {string}
-             */
-            stripe_status: "not_connected" | "incomplete" | "under_review" | "ready";
+            /** Stripe Ready */
+            stripe_ready: boolean;
             paynow: components["schemas"]["PayNowDetailsOut"] | null;
         };
         /**
@@ -1191,11 +1173,6 @@ export interface components {
             gst_registered: boolean;
             /** Max Discount Percent */
             max_discount_percent: number;
-        };
-        /** StripeOnboardingOut */
-        StripeOnboardingOut: {
-            /** Url */
-            url: string;
         };
         /** StripePaymentOut */
         StripePaymentOut: {
@@ -3064,100 +3041,6 @@ export interface operations {
             };
             /** @description `VALIDATION` */
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-        };
-    };
-    connect_stripe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StripeOnboardingOut"];
-                };
-            };
-            /** @description `NOT_SIGNED_IN` */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description `BAD_ORIGIN`, `DEMO_LOCKED` */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description `STRIPE_ERROR` */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-        };
-    };
-    disconnect_stripe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentSettingsOut"];
-                };
-            };
-            /** @description `NOT_SIGNED_IN` */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description `BAD_ORIGIN`, `DEMO_LOCKED` */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description `PAYMENTS_PENDING` */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };

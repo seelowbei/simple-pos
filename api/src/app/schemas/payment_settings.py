@@ -5,8 +5,6 @@ from pydantic import BaseModel
 from app.config import PayNowType
 from app.schemas.common import RequestBody, text
 
-StripeStatus = Literal["not_connected", "incomplete", "under_review", "ready"]
-
 
 class PayNowDetailsIn(RequestBody):
     type: PayNowType
@@ -25,9 +23,7 @@ class PayNowDetailsOut(BaseModel):
 
 
 class PaymentSettingsOut(BaseModel):
-    stripe_status: StripeStatus
+    """`stripe_ready` is always false outside the demo shop."""
+
+    stripe_ready: bool
     paynow: PayNowDetailsOut | None
-
-
-class StripeOnboardingOut(BaseModel):
-    url: str

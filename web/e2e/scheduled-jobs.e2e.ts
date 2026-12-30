@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { minutesAgo, query } from "./database.ts";
-import { SHOPS } from "./settings.ts";
-import { call, payCash, runSchedule, signIn } from "./shop.ts";
+import { call, openDemo, payCash, runSchedule } from "./shop.ts";
 
 const EVERY_10_MINUTES = "*/10 * * * *";
 const NIGHTLY = "0 20 * * *";
@@ -9,19 +8,14 @@ const NIGHTLY = "0 20 * * *";
 const status = async (page: Page, orderId: string) =>
   (await call(page, "GET", `/orders/${orderId}`)).status;
 
-test("unpaid orders over an hour old are cancelled, unless Stripe was paid", async ({
-  page,
-  context,
-}) => {
-  await signIn(context, SHOPS.oldOrders);
+test("unpaid orders over an hour old are cancelled, unless Stripe was paid", async ({ page }) => {
+  await openDemo(page);
   const item = await call(page, "POST", "/items", { name: "Kaya jam", price_cents: 850 });
   await call(page, "POST", "/promos", { code: "ONCE", type: "fixed", value: 100, max_uses: 1 });
-  await page.goto((await call(page, "POST", "/stripe/connect")).url);
-  await expect(page.getByText("Ready", { exact: true })).toBeVisible();
   const order = async (extra = {}): Promise<string> =>
     (await call(page, "POST", "/orders", { lines: [{ item_id: item.id, qty: 1 }], ...extra })).id;
   const showQr = async (orderId: string): Promise<string> =>
-    (await call(page, "POST", `/orders/${orderId}/pay/paynow`, { method: "auto" })).qr_data;
+    (await call(page, "POST", `/orders/${orderId}/pay/paynow`, { method: "stripe" })).qr_data;
 
   const old = await order({ promo_code: "ONCE" });
   const oldWithQr = await order();
@@ -49,7 +43,7 @@ test("unpaid orders over an hour old are cancelled, unless Stripe was paid", asy
 });
 
 test("the demo shop returns to its seed data overnight", async ({ page }) => {
-  await call(page, "POST", "/auth/demo");
+  await openDemo(page);
   await runSchedule(page, NIGHTLY);
   const seeded = await call(page, "GET", "/items");
   const names = (items: { name: string }[]) => items.map(({ name }) => name).sort();
@@ -58,11 +52,9 @@ test("the demo shop returns to its seed data overnight", async ({ page }) => {
   const lines = [{ item_id: added.id, qty: 1 }];
   const { id } = await call(page, "POST", "/orders", { lines });
   const sold = await payCash(page, id, 100);
-  query(`UPDATE owners SET stripe_account_id = 'acct_demo', stripe_linked = 1,
-    stripe_status = 'ready' WHERE is_demo = 1`);
   const waiting = await call(page, "POST", "/orders", { lines });
   const { qr_data } = await call(page, "POST", `/orders/${waiting.id}/pay/paynow`, {
-    method: "auto",
+    method: "stripe",
   });
   await page.goto("/pos");
   await page.getByRole("main").getByRole("button", { name: "Visitor item" }).first().click();
@@ -85,7 +77,7 @@ test("the demo shop returns to its seed data overnight", async ({ page }) => {
 test("the nightly job deletes expired sessions and past usage counts", async ({ page }) => {
   query(`
     INSERT INTO sessions (id_hash, owner_id, expires_at)
-      VALUES ('expired', 'oldOrders', '${minutesAgo(1)}');
+      VALUES ('expired', 'report', '${minutesAgo(1)}');
     INSERT INTO usage_counters (key, day, count, max_count) VALUES ('old', '2026-01-01', 1, 1);`);
   await runSchedule(page, NIGHTLY);
   expect(query("SELECT id_hash FROM sessions WHERE id_hash = 'expired'")).toEqual([]);

@@ -5,23 +5,21 @@ An order is `pending`, then `paid` or `cancelled`. Every payment method ends in 
 | Method | Who confirms | Condition |
 | --- | --- | --- |
 | Cash | Cashier enters the amount received | Received ≥ total |
-| Stripe PayNow | Stripe webhook, or the server checking Stripe | Stripe ready, total ≥ $0.50 |
+| Stripe PayNow | Stripe webhook, or the server checking Stripe | Demo shop only: Stripe ready, total ≥ $0.50 |
 | System PayNow QR | Cashier, after checking the shop's bank app | PayNow details saved, total > $0 |
 | None | The page, automatically | Total is $0 |
 
-**Which QR to show:** Stripe if it is ready and the total is at least $0.50; otherwise the system QR if PayNow details are saved; otherwise PayNow is disabled with a link to payment settings. A QR is made only after the cashier chooses PayNow. If Stripe fails, the cashier may choose the system QR once the Stripe attempt is closed.
+**Stripe PayNow is for the demo shop only.** Stripe is in test mode in every environment, so a real shop would receive no money from it. Other shops have no Stripe settings, are never offered it, and get `PAYNOW_UNAVAILABLE` if they ask for it.
+
+**Which methods to show:** the demo shop shows Cash, "SG PayNow" (its system QR) and "Stripe PayNow". Other shops show Cash and "PayNow", which is their own system QR. A method that cannot be used is disabled, with the reason. For other shops the reason links to payment settings. A QR is made only after the cashier chooses its method. Changing method closes a live Stripe attempt first.
 
 ## Stripe PayNow
 
-### Connecting an account
+### The demo shop's account
 
-1. Create a connected account in Singapore with `POST /v2/core/accounts`: `dashboard=full`, `fees_collector=stripe`, `losses_collector=stripe`. Request the `paynow_payments` capability in the merchant configuration.
-2. Send the owner to Stripe-hosted onboarding, with a link from `POST /v2/core/account_links`.
-3. On return, and on every `account.updated` event, fetch the account from Stripe and save its status. Stripe returns the owner to `/settings/payments`, so `GET /settings/payments` does the fetch until the account is `ready`. If Stripe does not answer, it returns the saved status.
+The demo shop is linked to the connected account in `DEMO_STRIPE_ACCOUNT_ID` at demo sign-in. The maintainer creates that account by hand, with the steps in [setup.md](../setup.md#s4-stripe). The app never creates, connects or disconnects accounts.
 
-Only these two calls use Stripe's v2 API, which needs a `Stripe-Version` header. On 30 Dec 2026 Stripe refused to create accounts through v1, because this is a new Connect platform. Everything else stays on v1, which [accepts accounts made through v2](https://docs.stripe.com/connect/accounts-v2/migrate-integration) and still sends `account.updated` for them.
-
-Stripe's hosted onboarding has no OAuth step, so there is no `state` to check. If a reconnected account is already set up, the owner goes straight back to the settings page. The demo shop is linked to `DEMO_STRIPE_ACCOUNT_ID` at demo sign-in.
+The status is fetched from Stripe on every `account.updated` event, and by `GET /settings/payments` until the account is `ready`. If Stripe does not answer, the saved status is kept.
 
 | Status | Rule |
 | --- | --- |
@@ -30,13 +28,15 @@ Stripe's hosted onboarding has no OAuth step, so there is no `state` to check. I
 | `under_review` | Details submitted, but charges or PayNow not active yet |
 | `ready` | Charges enabled and `paynow_payments` active |
 
-**Disconnect** returns `PAYMENTS_PENDING` while any attempt is live. Otherwise it unlinks the account in this app and keeps the ID for reconnecting. If the owner disconnects from Stripe's side, `account.application.deauthorized` clears the ID.
+`GET /settings/payments` returns `stripe_ready`, which is always false for other shops. If Stripe removes this app's access, `account.application.deauthorized` clears the ID.
+
+Until 30 Dec 2026 any shop could connect Stripe. Links saved before then stay in the database but are not used. An attempt that was live at the time can still be checked, closed or paid.
 
 ### Creating a QR
 
 1. Close any live attempt (see below).
-2. Insert a `creating` attempt, only if the order is still pending. The unique index allows one live attempt per order.
-3. Create and confirm a PaymentIntent on the owner's account, using the `Stripe-Account` header, the attempt ID as the idempotency key, and the attempt and order IDs as metadata.
+2. Insert a `creating` attempt, only if the order is still pending and the shop is the demo shop. The unique index allows one live attempt per order.
+3. Create and confirm a PaymentIntent on the demo shop's account, using the `Stripe-Account` header, the attempt ID as the idempotency key, and the attempt and order IDs as metadata.
 4. Save the PaymentIntent ID, set the attempt to `open`, and return the QR from `next_action.paynow_display_qr_code`.
 
 The QR lasts 1 hour. In test mode, scanning it opens a Stripe page where the tester authorizes or expires the payment. An expired one counts as failed.
@@ -80,7 +80,7 @@ Timeouts, rate limits, server errors and other refusals are not lost access. The
 | --- | --- |
 | `payment_intent.succeeded` | Find the attempt from the metadata. Check account, amount, currency and PaymentIntent ID, then mark paid. If the ID was not saved yet, save it. |
 | `payment_intent.payment_failed` | Set the attempt to `failed`; the page offers a new QR |
-| `account.updated` | Refresh the owner's Stripe status |
+| `account.updated` | Refresh the linked shop's Stripe status |
 | `account.application.deauthorized` | Unlink the account |
 
 If an old attempt is paid while a newer one is live, the event is refused, so Stripe sends it again after the newer one closes.

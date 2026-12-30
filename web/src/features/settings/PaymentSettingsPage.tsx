@@ -8,7 +8,6 @@ import { useShop } from "../../lib/shop.ts";
 import { usePaymentSettings } from "./payment-settings-queries.ts";
 import { PayNowSections } from "./PayNowSections.tsx";
 import { SettingsTabs } from "./SettingsTabs.tsx";
-import { StripeSection } from "./StripeSection.tsx";
 
 export default function PaymentSettingsPage() {
   return (
@@ -40,7 +39,6 @@ function PaymentSettings() {
           </Notice>
         )}
         <div className="divide-y">
-          <StripeSection settings={settings.data} readOnly={readOnly} />
           <PayNowSections saved={settings.data.paynow} readOnly={readOnly} />
         </div>
       </>

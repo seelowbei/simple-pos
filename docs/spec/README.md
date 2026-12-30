@@ -34,6 +34,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 11 | Infrastructure | Pulumi manages Cloudflare only. Google, Stripe, Mailjet and Worker secrets are set up by hand. |
 | 12 | Theme | Black and white in light mode, graphite and lime in dark mode, with one shared layout |
 | 13 | Item images | An item can have one image, stored in Workers KV |
+| 14 | Stripe PayNow | Demo shop only, because Stripe is in test mode and moves no money. Other shops take cash or use their own PayNow QR, and have no Stripe settings. |
 
 ## Smaller choices to review
 
@@ -51,7 +52,6 @@ These fill gaps in the product spec. Change any of them before the related build
 - The demo shop has seeded images only. Visitors cannot upload, because everyone would see what they add.
 - An item image is a square JPEG of 320 × 320 pixels, at most 100 KB. A shop can upload 50 a day.
 - Deleting an account removes everything at once, including paid orders and invoices. The app keeps no copy for tax records.
-- "Disconnect" unlinks Stripe in this app only. Reconnecting reuses the same Stripe account.
 
 ## Known limits
 

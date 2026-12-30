@@ -35,6 +35,9 @@ const variables = [
   "IP_HASH_KEY:end-to-end-check",
   "STRIPE_SECRET_KEY:sk_test_end_to_end",
   `STRIPE_WEBHOOK_SECRET:${SIGNING_PHRASE}`,
+  "DEMO_STRIPE_ACCOUNT_ID:acct_demo",
+  "DEMO_PAYNOW_TYPE:uen",
+  "DEMO_PAYNOW_VALUE:00000000X",
   `STRIPE_API_URL:http://localhost:${STRIPE_PORT}`,
 ];
 startStripe();

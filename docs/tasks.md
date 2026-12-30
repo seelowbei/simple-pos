@@ -71,7 +71,7 @@ F4 in more detail:
 - [x] **B5 Pricing rules:** pure functions for discounts, promo codes, GST, line shares and refunds
 - [x] **B6 Orders and cash:** quote, create, list, view and cancel; cash and $0 payment; the shared "mark paid" write. Needs B3, B4 and B5.
 - [x] **B7 Public invoice:** invoice data by token. Needs B6.
-- [x] **B8 Stripe PayNow:** Connect, QR, closing attempts, webhook, "Check payment". Needs B6.
+- [x] **B8 Stripe PayNow:** the demo shop's account, QR, closing attempts, webhook, "Check payment". Needs B6.
 - [x] **B9 Shop's own QR:** PayNow details, QR text, cashier confirmation. Needs B8, which it shares routes with.
 - [x] **B10 Promo codes:** create, edit and deactivate; claim and return uses. Needs B6.
 - [x] **B11 Refunds:** quote and record cash refunds. Needs B6.
@@ -94,7 +94,7 @@ All need F3 and use mocks until integration. Merge F4 before the first page, so 
 - [x] **W7 Orders and refunds:** search, details, payment warnings, refund form
 - [x] **W8 Promo codes:** list and edit form
 - [x] **W9 Reports:** totals, daily chart, top items and breakdowns
-- [x] **W10 Payment settings:** Stripe connection, PayNow details and QR preview
+- [x] **W10 Payment settings:** PayNow details and QR preview
 - [x] **W11 Invoice page:** public page, PDF and email form; loads separately from the cashier app
 
 W2 to W11 are separate feature folders, so several agents can work at once after W1.
@@ -106,7 +106,7 @@ W2 to W11 are separate feature folders, so several agents can work at once after
 At each milestone, one agent turns off the mocks, runs the real app locally, fixes mismatches and adds an end-to-end check. The maintainer then tries it on staging.
 
 - [x] **M1 Core sale:** B1 to B7 with W1 to W5, W11, and cash in W6. A new owner signs in, adds an item, takes cash and opens the invoice. The demo sign-in works.
-- [ ] **M2 PayNow:** B8 and B9 with W10 and the rest of W6. A Stripe test payment and the shop's own QR both complete an order.
+- [ ] **M2 PayNow:** B8 and B9 with W10 and the rest of W6. In the demo shop, a Stripe test payment completes an order. In any shop, its own QR does.
   - The end-to-end check passes, with a stand-in for Stripe, and a local run with Stripe's test mode worked. It is done once the maintainer has tried it on staging.
 - [x] **M3 Discounts:** B10 with W8 and the promo field in W5. Two orders cannot both take a code's last use.
 - [ ] **M4 Finish:** B11 to B14 with W7, W9, and email in W11. Refunds, the report, email and the nightly reset work.

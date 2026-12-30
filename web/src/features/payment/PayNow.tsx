@@ -11,9 +11,9 @@ import { formatCents } from "../../lib/money.ts";
 import { useShop } from "../../lib/shop.ts";
 import type { Payment } from "./use-payment.ts";
 
-type PayNowProps = { payment: Payment; hasOwnQr: boolean };
+type PayNowProps = { payment: Payment };
 
-export function PayNowBody({ payment: { view, check, confirm }, hasOwnQr }: PayNowProps) {
+export function PayNowBody({ payment: { view, check, confirm } }: PayNowProps) {
   const { data: shop } = useShop();
   switch (view.kind) {
     case "making":
@@ -109,11 +109,7 @@ export function PayNowBody({ payment: { view, check, confirm }, hasOwnQr }: PayN
         <StateMessage
           tone="problem"
           title="Stripe isn’t responding"
-          detail={
-            hasOwnQr
-              ? "Try again, or use the shop’s own PayNow QR."
-              : "Try again, or take cash instead."
-          }
+          detail="Try again, or choose another payment method."
         />
       );
     case "unavailable":
@@ -122,13 +118,17 @@ export function PayNowBody({ payment: { view, check, confirm }, hasOwnQr }: PayN
           tone="problem"
           title="PayNow isn’t set up"
           detail={
-            <>
-              Take cash, or set it up in{" "}
-              <Link to="/settings/payments" className="font-semibold text-foreground underline">
-                payment settings
-              </Link>
-              .
-            </>
+            shop?.is_demo ? (
+              "Choose another payment method."
+            ) : (
+              <>
+                Take cash, or set it up in{" "}
+                <Link to="/settings/payments" className="font-semibold text-foreground underline">
+                  payment settings
+                </Link>
+                .
+              </>
+            )
           }
         />
       );
@@ -143,11 +143,10 @@ export function PayNowBody({ payment: { view, check, confirm }, hasOwnQr }: PayN
   }
 }
 
-type PayNowActionsProps = PayNowProps & { online: boolean };
+type PayNowActionsProps = PayNowProps & { ownQrReady: boolean; online: boolean };
 
-export function PayNowActions({ payment, hasOwnQr, online }: PayNowActionsProps) {
-  const { view, check, confirm, blocked, askForQr } = payment;
-  const newQr = () => askForQr("auto");
+export function PayNowActions({ payment, ownQrReady, online }: PayNowActionsProps) {
+  const { view, check, confirm, blocked, newQr } = payment;
   const disabled = blocked || !online;
   const cash = (
     <Button variant="outline" size="large" onClick={() => payment.openTab("cash")}>
@@ -212,14 +211,14 @@ export function PayNowActions({ payment, hasOwnQr, online }: PayNowActionsProps)
       return (
         <Stack>
           {mainButton("Try again", newQr, disabled)}
-          {hasOwnQr && (
+          {ownQrReady && (
             <Button
               variant="outline"
               size="large"
               disabled={disabled}
-              onClick={() => askForQr("system")}
+              onClick={() => payment.openTab("system")}
             >
-              Use the shop’s own QR
+              Use SG PayNow
             </Button>
           )}
         </Stack>

@@ -27,7 +27,7 @@ Three environments run the same code. Only configuration and data differ. Stripe
 | Name | Kind | Purpose |
 | --- | --- | --- |
 | `ENVIRONMENT` | Variable | `local`, `staging` or `production` |
-| `APP_ORIGIN` | Variable | The address above. Used for the `Origin` check, Google redirect, Stripe return links and invoice links. |
+| `APP_ORIGIN` | Variable | The address above. Used for the `Origin` check, Google redirect and invoice links. |
 | `SENDER_ADDRESS` | Variable, not local | The address that invoice emails come from: `invoices-staging@cellow.space` on staging and `invoices@cellow.space` in production. If it is missing, only invoice emails fail. |
 | `WELCOME_SENDER_ADDRESS` | Variable, not local | The address that welcome emails come from: `no-reply-staging@cellow.space` on staging and `noreply@cellow.space` in production. If it is missing, only welcome emails fail. |
 | `EMAIL_ALLOWLIST` | Secret, staging only | Addresses that staging may email, separated by commas. If it is missing, staging emails no one. |

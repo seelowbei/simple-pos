@@ -10,9 +10,9 @@ class CashPayment(RequestBody):
 
 
 class PayNowRequest(RequestBody):
-    """`auto` picks Stripe if it is ready, or the shop's own QR if not."""
+    """`stripe` works only in the demo shop. `system` is the shop's own QR."""
 
-    method: Literal["auto", "system"]
+    method: Literal["stripe", "system"]
 
 
 class StripeQr(BaseModel):

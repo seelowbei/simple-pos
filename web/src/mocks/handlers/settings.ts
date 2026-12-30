@@ -12,7 +12,7 @@ export const settings: Schemas["SettingsOut"] = {
 };
 
 export const paymentSettings: Schemas["PaymentSettingsOut"] = {
-  stripe_status: "ready",
+  stripe_ready: false,
   paynow: {
     type: "uen",
     value: "00000000X",
@@ -21,18 +21,13 @@ export const paymentSettings: Schemas["PaymentSettingsOut"] = {
   },
 };
 
-// Set mock-stripe in sessionStorage to a connection status or error to test failed changes.
-const stripeMock = () => sessionStorage.getItem("mock-stripe");
+export const demoPaymentSettings = { ...paymentSettings, stripe_ready: true };
 
 function currentPaymentSettings(): Schemas["PaymentSettingsOut"] {
   if (sessionStorage.getItem("mock-paynow") === "unavailable") {
-    return { stripe_status: "not_connected", paynow: null };
+    return { stripe_ready: false, paynow: null };
   }
-  const status = stripeMock() === "error" ? "incomplete" : stripeMock();
-  if (status === "not_connected" || status === "incomplete" || status === "under_review") {
-    return { ...paymentSettings, stripe_status: status };
-  }
-  return paymentSettings;
+  return sessionStorage.getItem("mock-session") === "demo" ? demoPaymentSettings : paymentSettings;
 }
 
 export const settingsHandlers = [
@@ -57,18 +52,4 @@ export const settingsHandlers = [
       paynow: { type, value, display_name, preview_qr_data },
     });
   }),
-  http.post("/api/stripe/connect", ({ response }) =>
-    stripeMock() === "error"
-      ? response(502).json({
-          error: { code: "STRIPE_ERROR", message: "Stripe is not responding." },
-        })
-      : response(200).json({ url: `${window.location.origin}/settings/payments` }),
-  ),
-  http.delete("/api/stripe/connect", ({ response }) =>
-    stripeMock() === "error"
-      ? response(409).json({
-          error: { code: "PAYMENTS_PENDING", message: "A Stripe payment is still open." },
-        })
-      : response(200).json({ ...currentPaymentSettings(), stripe_status: "not_connected" }),
-  ),
 ];

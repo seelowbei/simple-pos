@@ -25,16 +25,15 @@ All paths start with `/api`. Interactive docs are at `/api/docs`. Requests and r
 | `GET /orders/{id}` | S | Saved order, status and invoice link |
 | `POST /orders/{id}/cancel` | S | Cancel an unpaid order |
 | `POST /orders/{id}/pay/cash` | S | Record cash received and change |
-| `POST /orders/{id}/pay/paynow` | S | Return a Stripe or system QR; `{"method": "auto"}` or `"system"` |
+| `POST /orders/{id}/pay/paynow` | S | Return a QR; `{"method": "system"}`, or `"stripe"` in the demo shop only |
 | `POST /orders/{id}/pay/none` | S | Complete a $0 order |
 | `POST /orders/{id}/confirm-paynow` | S | Cashier confirms a system QR payment |
 | `POST /orders/{id}/payment-check` | S | Ask Stripe for the payment's status |
 | `POST /orders/{id}/refunds/quote` | S | Calculate a refund |
 | `POST /orders/{id}/refunds` | S | Record a cash refund |
 | `GET, PATCH /settings` | S | Shop details, GST and maximum discount |
-| `GET /settings/payments` | S | Stripe status and PayNow details |
+| `GET /settings/payments` | S | PayNow details, and whether Stripe is ready |
 | `PUT /settings/paynow` | S | Save PayNow details |
-| `POST, DELETE /stripe/connect` | S | Start or continue setup; disconnect |
 | `GET /reports/sales?from=&to=` | S | Sales figures |
 | `GET /public/invoice` | P | Invoice data |
 | `POST /public/invoice/email` | P | Send a copy, at most 3 per invoice; not available for the demo shop |
@@ -123,7 +122,7 @@ A sale can have several problems at once, and the page marks each one. The quote
 | `/login` | Google sign-in, with a notice that continuing confirms the person is 18 or over and agrees to the terms of use and privacy policy; "Try the demo" |
 | `/items` | Image upload, hidden in the demo shop |
 | `/pos` | The cart stays in the browser until Pay |
-| `/pay/:orderId` | Asks for PayNow or Cash first, "Check payment", QR expiry and new QR. No customer fields. |
+| `/pay/:orderId` | Asks for the payment method first, "Check payment", QR expiry and new QR. No customer fields. |
 | `/done/:orderId` | Invoice QR and "New sale" |
 | `/orders` | Search by number, refunds, payment warnings |
 | `/promos` | |

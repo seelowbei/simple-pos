@@ -287,13 +287,13 @@ export const orderHandlers = [
       const message = "PayNow is not set up.";
       return response(422).json({ error: { code: "PAYNOW_UNAVAILABLE", message } });
     }
-    if (mock === "stripe-error" && method === "auto") {
+    if (mock === "stripe-error" && method === "stripe") {
       const message = "Stripe did not answer.";
       return response(502).json({ error: { code: "STRIPE_ERROR", message } });
     }
     const qr = { amount_cents: order.totals.total_cents, qr_data: "Mock QR: do not pay" };
     return response(200).json(
-      method === "system" || mock === "system"
+      method === "system"
         ? { ...qr, method: "system", reference: order.order_no }
         : {
             ...qr,

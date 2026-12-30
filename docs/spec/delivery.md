@@ -109,4 +109,5 @@ The staging and production workflows shipped during step 1. Production is first 
 - [ ] A file that is not a JPEG, or is over 100 KB, is refused and the item keeps its old image.
 - [ ] Items without an image can still be sold.
 - [ ] Every page is readable in light and dark mode, and QR codes scan in both.
+- [ ] Only the demo shop offers Stripe PayNow, and no shop has Stripe settings.
 - [ ] Only the demo shop's system QR shows "Demo: do not pay", and only its invoices are marked "Demo".

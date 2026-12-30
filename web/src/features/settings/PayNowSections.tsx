@@ -55,12 +55,12 @@ export function PayNowSections({ saved, readOnly }: PayNowSectionsProps) {
 
   return (
     <>
-      <section aria-labelledby="paynow-heading" className="py-5">
+      <section aria-labelledby="paynow-heading" className="pb-5">
         <h2 id="paynow-heading" className="text-xl font-semibold">
           Your own PayNow QR
         </h2>
         <p className="mt-4">
-          The backup when Stripe isn’t available. The cashier checks your bank app and confirms.
+          Customers scan this QR to pay you. The cashier checks your bank app and confirms.
         </p>
         <form ref={form} noValidate onSubmit={submit} className="mt-4 space-y-4">
           {errorCount > 0 && (

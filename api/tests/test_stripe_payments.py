@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from rows import attempt, order, promo
 
 from app.clients import http
-from app.db import owners, payment_attempts
+from app.db import payment_attempts
 from app.db.database import Database, Param, Statement
 from app.services.payments import mark_paid
 
@@ -43,7 +43,7 @@ def failure(response: Any) -> tuple[int, str]:
 
 
 def ask_qr(client: TestClient, order_id: str = "order") -> Any:
-    return client.post(f"/api/orders/{order_id}/pay/paynow", json={"method": "auto"})
+    return client.post(f"/api/orders/{order_id}/pay/paynow", json={"method": "stripe"})
 
 
 def check(client: TestClient, order_id: str = "order") -> Any:
@@ -113,13 +113,14 @@ def test_a_qr_is_made_on_the_shops_account(
     ("link", "total"),
     [
         ({}, 1000),
+        (READY | {"is_demo": 0}, 1000),
         (READY | {"stripe_status": "incomplete"}, 1000),
         (READY | {"stripe_linked": 0, "stripe_status": "not_connected"}, 1000),
         (READY, 49),
         (READY, 0),
     ],
 )
-def test_a_qr_needs_a_ready_account_and_fifty_cents(
+def test_a_qr_needs_the_demo_shop_a_ready_account_and_fifty_cents(
     open_shop: Callable[..., TestClient],
     db: Database,
     stripe: FakeStripe,
@@ -599,13 +600,3 @@ def test_errors_and_logs_hold_no_secrets(
     assert "POST payment_intents returned 400 refused" in caplog.text
     for private in ("sk_test", "whsec", "private detail"):
         assert private not in caplog.text + response.text
-
-
-def test_disconnecting_during_a_sale_cannot_leave_a_live_attempt(
-    shop: TestClient, db: Database
-) -> None:
-    save(db, order(), attempt())
-
-    save(db, owners.disconnect_stripe("owner"))
-
-    assert rows(db, "SELECT stripe_linked FROM owners") == [(1,)]

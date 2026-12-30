@@ -117,19 +117,6 @@ async def get_stripe_link(db: Database, owner_id: str) -> StripeLink:
     return StripeLink(row["stripe_account_id"], bool(row["stripe_linked"]), row["stripe_status"])
 
 
-def link_stripe(
-    *, owner_id: str, saved_account_id: str | None, account_id: str, status: StripeStatus
-) -> Statement:
-    """Link an account, unless another request replaced the saved one first."""
-    return Statement(
-        """
-        UPDATE owners SET stripe_account_id = ?, stripe_linked = 1, stripe_status = ?
-        WHERE id = ? AND stripe_account_id IS ?
-        """,
-        (account_id, status, owner_id, saved_account_id),
-    )
-
-
 def link_demo_stripe(*, owner_id: str, account_id: str) -> Statement:
     """Link the demo shop's own account. Its status is read from Stripe later."""
     return Statement(
@@ -143,24 +130,10 @@ def link_demo_stripe(*, owner_id: str, account_id: str) -> Statement:
 
 
 def save_stripe_status(account_id: str, status: StripeStatus) -> Statement:
-    """Save a linked account's status. An account that was disconnected here stays that way."""
+    """Save a linked account's status. An unlinked account stays unlinked."""
     return Statement(
         "UPDATE owners SET stripe_status = ? WHERE stripe_account_id = ? AND stripe_linked = 1",
         (status, account_id),
-    )
-
-
-def disconnect_stripe(owner_id: str) -> Statement:
-    """Unlink the account but keep its ID, unless the shop has a live Stripe attempt."""
-    return Statement(
-        """
-        UPDATE owners SET stripe_linked = 0, stripe_status = 'not_connected'
-        WHERE id = ? AND NOT EXISTS (
-          SELECT 1 FROM payment_attempts a JOIN orders o ON o.id = a.order_id
-          WHERE o.owner_id = owners.id AND a.status IN ('creating', 'open', 'failed')
-        )
-        """,
-        (owner_id,),
     )
 
 

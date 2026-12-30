@@ -5,8 +5,6 @@ from app.clients import http
 from app.config import Settings
 from app.domain.stripe import CURRENCY, PaymentAttempt, PaymentIntent, StripeAccount
 
-V2_VERSION = "2026-12-16.endive"
-
 
 class StripeError(Exception):
     """A Stripe call failed. The message is logged, so it never holds a key or Stripe's own text."""
@@ -31,37 +29,8 @@ class StripeRefused(StripeError):
 class Stripe:
     settings: Settings
 
-    async def create_account(self) -> StripeAccount:
-        body = {
-            "dashboard": "full",
-            "identity": {"country": "SG"},
-            "configuration": {
-                "merchant": {"capabilities": {"paynow_payments": {"requested": True}}}
-            },
-            "defaults": {
-                "responsibilities": {"fees_collector": "stripe", "losses_collector": "stripe"}
-            },
-        }
-        created = await self._call("POST", "accounts", json=body)
-        if not isinstance(account_id := created.get("id"), str):
-            raise StripeNoAnswer("Stripe's new account has no ID")
-        return StripeAccount.new(account_id)
-
     async def get_account(self, account_id: str) -> StripeAccount:
         return _read(StripeAccount, await self._call("GET", f"accounts/{account_id}"))
-
-    async def create_onboarding_url(self, account_id: str, *, return_url: str) -> str:
-        body = {
-            "account": account_id,
-            "use_case": {
-                "type": "account_onboarding",
-                "account_onboarding": {"return_url": return_url, "refresh_url": return_url},
-            },
-        }
-        link = await self._call("POST", "account_links", json=body)
-        if not isinstance(url := link.get("url"), str):
-            raise StripeNoAnswer("Stripe's account link has no address")
-        return url
 
     async def create_payment(self, attempt: PaymentAttempt) -> PaymentIntent:
         """Create and confirm the attempt's payment. A repeat returns the first one's answer."""
@@ -98,11 +67,9 @@ class Stripe:
         path: str,
         *,
         form: dict[str, str] | None = None,
-        json: dict[str, Any] | None = None,
         account_id: str | None = None,
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
-        """Call Stripe's v1 API, or its v2 API when the body is `json`."""
         if not self.settings.stripe_secret_key:
             raise StripeNoAnswer("STRIPE_SECRET_KEY is missing")
         headers = {"Authorization": f"Bearer {self.settings.stripe_secret_key.get_secret_value()}"}
@@ -110,17 +77,13 @@ class Stripe:
             headers["Stripe-Account"] = account_id
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
-        if json is not None:
-            headers["Stripe-Version"] = V2_VERSION
-        namespace = "v1" if json is None else "v2/core"
         action = f"{method} {path.split('/')[0]}"
         try:
             response = await http.send(
                 method,
-                f"{self.settings.stripe_api_url}/{namespace}/{path}",
+                f"{self.settings.stripe_api_url}/v1/{path}",
                 headers=headers,
                 data=form,
-                json=json,
             )
         except http.ConnectionFailed as error:
             raise StripeNoAnswer(f"{action} did not complete: {error}") from None

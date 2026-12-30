@@ -36,16 +36,14 @@ test("the report adds up every payment method by Singapore day", async ({ page, 
     is_own_number: true,
   });
   const ownQr = await order(1);
-  await call(page, "POST", `/orders/${ownQr.id}/pay/paynow`, { method: "auto" });
+  await call(page, "POST", `/orders/${ownQr.id}/pay/paynow`, { method: "system" });
   await call(page, "POST", `/orders/${ownQr.id}/confirm-paynow`);
 
-  await page.goto((await call(page, "POST", "/stripe/connect")).url);
-  await expect(page.getByText("Ready", { exact: true })).toBeVisible();
   const stripe = await order(2, { discount_percent: 10, promo_code: "FIVE" });
-  const { qr_data } = await call(page, "POST", `/orders/${stripe.id}/pay/paynow`, {
-    method: "auto",
-  });
-  expect((await page.request.get(`${qr_data}?result=paid`)).status()).toBe(200);
+  await call(page, "POST", `/orders/${stripe.id}/pay/paynow`, { method: "system" });
+  await call(page, "POST", `/orders/${stripe.id}/confirm-paynow`);
+  // Only the demo shop can take Stripe, and its report has other visitors' sales.
+  query(`UPDATE orders SET payment_method = 'paynow_stripe' WHERE id = '${stripe.id}'`);
 
   const free = await order(1, { promo_code: "FREE" });
   await call(page, "POST", `/orders/${free.id}/pay/none`);

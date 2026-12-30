@@ -17,15 +17,14 @@ type Payment = {
   next_action: object | null;
 };
 
-const accounts = new Map<string, boolean>();
 const payments = new Map<string, Payment>();
 
 const account = (id: string) => ({
   id,
-  charges_enabled: accounts.get(id),
-  details_submitted: accounts.get(id),
+  charges_enabled: true,
+  details_submitted: true,
   requirements: { currently_due: [], past_due: [] },
-  capabilities: { paynow_payments: accounts.get(id) ? "active" : "inactive" },
+  capabilities: { paynow_payments: "active" },
 });
 
 function createPayment(form: URLSearchParams, accountId: string, attempt: string) {
@@ -65,18 +64,14 @@ async function sendWebhook(payment: Payment) {
   return status;
 }
 
-/** Return a status with a JSON body, or with the address to redirect to. */
-async function answer(request: IncomingMessage): Promise<[number, object | string]> {
+/** Return a status with a JSON body. */
+async function answer(request: IncomingMessage): Promise<[number, object]> {
   const { pathname, searchParams } = new URL(request.url!, address);
   let body = "";
   for await (const chunk of request) body += chunk;
   const form = new URLSearchParams(body);
   const [, area, name, id, action] = pathname.split("/");
 
-  if (area === "onboarding") {
-    accounts.set(name!, true);
-    return [302, searchParams.get("return_url")!];
-  }
   if (area === "scan") {
     const payment = payments.get(name!)!;
     const paid = searchParams.get("result") === "paid";
@@ -86,18 +81,6 @@ async function answer(request: IncomingMessage): Promise<[number, object | strin
     return [searchParams.get("webhook") === "off" ? 200 : await sendWebhook(payment), {}];
   }
   switch (`${request.method} ${name}`) {
-    case "POST core": {
-      if (id === "account_links") {
-        const link = JSON.parse(body);
-        const { return_url } = link.use_case.account_onboarding;
-        const query = new URLSearchParams({ return_url });
-        return [200, { url: `${address}/onboarding/${link.account}?${query}` }];
-      }
-      if (id !== "accounts") break;
-      const created = `acct_${accounts.size + 1}`;
-      accounts.set(created, false);
-      return [200, { id: created, object: "v2.core.account" }];
-    }
     case "GET accounts":
       return [200, account(id!)];
     case "POST payment_intents": {
@@ -123,12 +106,8 @@ export function startStripe() {
   createServer((request, response) => {
     answer(request).then(
       ([status, body]) => {
-        if (typeof body === "string") {
-          response.writeHead(status, { Location: body }).end();
-        } else {
-          response.writeHead(status, { "Content-Type": "application/json" });
-          response.end(JSON.stringify(body));
-        }
+        response.writeHead(status, { "Content-Type": "application/json" });
+        response.end(JSON.stringify(body));
       },
       (error) => response.writeHead(500).end(String(error)),
     );
