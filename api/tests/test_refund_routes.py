@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from rows import item, order, order_line, promo
+from rows import invoice, item, order, order_line, promo
 
 from app.db.database import Database, Param, Result, Row, Statement
 from app.dependencies import get_db
@@ -189,6 +189,22 @@ def test_refunding_a_promo_order_adds_up_and_does_not_return_the_use(
     assert after["totals"] == sale["totals"]
     assert (after["totals"]["promo_code"], after["totals"]["promo_cents"]) == ("SAVE5", 500)
     assert rows(db, "SELECT used_count FROM promo_codes") == [(1,)]
+
+
+def test_recorded_refunds_appear_on_the_public_invoice(shop: TestClient, db: Database) -> None:
+    save(db, invoice())
+    headers = {"X-Invoice-Token": "one"}
+    before = shop.get("/api/public/invoice", headers=headers).json()
+
+    made = [
+        refund(shop, A, expected=1200, key="1").json(),
+        refund(shop, B, expected=1600, key="2").json(),
+    ]
+
+    shared = ("created_at", "amount_cents", "gst_cents")
+    assert shop.get("/api/public/invoice", headers=headers).json() == before | {
+        "refunds": [{name: saved[name] for name in shared} for saved in made]
+    }
 
 
 def test_uneven_single_units_add_up_to_the_amount_paid(signed_in: TestClient, db: Database) -> None:
