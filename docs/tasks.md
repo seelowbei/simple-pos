@@ -75,7 +75,7 @@ F4 in more detail:
 - [ ] **B8 Stripe PayNow:** Connect, QR, closing attempts, webhook, "Check payment". Needs B6.
 - [ ] **B9 Shop's own QR:** PayNow details, QR text, cashier confirmation. Needs B8, which it shares routes with.
 - [ ] **B10 Promo codes:** create, edit and deactivate; claim and return uses. Needs B6.
-- [ ] **B11 Refunds:** quote and record cash refunds. Needs B6.
+- [x] **B11 Refunds:** quote and record cash refunds. Needs B6.
 - [ ] **B12 Invoice email:** Mailjet, 3 per invoice, staging allowlist. Needs B7.
 - [ ] **B13 Sales report:** all report figures. Needs B9, B10 and B11.
 - [ ] **B14 Scheduled jobs:** cancel old unpaid orders; nightly demo reset and clean-up; demo seed data. Needs B8, B10 and B11.
