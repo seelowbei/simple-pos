@@ -95,7 +95,7 @@ https://accounts.google.com/o/oauth2/v2/auth?response_type=code&scope=openid%20e
 
 For local, use `redirect_uri=http%3A%2F%2Flocalhost%3A8787%2Fapi%2Fauth%2Fgoogle%2Fcallback`. The last page will be a 404 or fail to load, because the app has no login yet. `redirect_uri_mismatch` means that an address is wrong; a change can take a while to apply. Don't share the final address, because it holds a login code.
 
-**Not confirmed:** no Google page says that a web client can use PKCE together with a client secret. S8 tests it.
+**PKCE:** no Google page says that a web client can use it together with a client secret, but S8 showed on staging that it works.
 
 Docs: [branding](https://support.google.com/cloud/answer/15549049), [clients](https://support.google.com/cloud/answer/15549257), [OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
 
