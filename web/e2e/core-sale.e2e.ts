@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { OWNER_SESSION } from "./settings.ts";
@@ -72,6 +73,35 @@ test("a new owner sells an item for cash, and the customer opens the invoice", a
   await invoice.reload();
   await checkInvoice();
   await visitor.close();
+});
+
+test("an SVG photo with no width or height keeps the part chosen in the crop", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([{ name: "session", value: OWNER_SESSION, url: baseURL }]);
+  await page.goto("/items");
+  await page.getByRole("button", { name: "Add item" }).first().click();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+    <path fill="red" d="M0 0h320v320H0z"/><path fill="blue" d="M160 160h160v160H160z"/></svg>`;
+  await page
+    .getByLabel("Photo file")
+    .setInputFiles({ name: "photo.svg", mimeType: "image/svg+xml", buffer: Buffer.from(svg) });
+  await page.getByRole("button", { name: "Use photo" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  const preview = page.getByRole("complementary").locator('img[src^="blob:"]');
+  await expect(preview).toHaveJSProperty("naturalWidth", 320);
+  const isBlue = await preview.evaluate((image: HTMLImageElement) => {
+    const drawing = new OffscreenCanvas(320, 320).getContext("2d")!;
+    drawing.drawImage(image, 0, 0);
+    return [140, 180].map((at) => {
+      const [red, , blue] = drawing.getImageData(at, at, 1, 1).data;
+      return blue! > red!;
+    });
+  });
+  expect(isBlue).toEqual([false, true]);
 });
 
 test("a visitor opens the demo shop and takes a cash sale", async ({ page }) => {
