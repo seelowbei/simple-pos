@@ -10,6 +10,7 @@ import type { Schemas } from "../../lib/api.ts";
 import { addItem, linkOrder, readCart } from "../../lib/cart.ts";
 import { orders } from "../../mocks/handlers/orders.ts";
 import { paymentSettings } from "../../mocks/handlers/settings.ts";
+import { demoShop } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
@@ -268,6 +269,18 @@ test("when Stripe does not answer, the shop’s own QR can be used", async () =>
   await donePage();
   expect(calls.at(-1)?.action).toBe("confirm-paynow");
   expect(readCart().lines).toEqual([]);
+});
+
+test.each([
+  [true, "This QR moves real money. In a real shop, check your bank app for"],
+  [false, "This QR moves real money. Check your bank app for"],
+])("with the shop’s own QR, the reminder fits the shop (demo: %s)", async (is_demo, start) => {
+  server.use(http.get("/api/me", ({ response }) => response(200).json({ ...demoShop, is_demo })));
+  mockPayNow("system");
+  open();
+  await openTab("PayNow");
+  const reminder = await screen.findByText(/bank app for/);
+  await waitFor(() => expect(reminder.textContent?.startsWith(start)).toBe(true));
 });
 
 test("the shop’s own QR is not offered without PayNow details", async () => {

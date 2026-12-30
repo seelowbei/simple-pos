@@ -12,7 +12,7 @@ A web point-of-sale app for small Singapore shops, built to showcase a Python AP
 - Handle GST, cash refunds and sales reports
 - Let visitors try a shared demo shop without signing in
 
-This is a demo. Stripe runs in test mode and invoices are not valid tax documents. **Do not pay the app's own PayNow QR codes: they move real money.**
+This is a demo. Stripe runs in test mode and invoices are not valid tax documents. **Do not pay the demo shop's own PayNow QR codes: they move real money.**
 
 ## Planned stack
 

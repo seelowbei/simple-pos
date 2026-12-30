@@ -1,7 +1,7 @@
-import { TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ItemImage } from "../../components/ItemImage.tsx";
 import { Button } from "../../components/ui/Button.tsx";
+import { FieldError } from "../../components/ui/FieldError.tsx";
 import { CropDialog } from "./CropDialog.tsx";
 import { closePhoto, openPhoto } from "./photo.ts";
 
@@ -80,10 +80,7 @@ export function PhotoField({ itemName, savedUrl, photo, onChange }: PhotoFieldPr
       </div>
       <div role="alert">
         {failed && (
-          <p className="mt-2 flex items-center gap-1.5 text-[15px] font-semibold text-problem-foreground">
-            <TriangleAlert aria-hidden className="size-4 shrink-0" />
-            We can’t open that photo. Choose a JPEG or PNG.
-          </p>
+          <FieldError className="mt-2">We can’t open that photo. Choose a JPEG or PNG.</FieldError>
         )}
       </div>
       {cropping && (
