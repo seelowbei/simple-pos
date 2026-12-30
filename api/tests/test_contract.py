@@ -76,7 +76,6 @@ NOT_BUILT = {
     ("GET", "/public/invoice"): {"headers": TOKEN},
     ("POST", "/public/invoice/email"): {"json": {"email": "a@example.test"}, "headers": TOKEN},
     ("POST", "/webhooks/stripe"): {"content": b"{}", "headers": {"Stripe-Signature": "t=1,v1=a"}},
-    ("POST", "/auth/demo"): {},
 }
 
 
