@@ -19,11 +19,6 @@ CART = {"lines": [{"item_id": "item-1", "qty": 2}], "discount_percent": 10, "pro
 REFUND_LINES = {"lines": [{"line_id": "line-1", "qty": 1}]}
 TOKEN = {"X-Invoice-Token": "token-1"}
 
-# Remove a request from this list when its route stops returning 501.
-NOT_BUILT = {
-    ("GET", "/reports/sales"): {"params": {"from": "2026-01-01", "to": "2027-01-01"}},
-}
-
 
 def table_rows(heading: str) -> list[list[str]]:
     section = API_SPEC.split(heading, 1)[1].split("\n## ", 1)[0]
@@ -106,22 +101,6 @@ def test_every_route_has_a_response_schema() -> None:
     }
 
     assert missing == no_json
-
-
-def test_the_unbuilt_list_names_real_routes() -> None:
-    assert NOT_BUILT.keys() <= OPERATIONS.keys()
-
-
-@pytest.mark.parametrize(("method", "path"), NOT_BUILT)
-def test_unbuilt_routes_accept_a_valid_request_and_return_501(
-    signed_in: TestClient, method: str, path: str
-) -> None:
-    url = "/api" + re.sub(r"\{\w+\}", "id-1", path)
-
-    response = signed_in.request(method, url, **NOT_BUILT[method, path])
-
-    assert response.status_code == 501, response.text
-    assert response.json()["error"]["code"] == "NOT_IMPLEMENTED"
 
 
 def lines(*quantities: int, same_item: bool = False) -> dict:

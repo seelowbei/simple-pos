@@ -77,7 +77,7 @@ F4 in more detail:
 - [x] **B10 Promo codes:** create, edit and deactivate; claim and return uses. Needs B6.
 - [x] **B11 Refunds:** quote and record cash refunds. Needs B6.
 - [x] **B12 Invoice email:** Mailjet, 3 per invoice, staging allowlist. Needs B7.
-- [ ] **B13 Sales report:** all report figures. Needs B9, B10 and B11.
+- [x] **B13 Sales report:** all report figures. Needs B9, B10 and B11.
 - [ ] **B14 Scheduled jobs:** cancel old unpaid orders; nightly demo reset and clean-up; demo seed data. Needs B8, B10 and B11.
 
 After B1, separate agents can take B2, B3 and B4. After B6, they can take B7, B8, B10 and B11. B10 changes how orders are created and cancelled, so merge it before anyone else edits those parts.
