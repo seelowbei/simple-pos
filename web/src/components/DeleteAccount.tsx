@@ -2,38 +2,74 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertDialog } from "radix-ui";
 import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { signOutKey } from "../../components/layout/use-menu.ts";
-import { Button } from "../../components/ui/Button.tsx";
-import { Input } from "../../components/ui/controls.tsx";
-import { Field } from "../../components/ui/Field.tsx";
-import { Notice } from "../../components/ui/Notice.tsx";
-import { api, ApiError, request } from "../../lib/api.ts";
+import { api, ApiError, request } from "../lib/api.ts";
+import { cn } from "../lib/cn.ts";
+import { ownsShop, type Me } from "../lib/shop.ts";
+import { signOutKey } from "./layout/use-sign-out.ts";
+import { Button } from "./ui/Button.tsx";
+import { Input } from "./ui/controls.tsx";
+import { Field } from "./ui/Field.tsx";
+import { Notice } from "./ui/Notice.tsx";
 
 const CONFIRMATION = "DELETE";
 
-export function DeleteAccount() {
+function consequences(me: Me) {
+  if (ownsShop(me)) {
+    return {
+      summary: "Deletes your own shop and everything in it. This can’t be undone.",
+      detail:
+        "This permanently deletes your own shop, items, promo codes, orders, refunds and invoices. Invoice links your customers have will stop working. Save any records you need first.",
+    };
+  }
+  if (me.shops.length > 0) {
+    return {
+      summary: "Deletes your account and takes you out of every shop. This can’t be undone.",
+      detail:
+        "You lose access to every shop at once. The shops keep the orders you took, without your email address.",
+    };
+  }
+  return {
+    summary: "Deletes your account for good. This can’t be undone.",
+    detail: "Any shop you worked in keeps the orders you took, without your email address.",
+  };
+}
+
+type DeleteAccountProps = {
+  me: Me;
+  /** For a page where deleting is not one of the main actions. */
+  quiet?: boolean;
+};
+
+export function DeleteAccount({ me, quiet }: DeleteAccountProps) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Delete account</h2>
-      <p className="text-muted-foreground">
-        Deletes your shop and everything in it. This can’t be undone.
-      </p>
-      <Button ref={opener} variant="outline" size="large" onClick={() => setOpen(true)}>
+    <section className={quiet ? "space-y-3" : "space-y-4"}>
+      <h2 className={cn("font-semibold", !quiet && "text-xl")}>Delete account</h2>
+      <p className="text-muted-foreground">{consequences(me).summary}</p>
+      <Button
+        ref={opener}
+        variant="outline"
+        size={quiet ? "small" : "large"}
+        onClick={() => setOpen(true)}
+      >
         Delete account
       </Button>
       {open && (
-        <DeleteDialog onCancel={() => setOpen(false)} onClosed={() => opener.current?.focus()} />
+        <DeleteDialog
+          me={me}
+          onCancel={() => setOpen(false)}
+          onClosed={() => opener.current?.focus()}
+        />
       )}
     </section>
   );
 }
 
-type DeleteDialogProps = { onCancel: () => void; onClosed: () => void };
+type DeleteDialogProps = { me: Me; onCancel: () => void; onClosed: () => void };
 
-function DeleteDialog({ onCancel, onClosed }: DeleteDialogProps) {
+function DeleteDialog({ me, onCancel, onClosed }: DeleteDialogProps) {
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string>();
   const input = useRef<HTMLInputElement>(null);
@@ -77,8 +113,7 @@ function DeleteDialog({ onCancel, onClosed }: DeleteDialogProps) {
             Delete your account?
           </AlertDialog.Title>
           <AlertDialog.Description className="mt-1 text-muted-foreground">
-            This permanently deletes your shop, items, promo codes, orders, refunds and invoices.
-            Invoice links your customers have will stop working. Save any records you need first.
+            {consequences(me).detail}
           </AlertDialog.Description>
           <form noValidate onSubmit={submit} className="mt-5 space-y-5">
             <Field label={`Type ${CONFIRMATION} to confirm`} error={error}>

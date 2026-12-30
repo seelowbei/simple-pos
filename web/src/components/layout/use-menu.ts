@@ -1,37 +1,31 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router";
-import { api, ApiError, request } from "../../lib/api.ts";
-import { useShop } from "../../lib/shop.ts";
+import { useMe, type Me } from "../../lib/shop.ts";
+import { cashierNavItems, ownerNavItems, type NavItem } from "./nav-items.ts";
+import { useSignOut } from "./use-sign-out.ts";
 
-export const signOutKey = ["sign-out"];
-
-async function signOutOfServer() {
-  try {
-    await request(api.POST("/api/auth/logout"));
-  } catch (error) {
-    if (!(error instanceof ApiError && error.code === "NOT_SIGNED_IN")) throw error;
-  }
+function itemsFor(role: "owner" | "cashier" | undefined, isPending: boolean): NavItem[] {
+  if (isPending) return [];
+  return role === "owner" ? ownerNavItems : cashierNavItems;
 }
 
 export function useMenu() {
-  const { data: shop, isPending } = useShop();
-  const navigate = useNavigate();
-  const page = useLocation().key;
-  const queryClient = useQueryClient();
-  const signOut = useMutation<void, Error, string>({
-    mutationKey: signOutKey,
-    mutationFn: signOutOfServer,
-    onSuccess: async () => {
-      sessionStorage.clear();
-      await navigate("/login");
-      queryClient.clear();
-    },
-  });
+  const { data: me, isPending } = useMe();
+  const shop = me?.shop;
   return {
     shopName: isPending ? "" : (shop?.shop_name ?? "POS Demo"),
+    shopId: shop?.id,
+    shops: me?.shops ?? [],
+    navItems: itemsFor(shop?.role, isPending),
     isDemo: shop?.is_demo ?? false,
-    onSignOut: () => signOut.mutate(page),
-    signingOut: signOut.isPending,
-    signOutFailed: signOut.isError && signOut.variables === page,
+    ...useSignOut(),
   };
 }
+
+export type MenuProps = {
+  shopName: string;
+  shopId?: string;
+  shops: Me["shops"];
+  navItems: NavItem[];
+  onSignOut: () => void;
+  signingOut?: boolean;
+  signOutFailed?: boolean;
+};

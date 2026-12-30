@@ -1,21 +1,35 @@
 import { AlertDialog } from "radix-ui";
-import { Button } from "../../components/ui/Button.tsx";
+import type { ReactNode } from "react";
+import { Button } from "./Button.tsx";
+import { Notice } from "./Notice.tsx";
 
-type DeactivateDialogProps = {
-  code: string;
-  busy: boolean;
+type ConfirmDialogProps = {
+  title: string;
+  detail: ReactNode;
+  confirmText: string;
+  cancelText: string;
+  /** Replaces the confirm text while the action runs, when the dialog also cannot be closed. */
+  busyText?: string;
+  busy?: boolean;
+  problem?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Put the focus back on the button that opened the dialog. */
   onClosed: () => void;
 };
 
-export function DeactivateDialog({
-  code,
-  busy,
+export function ConfirmDialog({
+  title,
+  detail,
+  confirmText,
+  cancelText,
+  busyText = confirmText,
+  busy = false,
+  problem,
   onConfirm,
   onCancel,
   onClosed,
-}: DeactivateDialogProps) {
+}: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open onOpenChange={() => !busy && onCancel()}>
       <AlertDialog.Portal>
@@ -28,17 +42,22 @@ export function DeactivateDialog({
           className="fixed top-1/2 left-1/2 z-50 max-h-dvh w-[min(calc(100%-2rem),25rem)] -translate-1/2 overflow-y-auto rounded-tile bg-background p-6"
         >
           <AlertDialog.Title className="text-[22px] font-semibold wrap-anywhere">
-            Deactivate {code}?
+            {title}
           </AlertDialog.Title>
-          <AlertDialog.Description className="mt-1 text-muted-foreground">
-            Customers can’t use it on new sales. You can’t turn it back on.
+          <AlertDialog.Description className="mt-1 wrap-anywhere text-muted-foreground">
+            {detail}
           </AlertDialog.Description>
+          {problem && (
+            <Notice tone="problem" className="mt-4">
+              {problem}
+            </Notice>
+          )}
           <div className="mt-5 flex flex-col gap-2.5">
             <Button busy={busy} onClick={onConfirm}>
-              {busy ? "Deactivating…" : "Deactivate code"}
+              {busy ? busyText : confirmText}
             </Button>
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">Keep code</Button>
+              <Button variant="outline">{cancelText}</Button>
             </AlertDialog.Cancel>
           </div>
         </AlertDialog.Content>

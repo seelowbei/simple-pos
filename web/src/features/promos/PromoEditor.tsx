@@ -9,10 +9,10 @@ import {
 import { flushSync } from "react-dom";
 import { BottomBar } from "../../components/layout/BottomBar.tsx";
 import { Button } from "../../components/ui/Button.tsx";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog.tsx";
 import { Input } from "../../components/ui/controls.tsx";
 import { Field } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
-import { DeactivateDialog } from "./DeactivateDialog.tsx";
 import { EditorPanel } from "./EditorPanel.tsx";
 import { NewPromoFields } from "./NewPromoFields.tsx";
 import {
@@ -191,8 +191,12 @@ export function PromoEditor({ promo, takenCodes, onClose, onSaved }: PromoEditor
         )}
       </form>
       {promo && confirming && (
-        <DeactivateDialog
-          code={promo.code}
+        <ConfirmDialog
+          title={`Deactivate ${promo.code}?`}
+          detail="Customers can’t use it on new sales. You can’t turn it back on."
+          confirmText="Deactivate code"
+          busyText="Deactivating…"
+          cancelText="Keep code"
           busy={deactivate.isPending}
           onConfirm={confirmDeactivate}
           onCancel={() => setConfirming(false)}

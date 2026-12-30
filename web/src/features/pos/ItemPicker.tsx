@@ -21,6 +21,7 @@ import {
 import { cn } from "../../lib/cn.ts";
 import { formatCents } from "../../lib/money.ts";
 import { useOnline } from "../../lib/online.ts";
+import { useShop } from "../../lib/shop.ts";
 import type { ItemsQuery } from "./use-sale.ts";
 
 type Item = Schemas["ItemOut"];
@@ -108,8 +109,18 @@ type ItemsProps = {
 
 function Items({ wide, items, hasHidden, search, onClearSearch }: ItemsProps) {
   const cart = useCart();
+  const { data: shop } = useShop();
   const isFull = cart.lines.length >= MAX_ITEMS;
 
+  if (items.length === 0 && shop?.role !== "owner") {
+    return (
+      <StateMessage
+        icon={Package}
+        title="No items on sale"
+        detail={shop && "Ask the shop owner to add items."}
+      />
+    );
+  }
   if (items.length === 0) {
     return (
       <StateMessage

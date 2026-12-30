@@ -41,7 +41,7 @@ test.each([
   expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
   expect(screen.getByRole("button", { name: "Menu" })).toBeDefined();
 
-  await userEvent.click(screen.getByRole("link", { name: "Promos" }));
+  await userEvent.click(await screen.findByRole("link", { name: "Promos" }));
   expect(await screen.findAllByRole("heading", { name: "Promos" })).not.toHaveLength(0);
   expect(screen.queryByRole("alert")).toBeNull();
 });

@@ -41,9 +41,28 @@ A member of a shop is its owner or a cashier. A shop has exactly one owner, who 
 - **Email ownership:** for an address outside Gmail or Google Workspace, Google checked the address in the past and may not know that it has changed hands. The owner sees every member's address and can remove them.
 - **Unwanted emails:** an owner can invite strangers, up to the daily limit.
 
+### Joining and leaving
+
+| Person who signs in | Result |
+| --- | --- |
+| New, with no invitation | A new shop and the welcome email |
+| New, with an invitation | An account but no shop. The invitations page opens. |
+| Has an account but no shop, such as a removed cashier | The start page, which offers "Create your own shop" |
+| Has a shop and a new invitation | The invitations page, with "Not now" to go on to Sell |
+
+- Joining makes that shop the current one. At sign-in the current shop is the person's own, or else the one they joined first.
+- **Removed by the owner:** access ends on the person's next request, and the page says they no longer have access to the shop.
+- **Leaving:** a cashier can leave from the Account page.
+- An unpaid order they started stays open. The owner can finish it, or the scheduled job cancels it. Their past orders still show who sold them.
+
+## Several shops in one browser
+
+- The session holds the current shop, so switching applies to every tab of that browser. How each tab follows is in [architecture.md](architecture.md#the-current-shop).
+- A tab that has not caught up cannot write to the wrong shop: an order with another shop's items is `ITEM_UNAVAILABLE`, another shop's order is a 404, and owner pages only ever work in the one shop the person owns.
+
 ## Account deletion
 
-- An owner deletes their account in the Account tab of the settings, after typing DELETE. It removes the person, their own shop with its items, photos, promo codes, orders, refunds and invoices, and their sessions on every device. Other shops they belong to are kept. There is no undo or grace period.
+- A person deletes their account on the Account page, or on the invitations and start pages, after typing DELETE. It removes the person, their own shop with its items, photos, promo codes, orders, refunds and invoices, and their sessions on every device. Other shops they belong to are kept. There is no undo or grace period.
 - Invoice links that customers already have stop working. The page says to save any records first.
 - It is refused while a Stripe payment is open, so money cannot arrive for an order that no longer exists.
 - Signing in with the same Google account later creates a new, empty shop.

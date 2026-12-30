@@ -120,6 +120,8 @@ export function PayNowBody({ payment: { view, check, confirm } }: PayNowProps) {
           detail={
             shop?.is_demo ? (
               "Choose another payment method."
+            ) : shop?.role === "cashier" ? (
+              "Take cash, or ask the shop owner to set it up."
             ) : (
               <>
                 Take cash, or set it up in{" "}

@@ -1,12 +1,15 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
-import { createMemoryRouter } from "react-router";
+import { createMemoryRouter, type RouteObject } from "react-router";
 import { expect, test } from "vitest";
 import App from "../../App.tsx";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
+import CashierLayout from "./CashierLayout.tsx";
+import OwnerPages from "./OwnerPages.tsx";
+import PersonLayout from "./PersonLayout.tsx";
 
 const notSignedIn = { error: { code: "NOT_SIGNED_IN", message: "Sign in first." } } as const;
 const meSignedOut = http.get("/api/me", ({ response }) => response(401).json(notSignedIn));
@@ -28,6 +31,25 @@ test.each(["/", "/orders"])("a first visit to %s goes to login without a warning
   expect(screen.queryByText(/signed out/)).toBeNull();
 });
 
+test.each<[string, RouteObject]>([
+  [
+    "/orders",
+    { element: <CashierLayout />, children: [{ element: <OwnerPages />, path: "/orders" }] },
+  ],
+  ["/", { element: <PersonLayout />, path: "/" }],
+])("shows no error at %s while the login page is still loading", async (path, layout) => {
+  server.use(meSignedOut);
+  const router = createMemoryRouter(
+    [layout, { path: "/login", lazy: () => new Promise<never>(() => {}) }],
+    { initialEntries: [path] },
+  );
+  render(<App router={router} />);
+  await waitFor(() => expect(router.state.navigation.location?.pathname).toBe("/login"));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(screen.queryByText(/didn’t load/)).toBeNull();
+  expect(screen.getByRole("status")).toBeDefined();
+});
+
 test("a session that ends goes to login, says so, and keeps the sale", async () => {
   sessionStorage.setItem("sale", "kept");
   const router = open("/pos");
@@ -37,19 +59,6 @@ test("a session that ends goes to login, says so, and keeps the sale", async () 
   expect((await screen.findByRole("alert")).textContent).toContain("You’ve been signed out.");
   expect(router.state.location.pathname).toBe("/login");
   expect(sessionStorage.getItem("sale")).toBe("kept");
-});
-
-test("losing access to the shop goes to login", async () => {
-  const router = open("/pos");
-  await screen.findAllByText("Tiong Lane Cafe");
-  const message = "You do not have access to this shop.";
-  server.use(
-    http.get("/api/orders", ({ response }) =>
-      response(403).json({ error: { code: "NO_SHOP", message } }),
-    ),
-  );
-  await router.navigate("/orders");
-  await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
 });
 
 test("other errors stay on the page", async () => {

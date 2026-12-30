@@ -181,7 +181,9 @@ A sale can have several problems at once, and the page marks each one. The quote
 
 | Page | Notes beyond the product spec |
 | --- | --- |
-| `/login` | Google sign-in, with a notice that continuing confirms the person is 18 or over and agrees to the terms of use and privacy policy; "Try the demo" |
+| `/login` | Google sign-in, with a notice that continuing confirms the person is 18 or over and agrees to the terms of use and privacy policy; "Try the demo", and "Try it as a cashier" below it |
+| `/invitations` | Any person. One card for each invitation, with "Join" and "Decline". "Not now" if the person has a shop. "Delete account" is below "Sign out" |
+| `/start` | A person with no current shop. Their other shops, or "You're not in a shop", with "Create your own shop" if they own none. "Delete account" is below "Sign out" |
 | `/items` | Image upload, hidden in the demo shop |
 | `/pos` | The cart stays in the browser until Pay |
 | `/pay/:orderId` | Asks for the payment method first, "Check payment", QR expiry and new QR. No customer fields. |
@@ -191,7 +193,15 @@ A sale can have several problems at once, and the page marks each one. The quote
 | `/reports` | |
 | `/settings` | Read-only in the demo shop |
 | `/settings/payments` | Read-only in the demo shop |
-| `/settings/account` | "Delete account". The demo shop shows a notice instead |
+| `/settings/team` | "Invite cashier", then members with "Remove", then invitations with "Send again" and "Cancel". Read-only sample in the demo shop |
+| `/settings/account` | "Delete account", and "Leave shop" for a cashier, who sees no other settings tab. The demo shop shows a notice instead |
 | `/invoice#token` | Public. View, PDF and email. Demo shop invoices have no email option. |
 
-Every other page needs a session. `/` goes to `/pos`, or to `/login` without a session.
+Every other page needs a session. A cashier can open only `/pos`, `/pay`, `/done` and `/settings/account`; an owner page opened by its address goes to `/pos`.
+
+`/`, where Google sign-in also leads, goes to:
+
+1. `/login` without a session
+2. `/invitations` if there are any. For a person with a shop, "Not now" skips this until the next sign-in in that browser.
+3. `/start` without a current shop
+4. `/pos` otherwise

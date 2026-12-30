@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { redirect, type RouteObject } from "react-router";
+import type { RouteObject } from "react-router";
 import { PageError } from "./components/PageError.tsx";
 
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
@@ -14,7 +14,17 @@ export const routes: RouteObject[] = [
     children: [
       { path: "invoice", lazy: page(() => import("./features/invoice/InvoicePage.tsx")) },
       { path: "login", lazy: page(() => import("./features/auth/LoginPage.tsx")) },
-      { index: true, element: null, loader: () => redirect("/pos") },
+      {
+        lazy: page(() => import("./components/layout/PersonLayout.tsx")),
+        children: [
+          { index: true, lazy: page(() => import("./features/shops/HomePage.tsx")) },
+          {
+            path: "invitations",
+            lazy: page(() => import("./features/shops/InvitationsPage.tsx")),
+          },
+          { path: "start", lazy: page(() => import("./features/shops/StartPage.tsx")) },
+        ],
+      },
       {
         lazy: page(() => import("./components/layout/CashierLayout.tsx")),
         children: [
@@ -32,21 +42,33 @@ export const routes: RouteObject[] = [
                 path: "done/:orderId",
                 lazy: page(() => import("./features/payment/DonePage.tsx")),
               },
-              { path: "orders", lazy: page(() => import("./features/orders/OrdersPage.tsx")) },
-              { path: "items", lazy: page(() => import("./features/items/ItemsPage.tsx")) },
-              { path: "promos", lazy: page(() => import("./features/promos/PromosPage.tsx")) },
-              { path: "reports", lazy: page(() => import("./features/reports/ReportsPage.tsx")) },
-              {
-                path: "settings",
-                lazy: page(() => import("./features/settings/SettingsPage.tsx")),
-              },
-              {
-                path: "settings/payments",
-                lazy: page(() => import("./features/settings/PaymentSettingsPage.tsx")),
-              },
               {
                 path: "settings/account",
                 lazy: page(() => import("./features/settings/AccountPage.tsx")),
+              },
+              {
+                lazy: page(() => import("./components/layout/OwnerPages.tsx")),
+                children: [
+                  { path: "orders", lazy: page(() => import("./features/orders/OrdersPage.tsx")) },
+                  { path: "items", lazy: page(() => import("./features/items/ItemsPage.tsx")) },
+                  { path: "promos", lazy: page(() => import("./features/promos/PromosPage.tsx")) },
+                  {
+                    path: "reports",
+                    lazy: page(() => import("./features/reports/ReportsPage.tsx")),
+                  },
+                  {
+                    path: "settings",
+                    lazy: page(() => import("./features/settings/SettingsPage.tsx")),
+                  },
+                  {
+                    path: "settings/payments",
+                    lazy: page(() => import("./features/settings/PaymentSettingsPage.tsx")),
+                  },
+                  {
+                    path: "settings/team",
+                    lazy: page(() => import("./features/settings/TeamPage.tsx")),
+                  },
+                ],
               },
               { path: "*", lazy: page(() => import("./components/layout/NotFoundPage.tsx")) },
             ],

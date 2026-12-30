@@ -184,22 +184,20 @@ test.each([
   expect((await field("Display name")).value).toBe("KOPI CORNER");
 });
 
-test.each(["/api/settings/payments", "/api/me"] as const)(
-  "offers to try again when %s does not load",
-  async (path) => {
-    server.use(
-      http.get(path, ({ response }) => response.untyped(failure("INTERNAL_ERROR", 500)), {
-        once: true,
-      }),
-    );
-    openPage();
-    expect(
-      await screen.findByRole("heading", { name: "Payment settings didn’t load" }),
-    ).toBeDefined();
-    await userEvent.click(await button("Try again"));
-    expect((await field("UEN")).value).toBe("00000000X");
-  },
-);
+test.each([
+  ["/api/settings/payments", "Payment settings didn’t load"],
+  ["/api/me", "Your shop didn’t load"],
+] as const)("offers to try again when %s does not load", async (path, title) => {
+  server.use(
+    http.get(path, ({ response }) => response.untyped(failure("INTERNAL_ERROR", 500)), {
+      once: true,
+    }),
+  );
+  openPage();
+  expect(await screen.findByRole("heading", { name: title })).toBeDefined();
+  await userEvent.click(await button("Try again"));
+  expect((await field("UEN")).value).toBe("00000000X");
+});
 
 test("is read-only for the demo shop", async () => {
   sessionStorage.setItem("mock-session", "demo");

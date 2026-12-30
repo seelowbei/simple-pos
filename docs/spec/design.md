@@ -34,7 +34,7 @@ Outfit, in weights 400 to 700, served from our own files so visitors' browsers d
 
 ## Layout
 
-- **Top menu:** shop name, then Sell, Orders, Items, Promos, Reports, Settings and "Sign out". A long shop name is shortened with "…". The demo banner sits above it.
+- **Top menu:** shop name, then Sell, Orders, Items, Promos, Reports, Settings and "Sign out". A long shop name is shortened with "…". A cashier's menu has only Sell, Account and "Sign out". The shop name opens a list of the person's shops when they have more than one. The demo banner sits above it.
 - **Main area and side panel:** the panel holds the current sale, order details or an edit form. On narrow screens it becomes a screen of its own.
 - **Item tile:** image on the left, then name, price and SKU. The quantity in the cart shows on the corner of the image.
 - **Corners:** 18 px for tiles, 14 px for main buttons, 10 px for fields.
@@ -83,10 +83,18 @@ At the same width, tables become lists, and whatever the side panel holds opens 
 | Items | Search and "Add item", then image, name, SKU, price and a "Hidden" label. A notice when 100 items are on sale | Add or edit an item. A dialog confirms a new $0.00 price |
 | Promos | "New promo code", then code, status, use, dates and value | Add or edit a code |
 | Reports | One column. Net sales first, then a bar for each day, top items and the breakdowns | |
-| Settings | Shop, Payments and Account as tabs, with one column of fields | |
+| Settings | Shop, Payments, Team and Account as tabs, with one column of fields | |
 
 - The main button of a form stays fixed at the bottom. Payment settings is the exception, because its buttons act on separate sections.
 - The refund total stays above the refund button, which names the amount: "Refund $5.45 in cash".
+
+### Invitations and start pages
+
+One narrow column without the menu, like the login page. The address the person signed in with and "Sign out" are at the bottom. A small "Delete account" section is below them.
+
+### Confirmation dialogs
+
+Removing a cashier, cancelling an invitation and leaving a shop ask first. The dialogs for removing and leaving say that access ends at once and past orders are kept.
 
 ## Loading, empty and error states
 
@@ -101,6 +109,7 @@ These work the same way at every width. A message sits where the missing content
 | State | Message | Action |
 | --- | --- | --- |
 | No items in the shop | "Add your first item" | "Add item" |
+| No items on sale, for a cashier | "No items on sale", and to ask the shop owner to add some | |
 | No search match | "No items match …", with the search text | "Clear search" |
 | No orders on the chosen dates | "No orders on …", with the dates | Change the dates |
 | Empty cart, wide screens | "No items yet", with Pay disabled | Choose an item |
@@ -114,7 +123,10 @@ These work the same way at every width. A message sits where the missing content
 | Item no longer on sale, or a promo code problem | Marks the item or field, hides the total and disables Pay until it is fixed |
 | Form not saved | Says so at the top and explains each problem under its field. What was typed is kept. |
 | Signed out | Goes to the login page with "You've been signed out" |
-| Account not deleted | Says so in the dialog and keeps it open, so the owner can try again |
+| No longer in the shop | Goes to the start page with "You no longer have access to …" |
+| Shop did not switch | Says which shop is still open, and keeps the sale |
+| Invitation email not sent | Says the person is invited, and asks the owner to tell them the app's address |
+| Account not deleted | Says so in the dialog and keeps it open, so the person can try again |
 | Page did not open, or crashed | "This page didn't open", with "Try again". Cashier pages keep the menus. |
 | Page or record not found | "We can't find that page", with a link to Sell |
 | QR expired | Replaces the QR with a message and "New QR" |

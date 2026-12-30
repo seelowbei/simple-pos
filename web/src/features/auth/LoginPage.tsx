@@ -5,9 +5,9 @@ import { AppBanner } from "../../components/layout/AppBanner.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { buttonVariants } from "../../components/ui/button-variants.ts";
 import { Notice } from "../../components/ui/Notice.tsx";
-import { api, ApiError, request } from "../../lib/api.ts";
+import { api, ApiError, request, type Schemas } from "../../lib/api.ts";
 import { useEnvironment } from "../../lib/environment.ts";
-import { meQuery } from "../../lib/shop.ts";
+import { askAboutInvitations, saveMe } from "../../lib/shop.ts";
 
 const legalLink = "font-semibold text-foreground underline";
 
@@ -31,9 +31,10 @@ export default function LoginPage() {
   };
 
   const demo = useMutation({
-    mutationFn: () => request(api.POST("/api/auth/demo")),
+    mutationFn: (role: Schemas["DemoStart"]["role"]) =>
+      request(api.POST("/api/auth/demo", { body: { role } })),
     onSuccess: async (me) => {
-      queryClient.setQueryData(meQuery.queryKey, me);
+      await saveMe(queryClient, me);
       await navigate("/pos", { replace: true });
     },
   });
@@ -66,7 +67,11 @@ export default function LoginPage() {
             </Notice>
           )
         )}
-        <a href="/api/auth/google/login" className={buttonVariants({ size: "large" })}>
+        <a
+          href="/api/auth/google/login"
+          onClick={askAboutInvitations}
+          className={buttonVariants({ size: "large" })}
+        >
           Sign in with Google
         </a>
         <p className="text-center text-sm text-muted-foreground">
@@ -85,8 +90,18 @@ export default function LoginPage() {
           </a>
           .
         </p>
-        <Button variant="outline" size="large" busy={demo.isPending} onClick={() => demo.mutate()}>
-          {demo.isPending ? "Opening the demo…" : "Try the demo"}
+        <Button
+          variant="outline"
+          size="large"
+          busy={demo.isPending}
+          onClick={() => demo.mutate("owner")}
+        >
+          {demo.isPending && demo.variables === "owner" ? "Opening the demo…" : "Try the demo"}
+        </Button>
+        <Button variant="ghost" busy={demo.isPending} onClick={() => demo.mutate("cashier")}>
+          {demo.isPending && demo.variables === "cashier"
+            ? "Opening the demo…"
+            : "Try it as a cashier"}
         </Button>
       </main>
     </div>

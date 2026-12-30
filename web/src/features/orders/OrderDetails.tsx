@@ -4,8 +4,8 @@ import { AmountList, AmountRow } from "../../components/AmountList.tsx";
 import { BottomBar } from "../../components/layout/BottomBar.tsx";
 import { buttonVariants } from "../../components/ui/button-variants.ts";
 import { cn } from "../../lib/cn.ts";
+import { formatDateTime } from "../../lib/dates.ts";
 import { formatCents } from "../../lib/money.ts";
-import { formatDateTime } from "./order-dates.ts";
 import { refundLink } from "./order-link.ts";
 import { canRefund, orderState, paymentMethodText } from "./order-text.ts";
 import { OrderBadge } from "./OrderBadge.tsx";
@@ -33,6 +33,7 @@ export function OrderDetails({ order, justRefundedCents }: OrderDetailsProps) {
             <p>{formatDateTime(order.created_at)}</p>
             {invoice && <p>{invoice.invoice_no}</p>}
             {order.payment_method && <p>{paymentMethodText[order.payment_method]}</p>}
+            {order.sold_by && <p className="wrap-anywhere">Sold by {order.sold_by}</p>}
           </div>
           <OrderBadge
             state={orderState({

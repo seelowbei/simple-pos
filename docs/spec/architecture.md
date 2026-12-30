@@ -102,7 +102,7 @@ web/
   src/
     main.tsx
     router.tsx
-    features/        auth, items, pos, payment, orders, promos, reports, settings, invoice
+    features/        auth, shops, items, pos, payment, orders, promos, reports, settings, invoice
     components/      shared UI and page layout
     lib/             API client, generated types, money formatting, QR
     mocks/           mock API responses for local development and tests
@@ -111,10 +111,19 @@ web/
 - Each feature folder holds its pages, components and API hooks. Features do not import from each other; shared code moves to `components/` or `lib/`.
 - API types are generated from `api/openapi.json`, never written by hand. CI fails if they are out of date.
 - Call the API with `request(api.GET(…))` from `lib/api.ts`. It returns the data or throws an `ApiError` with the API's error code, or `NETWORK` or `UNKNOWN` when there is none.
-- Until the backend is ready, pages use Mock Service Worker, with responses that match the generated types. `pnpm dev:mock`, or `make start-mock` from the repo root, turns it on; `pnpm dev` uses the real API. The mocks do not save changes, except that "Try the demo" switches to the demo shop until "Sign out". A build that includes them fails.
-- When a query or mutation on a cashier page fails with `NOT_SIGNED_IN` or `NO_SHOP`, the shared layout goes to `/login`, so pages do not handle it. Make every API call through React Query. The current sale is kept; pressing "Sign out" clears it.
+- Until the backend is ready, pages use Mock Service Worker, with responses that match the generated types. `pnpm dev:mock`, or `make start-mock` from the repo root, turns it on; `pnpm dev` uses the real API. The mocks do not save changes, except who is signed in and in which shop, until "Sign out". Set `mock-session` in `sessionStorage` to a name from `mocks/handlers/shop.ts`, such as `cashier`, `two-shops` or `invited`, to see the app as that person. A build that includes them fails.
+- When any query or mutation fails with `NOT_SIGNED_IN`, the shared layouts go to `/login`, so pages do not handle it. Make every API call through React Query. The current sale is kept; pressing "Sign out" clears it.
+- Owner pages are children of `OwnerPages` in `router.tsx`. It waits for the role before it shows a page, so a cashier's browser never calls an owner-only route.
 - Every page in `router.tsx` loads on demand, so invoice customers do not download the cashier app.
 - The cart is kept in `sessionStorage`, so a refresh does not lose the sale. The server still sets every price.
+
+### The current shop
+
+`sessionStorage` holds the shop that a tab's cart and loaded data belong to. When `/me` names another shop, the layout clears both before it shows a page.
+
+- **Switching:** the menu opens `/pos` first and switches there, so leaving a shop's PayNow QR still asks whether a transfer arrived.
+- **Other tabs:** each tab reads `/me` again when it gets focus.
+- **`NO_SHOP` and `OWNER_ONLY`:** the layout reads `/me` again. Without a current shop, it goes to `/start`, which says "You no longer have access to *shop name*".
 
 ### Item images
 

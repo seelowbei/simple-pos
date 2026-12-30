@@ -77,6 +77,7 @@ function OrderPayment({ id }: { id: string }) {
           orderIsOld={error !== null}
           settings={settings.data}
           isDemo={shop.data?.is_demo ?? false}
+          isOwner={shop.data?.role === "owner"}
         />
       );
     }
@@ -131,9 +132,17 @@ type TakePaymentProps = {
   orderIsOld: boolean;
   settings: Schemas["PaymentSettingsOut"] | undefined;
   isDemo: boolean;
+  isOwner: boolean;
 };
 
-function TakePayment({ order, orderReadAt, orderIsOld, settings, isDemo }: TakePaymentProps) {
+function TakePayment({
+  order,
+  orderReadAt,
+  orderIsOld,
+  settings,
+  isDemo,
+  isOwner,
+}: TakePaymentProps) {
   const total = order.totals.total_cents;
   const online = useOnline();
   const systemProblem = payNowProblem("system", total, settings);
@@ -228,9 +237,13 @@ function TakePayment({ order, orderReadAt, orderIsOld, settings, isDemo }: TakeP
           ) : (
             <MethodOff>
               PayNow isn’t set up.{" "}
-              <Link to="/settings/payments" className="font-semibold text-foreground underline">
-                Set it up in payment settings
-              </Link>
+              {isOwner ? (
+                <Link to="/settings/payments" className="font-semibold text-foreground underline">
+                  Set it up in payment settings
+                </Link>
+              ) : (
+                "Ask the shop owner to set it up."
+              )}
             </MethodOff>
           ))}
         {isDemo && stripeProblem && (

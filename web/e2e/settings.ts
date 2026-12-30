@@ -12,4 +12,13 @@ export const SHOPS = {
   refunds: "end-to-end-refunds",
   report: "end-to-end-report",
   invoiceEmail: "end-to-end-invoice-email",
+  cashierSale: "end-to-end-cashier-sale",
+  inviting: "end-to-end-inviting",
+  twoShops: "end-to-end-two-shops",
+};
+
+/** People without a shop of their own. Each starts signed in, in the shop where they are a cashier. */
+export const PEOPLE = {
+  cashier: { session: "end-to-end-cashier", cashierIn: "cashierSale" },
+  invited: { session: "end-to-end-invited", cashierIn: null },
 };
