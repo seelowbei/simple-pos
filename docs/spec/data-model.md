@@ -228,4 +228,4 @@ For Stripe, the guard ignores the attempt being paid by its ID, so step 3 does n
 2. Insert refund lines and increase each line's `refunded_qty`.
 3. Increase `refunded_cents` and `refunded_gst_cents` on the order.
 
-**Usage counters** are upserted in a batch. They hold the daily limits for demo sign-ins, demo orders and image uploads. The `CHECK` rejects the write when a limit is reached.
+**Usage counters** are upserted in a batch. They hold the daily limits for demo sign-ins, demo orders and image uploads. The `CHECK` rejects the write when a limit is reached. A day starts at midnight in Singapore.

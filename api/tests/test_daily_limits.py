@@ -1,0 +1,78 @@
+import asyncio
+from datetime import UTC, datetime
+
+import pytest
+from rows import item, owner, usage
+
+from app.db.database import ConstraintError, Database, Statement
+from app.db.usage_counters import count_use
+from app.domain.times import singapore_day
+from app.errors import AppError, ErrorCode
+from app.services.daily_limits import count_today, refuse_over_limit
+
+
+def save(db: Database, *statements: Statement) -> None:
+    async def save() -> None:
+        with refuse_over_limit("Try again tomorrow."):
+            await db.batch(statements)
+
+    asyncio.run(save())
+
+
+def counters(db: Database) -> list[tuple]:
+    rows = asyncio.run(db.fetch_all(Statement("SELECT * FROM usage_counters ORDER BY key, day")))
+    return [tuple(row.values()) for row in rows]
+
+
+def test_uses_are_counted_up_to_the_limit(db: Database) -> None:
+    save(db, count_today("a", 2))
+    save(db, count_today("a", 2))
+
+    with pytest.raises(AppError) as error:
+        save(db, count_today("a", 2))
+
+    assert (error.value.code, error.value.message) == (
+        ErrorCode.LIMIT_REACHED,
+        "Try again tomorrow.",
+    )
+    assert [row[2:] for row in counters(db)] == [(2, 2)]
+
+
+def test_a_refused_use_saves_nothing_else_in_the_batch(db: Database) -> None:
+    save(db, count_today("a", 1))
+
+    with pytest.raises(AppError):
+        save(db, owner(), count_today("a", 1))
+
+    assert asyncio.run(db.fetch_all(Statement("SELECT id FROM owners"))) == []
+
+
+def test_each_key_and_day_has_its_own_count(db: Database) -> None:
+    for key, day in [("a", "2026-01-01"), ("a", "2026-01-02"), ("b", "2026-01-01")]:
+        save(db, count_use(key=key, day=day, max_count=1))
+
+    assert counters(db) == [
+        ("a", "2026-01-01", 1, 1),
+        ("a", "2026-01-02", 1, 1),
+        ("b", "2026-01-01", 1, 1),
+    ]
+
+
+def test_a_changed_limit_applies_to_the_same_day(db: Database) -> None:
+    save(db, usage(key="a", day="2026-01-01", count=1, max_count=1))
+
+    save(db, count_use(key="a", day="2026-01-01", max_count=2))
+
+    assert counters(db) == [("a", "2026-01-01", 2, 2)]
+
+
+def test_other_broken_constraints_are_not_limits(db: Database) -> None:
+    with pytest.raises(ConstraintError):
+        save(db, count_today("a", 1), item(owner_id="missing"))
+
+
+@pytest.mark.parametrize(
+    ("hour", "day"), [(15, "2026-01-01"), (16, "2026-01-02")], ids=["23:00", "midnight"]
+)
+def test_the_day_starts_at_midnight_in_singapore(hour: int, day: str) -> None:
+    assert singapore_day(datetime(2026, 1, 1, hour, tzinfo=UTC)) == day
