@@ -1,9 +1,10 @@
-import { Check, TriangleAlert } from "lucide-react";
+import { Check } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "../../components/ui/Button.tsx";
 import { CheckboxField } from "../../components/ui/CheckboxField.tsx";
 import { Input, Select } from "../../components/ui/controls.tsx";
 import { Field } from "../../components/ui/Field.tsx";
+import { FieldError } from "../../components/ui/FieldError.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { SystemPayNowQr } from "../../components/QrCode.tsx";
 import { ApiError, type Schemas } from "../../lib/api.ts";
@@ -122,12 +123,7 @@ export function PayNowSections({ saved, readOnly }: PayNowSectionsProps) {
                   onChange={(event) => change({ isOwnNumber: event.target.checked })}
                 />
                 <div id={ownNumberErrorId} aria-live="polite">
-                  {errors.isOwnNumber && (
-                    <p className="flex items-start gap-1.5 text-[15px] font-semibold text-problem-foreground">
-                      <TriangleAlert aria-hidden className="mt-1 size-4 shrink-0" />
-                      {errors.isOwnNumber}
-                    </p>
-                  )}
+                  {errors.isOwnNumber && <FieldError>{errors.isOwnNumber}</FieldError>}
                 </div>
               </div>
             )}

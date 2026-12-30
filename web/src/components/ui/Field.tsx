@@ -1,6 +1,6 @@
-import { TriangleAlert } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
+import { FieldError } from "./FieldError.tsx";
 
 type ControlProps = {
   id: string;
@@ -35,12 +35,7 @@ export function Field({ label, hint, error, className, children }: FieldProps) {
       })}
       {/* Always rendered: screen readers only announce changes inside an existing live region. */}
       <div id={errorId} aria-live="polite">
-        {error && (
-          <p className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold text-problem-foreground">
-            <TriangleAlert aria-hidden className="size-4 shrink-0" />
-            {error}
-          </p>
-        )}
+        {error && <FieldError className="mt-1.5">{error}</FieldError>}
       </div>
       {hint && (
         <p id={hintId} className="mt-1.5 text-sm text-muted-foreground">
