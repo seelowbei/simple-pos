@@ -5,10 +5,10 @@ import { createMemoryRouter } from "react-router";
 import { beforeEach, expect, test } from "vitest";
 import App from "../../App.tsx";
 import type { ApiErrorCode, Schemas } from "../../lib/api.ts";
+import { formatDateTime, formatDay, singaporeDay } from "../../lib/dates.ts";
 import { orders } from "../../mocks/handlers/orders.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
-import { formatDateTime, formatDay, singaporeDay } from "./order-dates.ts";
 import OrdersPage from "./OrdersPage.tsx";
 
 type Call = { path: string; search: string; key: string | null; body: unknown };

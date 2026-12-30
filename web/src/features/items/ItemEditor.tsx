@@ -3,12 +3,12 @@ import { flushSync } from "react-dom";
 import { ItemImage } from "../../components/ItemImage.tsx";
 import { BottomBar } from "../../components/layout/BottomBar.tsx";
 import { Button } from "../../components/ui/Button.tsx";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog.tsx";
 import { Input } from "../../components/ui/controls.tsx";
 import { Field } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { useShop } from "../../lib/shop.ts";
 import { EditorPanel } from "./EditorPanel.tsx";
-import { FreeItemDialog } from "./FreeItemDialog.tsx";
 import {
   adviceFor,
   draftOf,
@@ -162,7 +162,11 @@ export function ItemEditor({ item, onClose, onSaved }: ItemEditorProps) {
         </BottomBar>
       </form>
       {freeFields && (
-        <FreeItemDialog
+        <ConfirmDialog
+          title="Save this item at $0.00?"
+          detail="Customers won’t be charged for it."
+          confirmText="Save at $0.00"
+          cancelText="Change price"
           onConfirm={() => {
             setFreeFields(null);
             saveFields(freeFields);

@@ -6,7 +6,7 @@ import {
   formatShortDateTime,
   formatTime,
   singaporeDay,
-} from "./order-dates.ts";
+} from "./dates.ts";
 
 test("shows times in Singapore, whatever the time zone of the device", () => {
   expect(formatTime("2026-12-29T09:12:00Z")).toBe("5:12 pm");
