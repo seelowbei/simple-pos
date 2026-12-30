@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { OWNER_SESSION } from "./settings.ts";
+import { SHOPS } from "./settings.ts";
+import { signIn } from "./shop.ts";
 
 async function addPhoto(page: Page) {
   await page.getByLabel("Photo file").setInputFiles(join(import.meta.dirname, "photo.jpg"));
@@ -13,9 +14,8 @@ test("a new owner sells an item for cash, and the customer opens the invoice", a
   page,
   context,
   browser,
-  baseURL,
 }) => {
-  await context.addCookies([{ name: "session", value: OWNER_SESSION, url: baseURL }]);
+  await signIn(context, SHOPS.coreSale);
 
   await page.goto("/settings");
   await page.getByLabel("Shop name").fill("Test Kopi & Co.");
@@ -78,9 +78,8 @@ test("a new owner sells an item for cash, and the customer opens the invoice", a
 test("an SVG photo with no width or height keeps the part chosen in the crop", async ({
   page,
   context,
-  baseURL,
 }) => {
-  await context.addCookies([{ name: "session", value: OWNER_SESSION, url: baseURL }]);
+  await signIn(context, SHOPS.coreSale);
   await page.goto("/items");
   await page.getByRole("button", { name: "Add item" }).first().click();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">

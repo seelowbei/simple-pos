@@ -37,7 +37,7 @@ Stripe's hosted onboarding has no OAuth step, so there is no `state` to check. I
 3. Create and confirm a PaymentIntent on the owner's account, using the `Stripe-Account` header, the attempt ID as the idempotency key, and the attempt and order IDs as metadata.
 4. Save the PaymentIntent ID, set the attempt to `open`, and return the QR from `next_action.paynow_display_qr_code`.
 
-The QR lasts 1 hour. In test mode, scanning it opens a Stripe page where the tester approves or fails the payment.
+The QR lasts 1 hour. In test mode, scanning it opens a Stripe page where the tester authorizes or expires the payment. An expired one counts as failed.
 
 Stripe's PayNow guide confirms in the browser with Stripe.js. The hosting test proved on staging, on 30 Dec 2026, that the server can confirm instead, so Stripe.js is not used.
 

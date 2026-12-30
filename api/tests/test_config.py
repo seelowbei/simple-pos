@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.config import STRIPE_API_URL, Settings
 
 SECRETS = {
     "GOOGLE_CLIENT_ID": "fake-google-id",
@@ -97,6 +97,18 @@ def test_only_stripe_test_keys_are_accepted(environment: str, key: str) -> None:
     assert key not in str(error.value)
 
 
+def test_only_local_can_replace_stripe() -> None:
+    address = {"STRIPE_API_URL": "http://localhost:8809/v1"}
+
+    assert Settings.from_env(make_env("local")).stripe_api_url == STRIPE_API_URL
+    assert (
+        Settings.from_env(make_env("local", **address)).stripe_api_url == address["STRIPE_API_URL"]
+    )
+    for environment in ("staging", "production"):
+        settings = Settings.from_env(make_env(environment, **address))
+        assert settings.stripe_api_url == STRIPE_API_URL
+
+
 def test_an_unknown_paynow_type_is_rejected() -> None:
     with pytest.raises(ValidationError):
         Settings.from_env(make_env(DEMO_PAYNOW_TYPE="other"))
@@ -123,7 +135,8 @@ def test_the_example_file_lists_every_local_secret_without_values() -> None:
     assert sorted(lines) == sorted(f"{name}=" for name in SECRETS.keys() - not_local)
     assert SECRETS.keys() == {
         name.upper()
-        for name in Settings.model_fields.keys() - {"environment", "app_origin", "sender_address"}
+        for name in Settings.model_fields.keys()
+        - {"environment", "app_origin", "sender_address", "stripe_api_url"}
     }
 
 

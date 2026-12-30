@@ -34,7 +34,7 @@ export function PayNowBody({ payment: { view, check, confirm }, hasOwnQr }: PayN
             {view.minutesLeft === 1 ? "minute" : "minutes"}.
           </p>
           <p className="mt-2 text-[15px] text-balance text-muted-foreground">
-            Stripe test mode: scanning opens a page to approve or fail the payment.
+            Stripe test mode: scanning opens a page to authorize or expire the payment.
           </p>
           {check.error && (
             <Notice tone="warning" alert className="mt-4 text-left">
