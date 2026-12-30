@@ -25,7 +25,7 @@ export default function InvitationsPage() {
     <PersonPage
       title={me.invitations.length > 0 ? "You’re invited" : "No open invitations"}
       titleRef={title}
-      email={me.email}
+      me={me}
     >
       {gone && (
         <Notice tone="problem" className="wrap-anywhere">

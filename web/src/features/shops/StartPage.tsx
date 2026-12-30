@@ -1,6 +1,5 @@
 import { ChevronRight } from "lucide-react";
 import { Navigate, useOutletContext } from "react-router";
-import { DeleteAccount } from "../../components/DeleteAccount.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { homePath, ownsShop, type Me } from "../../lib/shop.ts";
@@ -17,11 +16,7 @@ export default function StartPage() {
 
   if (homePath(me) !== "/start") return <Navigate to={homePath(me)} replace />;
   return (
-    <PersonPage
-      title={hasShops ? "Choose a shop" : "You’re not in a shop"}
-      email={me.email}
-      footer={<DeleteAccount me={me} quiet />}
-    >
+    <PersonPage title={hasShops ? "Choose a shop" : "You’re not in a shop"} me={me}>
       {error && !busy && (
         <Notice tone="problem">
           <strong className="font-semibold">The shop didn’t open.</strong> {adviceFor(error)}

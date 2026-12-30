@@ -178,6 +178,19 @@ test.each([
   },
 );
 
+test.each([
+  ["invited-new", /^Any shop you worked in keeps/],
+  ["invited", /^This permanently deletes your own shop, items/],
+] as const)("%s can delete their account from the invitations page", async (session, detail) => {
+  const router = open(session);
+  await heading("You’re invited");
+  const dialog = await openDeletion();
+  expect(dialog.getByText(detail)).toBeDefined();
+  await userEvent.type(dialog.getByLabelText("Type DELETE to confirm"), "DELETE{Enter}");
+  expect(await screen.findByText("Your account was deleted.")).toBeDefined();
+  expect(router.state.location.pathname).toBe("/login");
+});
+
 test("an account that was not deleted stays on the start page and can be tried again", async () => {
   server.use(
     http.delete("/api/me", ({ response }) => response.untyped(HttpResponse.error()), {

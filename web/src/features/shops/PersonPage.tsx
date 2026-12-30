@@ -1,20 +1,20 @@
 import type { ReactNode, Ref } from "react";
+import { DeleteAccount } from "../../components/DeleteAccount.tsx";
 import { SignOutFailed } from "../../components/layout/SignOutFailed.tsx";
 import { useSignOut } from "../../components/layout/use-sign-out.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
+import type { Me } from "../../lib/shop.ts";
 import { useLostShopName } from "../../lib/tab-shop.ts";
 
 type PersonPageProps = {
   title: string;
   titleRef?: Ref<HTMLHeadingElement>;
-  email: string | null;
+  me: Me;
   children: ReactNode;
-  /** Shown last, under "Sign out". */
-  footer?: ReactNode;
 };
 
-export function PersonPage({ title, titleRef, email, children, footer }: PersonPageProps) {
+export function PersonPage({ title, titleRef, me, children }: PersonPageProps) {
   const lostShop = useLostShopName();
   const { onSignOut, signingOut, signOutFailed } = useSignOut();
   return (
@@ -34,16 +34,18 @@ export function PersonPage({ title, titleRef, email, children, footer }: PersonP
       {children}
       <div className="space-y-3 border-t pt-5">
         {signOutFailed && <SignOutFailed />}
-        {email && (
+        {me.email && (
           <p className="wrap-anywhere text-muted-foreground">
-            You’re signed in as <span className="font-semibold text-foreground">{email}</span>.
+            You’re signed in as <span className="font-semibold text-foreground">{me.email}</span>.
           </p>
         )}
         <Button variant="outline" className="w-full" busy={signingOut} onClick={onSignOut}>
           Sign out
         </Button>
       </div>
-      {footer && <div className="border-t pt-5">{footer}</div>}
+      <div className="border-t pt-5">
+        <DeleteAccount me={me} quiet />
+      </div>
     </div>
   );
 }

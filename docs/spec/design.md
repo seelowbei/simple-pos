@@ -90,7 +90,7 @@ At the same width, tables become lists, and whatever the side panel holds opens 
 
 ### Invitations and start pages
 
-One narrow column without the menu, like the login page. The address the person signed in with and "Sign out" are at the bottom. The start page has a small "Delete account" section below them.
+One narrow column without the menu, like the login page. The address the person signed in with and "Sign out" are at the bottom. A small "Delete account" section is below them.
 
 ### Confirmation dialogs
 
