@@ -14,7 +14,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       WRANGLER_SEND_METRICS: "false"
     steps:
@@ -77,3 +77,9 @@ jobs:
           git diff --exit-code pylock.toml
           uv run pywrangler deploy --dry-run --env staging
           uv run pywrangler deploy --dry-run --env production
+
+      - name: End-to-end check
+        working-directory: web
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium
+          pnpm test:e2e
