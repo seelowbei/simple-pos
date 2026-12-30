@@ -32,7 +32,6 @@ NOT_BUILT = {
         }
     },
     ("GET", "/reports/sales"): {"params": {"from": "2026-01-01", "to": "2027-01-01"}},
-    ("POST", "/public/invoice/email"): {"json": {"email": "a@example.test"}, "headers": TOKEN},
 }
 
 

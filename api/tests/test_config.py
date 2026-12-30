@@ -28,12 +28,13 @@ def make_env(environment: str = "staging", **values: str) -> SimpleNamespace:
 
 
 def test_settings_come_from_the_worker_environment() -> None:
-    env = SimpleNamespace(ENVIRONMENT="staging", APP_ORIGIN="https://example.test")
+    env = make_env("staging", SENDER_ADDRESS="shop@example.test")
 
     settings = Settings.from_env(env)
 
     assert settings.environment == "staging"
     assert settings.app_origin == "https://example.test"
+    assert settings.sender_address == "shop@example.test"
 
 
 @pytest.mark.parametrize(
@@ -121,7 +122,8 @@ def test_the_example_file_lists_every_local_secret_without_values() -> None:
 
     assert sorted(lines) == sorted(f"{name}=" for name in SECRETS.keys() - not_local)
     assert SECRETS.keys() == {
-        name.upper() for name in Settings.model_fields.keys() - {"environment", "app_origin"}
+        name.upper()
+        for name in Settings.model_fields.keys() - {"environment", "app_origin", "sender_address"}
     }
 
 

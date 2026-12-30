@@ -10,6 +10,7 @@ from app.schemas.common import Totals
 from app.schemas.orders import InvoiceLink, OrderLineOut, OrderOut, StripePaymentOut
 from app.schemas.orders import PaymentWarning as PaymentWarningOut
 from app.schemas.refunds import RefundLineOut, RefundOut
+from app.services import invoices
 
 
 def order_out(settings: Settings, order: Order) -> OrderOut:
@@ -51,7 +52,7 @@ def order_out(settings: Settings, order: Order) -> OrderOut:
         invoice=InvoiceLink(
             invoice_no=format_invoice_no(invoice.invoice_no),
             issued_at=invoice.issued_at,
-            url=f"{settings.app_origin}/invoice#{invoice.token}",
+            url=invoices.link(settings, invoice.token),
         )
         if invoice
         else None,

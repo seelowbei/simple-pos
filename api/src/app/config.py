@@ -27,6 +27,7 @@ class Settings(BaseModel):
 
     environment: Environment
     app_origin: str
+    sender_address: str | None = None
 
     google_client_id: SecretStr | None = None
     google_client_secret: SecretStr | None = None
