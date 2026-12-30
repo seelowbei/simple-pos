@@ -36,7 +36,6 @@ NOT_BUILT = {
     ("POST", "/stripe/connect"): {},
     ("DELETE", "/stripe/connect"): {},
     ("GET", "/reports/sales"): {"params": {"from": "2026-01-01", "to": "2027-01-01"}},
-    ("POST", "/public/invoice/email"): {"json": {"email": "a@example.test"}, "headers": TOKEN},
     ("POST", "/webhooks/stripe"): {"content": b"{}", "headers": {"Stripe-Signature": "t=1,v1=a"}},
 }
 

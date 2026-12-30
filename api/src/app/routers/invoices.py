@@ -2,10 +2,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header
 
-from app.dependencies import Db
+from app.dependencies import CurrentSettings, Db, MailjetClient
 from app.domain.invoice import PublicInvoice
 from app.domain.order import format_invoice_no
-from app.errors import ErrorCode, NotBuiltYet
+from app.errors import ErrorCode
 from app.routers.responses import errors
 from app.schemas.common import Totals
 from app.schemas.invoices import (
@@ -38,8 +38,15 @@ async def get_public_invoice(token: InvoiceToken, db: Db) -> InvoiceOut:
         ErrorCode.EMAIL_FAILED,
     ),
 )
-async def email_public_invoice(token: InvoiceToken, body: InvoiceEmailIn) -> InvoiceEmailOut:
-    raise NotBuiltYet
+async def email_public_invoice(
+    token: InvoiceToken,
+    body: InvoiceEmailIn,
+    settings: CurrentSettings,
+    db: Db,
+    mailjet: MailjetClient,
+) -> InvoiceEmailOut:
+    emails_left = await invoices.email_copy(db, settings, mailjet, token, body.email)
+    return InvoiceEmailOut(emails_left=emails_left)
 
 
 def _invoice_out(invoice: PublicInvoice) -> InvoiceOut:

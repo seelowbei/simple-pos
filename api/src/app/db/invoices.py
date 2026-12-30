@@ -46,3 +46,15 @@ async def find_public(db: Database, token: str) -> PublicInvoice | None:
         lines=tuple(InvoiceLine(**line) for line in lines.rows),
         refunds=tuple(InvoiceRefund(**refund) for refund in refunds.rows),
     )
+
+
+def count_email(*, token: str, max_count: int) -> Statement:
+    """Count one email before it is sent. Returns the new count, or no row at the limit."""
+    return Statement(
+        """
+        UPDATE invoices SET email_count = email_count + 1
+        WHERE token = ? AND email_count < ?
+        RETURNING email_count
+        """,
+        (token, max_count),
+    )
