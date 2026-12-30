@@ -8,11 +8,13 @@ import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { StatusBadge } from "../../components/ui/StatusBadge.tsx";
 import { formatCents } from "../../lib/money.ts";
+import { useShop } from "../../lib/shop.ts";
 import type { Payment } from "./use-payment.ts";
 
 type PayNowProps = { payment: Payment; hasOwnQr: boolean };
 
 export function PayNowBody({ payment: { view, check, confirm }, hasOwnQr }: PayNowProps) {
+  const { data: shop } = useShop();
   switch (view.kind) {
     case "making":
       return (
@@ -49,7 +51,9 @@ export function PayNowBody({ payment: { view, check, confirm }, hasOwnQr }: PayN
         <div className="flex flex-1 flex-col items-center pt-5 text-center">
           <SystemPayNowQr data={view.qr.qr_data} label="The shop’s own PayNow QR" />
           <p className="mt-3 max-w-85 text-muted-foreground">
-            This QR moves real money. In a real shop, check your bank app for{" "}
+            {shop?.is_demo === false
+              ? "Check your bank app for "
+              : "This QR moves real money. In a real shop, check your bank app for "}
             {formatCents(view.qr.amount_cents)} with reference{" "}
             <span className="whitespace-nowrap">{view.qr.reference}</span> before you confirm.
           </p>
