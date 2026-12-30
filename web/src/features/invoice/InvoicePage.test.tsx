@@ -33,18 +33,19 @@ test("a GST-registered shop's invoice shows the tax details and each discount", 
   open("#mock-token");
   await loaded();
   expect(screen.queryByText(/Demo/)).toBeNull();
-  expect(screen.getByRole("heading", { name: "Simplified tax invoice" })).toBeDefined();
+  expect(screen.getByRole("heading", { name: "Tax invoice" })).toBeDefined();
   expect(screen.getByText("1 Example Lane, Singapore 000001")).toBeDefined();
   expect(screen.getByText("GST reg. no. M0-0000000-0")).toBeDefined();
   expect(screen.getByText("INV-001048")).toBeDefined();
   expect(screen.getByText("29 Dec 2026, 4:12 pm")).toBeDefined();
-  expect(screen.getByRole("row", { name: "Curry puff $2.20 each 3 $6.60" })).toBeDefined();
+  expect(screen.getByRole("row", { name: "Curry puff 3 × $2.20 $6.60" })).toBeDefined();
   expect(row("Subtotal")).toBe("Subtotal$16.50");
   expect(row("Discount 10%")).toBe("Discount 10%−$1.65");
   expect(row("Promo WELCOME2")).toBe("Promo WELCOME2−$2.00");
   expect(row("Total")).toBe("Total$12.85");
-  expect(row("GST 9%")).toBe("GST 9%$1.06");
-  expect(screen.getByText("Price payable includes GST. Paid by cash.")).toBeDefined();
+  expect(row("Includes GST 9%")).toBe("Includes GST 9%$1.06");
+  expect(row("Payment")).toBe("PaymentPaid by cash");
+  expect(screen.getByText("Price payable includes GST.")).toBeDefined();
   expect(screen.queryByRole("heading", { name: "Refunds" })).toBeNull();
 });
 
@@ -52,7 +53,7 @@ test("a shop without GST never mentions it", async () => {
   open("#mock-no-gst");
   await loaded();
   expect(screen.getByRole("heading", { level: 2, name: "Invoice" })).toBeDefined();
-  expect(screen.getByText("Paid by PayNow.")).toBeDefined();
+  expect(screen.getByText("Paid by PayNow")).toBeDefined();
   expect(screen.queryByText(/GST/)).toBeNull();
   expect(screen.queryByText("Subtotal")).toBeNull();
 });

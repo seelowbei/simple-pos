@@ -136,7 +136,7 @@ def test_an_email_holds_the_whole_invoice(
     }
     assert text == (
         "Kopi Shop\n1 Test Road Singapore 000001\nGST reg. no. M90000001A\n\n"
-        "Simplified tax invoice INV-000012\n30 Dec 2026, 12:05 am\n\n"
+        "Tax invoice INV-000012\n30 Dec 2026, 12:05 am\n\n"
         "Kopi O, 10 × $5.00: $50.00\nTeh, 1 × $1,200.00: $1,200.00\n\n"
         "Subtotal: $1,250.00\nDiscount 10%: -$125.00\nPromo SAVE5: -$725.00\n"
         "Total: $400.00\nGST 9.5%: $34.70\n\n"

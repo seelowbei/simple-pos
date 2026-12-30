@@ -165,9 +165,11 @@ These images are in `docs/spec/mockups/`. Replace them when the design changes. 
 
 ![Sales report with totals, a daily chart and top items](mockups/reports-light.png)
 
-![Customer invoice page marked as a demo](mockups/invoice.png)
+![Customer invoice page on a phone, for a GST-registered shop](mockups/invoice.png)
 
-Only demo shop invoices have the "Demo" mark shown here, and they have no email option.
+![The same invoice as an A4 PDF](mockups/invoice-pdf.png)
+
+Demo shop invoices add the "Demo" mark at the top and have no email option.
 
 ### Loading, empty and error states
 

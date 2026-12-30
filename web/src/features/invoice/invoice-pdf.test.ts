@@ -28,7 +28,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("the PDF has everything a simplified tax invoice needs", async () => {
+test("the PDF has everything a tax invoice needs", async () => {
   const pages = await readPages(invoice);
   expect(pages).toHaveLength(1);
   expect(pages[0]).toEqual(
@@ -36,10 +36,12 @@ test("the PDF has everything a simplified tax invoice needs", async () => {
       "Tiong Lane Cafe",
       "1 Example Lane, Singapore 000001",
       "GST reg. no. M0-0000000-0",
-      "Simplified tax invoice",
+      "Tax invoice",
       "INV-001048",
       "29 Dec 2026, 4:12 pm",
       "Curry puff",
+      "3",
+      "$2.20",
       "$6.60",
       "Subtotal",
       "Discount 10%",
@@ -47,9 +49,10 @@ test("the PDF has everything a simplified tax invoice needs", async () => {
       "Promo WELCOME2",
       "-$2.00",
       "$12.85",
-      "GST 9%",
+      "Includes GST 9%",
       "$1.06",
-      "Price payable includes GST. Paid by cash.",
+      "Paid by cash",
+      "Price payable includes GST.",
     ]),
   );
   expect(pages.flat().join(" ")).not.toContain("Demo");
@@ -57,8 +60,8 @@ test("the PDF has everything a simplified tax invoice needs", async () => {
 
 test("the PDF of a shop without GST does not mention it", async () => {
   const text = (await readPages(invoices["mock-no-gst"])).flat();
-  expect(text).toContain("Paid by PayNow.");
-  expect(text.join(" ")).not.toMatch(/GST|tax invoice/);
+  expect(text).toContain("Paid by PayNow");
+  expect(text.join(" ")).not.toMatch(/GST|tax invoice/i);
 });
 
 test("the PDF lists refunds and keeps the original total", async () => {
@@ -81,7 +84,7 @@ test("a long demo shop invoice is marked as a demo on every page and loses no it
     expect(page).toContain("Demo: not a valid tax document");
     expect(page).toContain(`INV-001048, page ${index + 1} of ${pages.length}`);
   }
-  expect(pages.flat().filter((text) => text === "$1.00 each")).toHaveLength(lines.length);
+  expect(pages.flat().filter((text) => text === "$1.00")).toHaveLength(lines.length);
 });
 
 test("text outside the built-in font is drawn as an image", async () => {
