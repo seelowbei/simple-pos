@@ -4,6 +4,7 @@ import { createMemoryRouter } from "react-router";
 import { expect, test, vi } from "vitest";
 import { HttpResponse } from "msw";
 import App from "../../App.tsx";
+import { orders } from "../../mocks/handlers/orders.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
@@ -12,6 +13,12 @@ const open = (id: string) =>
   render(<App router={createMemoryRouter(routes, { initialEntries: [`/done/${id}`] })} />);
 
 test("a paid order shows the change and its invoice", async () => {
+  const order = orders.find(({ id }) => id === "order-1047")!;
+  server.use(
+    http.get("/api/orders/{order_id}", ({ response }) =>
+      response(200).json({ ...order, paid_at: "2026-12-29T08:12:00Z" }),
+    ),
+  );
   open("order-1047");
   expect(await screen.findByRole("heading", { name: "$12.85 paid" })).toBeDefined();
   expect(screen.getByText("ORD-001047, cash, 4:12 pm")).toBeDefined();
