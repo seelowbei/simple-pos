@@ -95,7 +95,7 @@ All need F3 and use mocks until integration. Merge F4 before the first page, so 
 - [x] **W7 Orders and refunds:** search, details, payment warnings, refund form
 - [x] **W8 Promo codes:** list and edit form
 - [x] **W9 Reports:** totals, daily chart, top items and breakdowns
-- [ ] **W10 Payment settings:** Stripe connection, PayNow details and QR preview
+- [x] **W10 Payment settings:** Stripe connection, PayNow details and QR preview
 - [x] **W11 Invoice page:** public page, PDF and email form; loads separately from the cashier app
 
 W2 to W11 are separate feature folders, so several agents can work at once after W1.
