@@ -39,7 +39,6 @@ const longLines = Array.from({ length: 48 }, (_, index) => ({
   amount_cents: 200,
 }));
 
-/** Open `/invoice#mock-refunded` for one of these. Any other token opens the plain invoice. */
 export const invoices: Record<string, Invoice> = {
   "mock-refunded": {
     ...invoice,

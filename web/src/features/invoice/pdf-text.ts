@@ -7,10 +7,8 @@ export type TextStyle = {
   align?: "left" | "right";
 };
 
-/** The characters in the PDF's built-in Helvetica (Windows-1252). */
-const builtIn = /^[\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
+const helveticaCharacters = /^[\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
 
-/** The built-in font has no minus sign, only a hyphen. */
 const clean = (text: string) =>
   text.normalize("NFC").replace(/−/g, "-").replace(/\s+/g, " ").trim();
 
@@ -28,7 +26,7 @@ function canvasContext(width = 1, height = 1) {
 }
 
 function measure(doc: jsPDF, text: string, style: TextStyle): number {
-  if (builtIn.test(text)) {
+  if (helveticaCharacters.test(text)) {
     doc.setFont("helvetica", style.bold ? "bold" : "normal").setFontSize(style.size);
     return doc.getTextWidth(text);
   }
@@ -64,7 +62,7 @@ export function wrapText(doc: jsPDF, text: string, width: number, style: TextSty
 export function drawText(doc: jsPDF, raw: string, x: number, y: number, style: TextStyle) {
   const text = clean(raw);
   const { size, bold, color = "#111111", align = "left" } = style;
-  if (builtIn.test(text)) {
+  if (helveticaCharacters.test(text)) {
     doc
       .setFont("helvetica", bold ? "bold" : "normal")
       .setFontSize(size)

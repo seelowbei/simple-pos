@@ -5,7 +5,6 @@ import type { Invoice } from "./invoice-text.ts";
 const key = (token: string) => ["invoice", token];
 const header = (token: string) => ({ header: { "X-Invoice-Token": token } });
 
-/** The token after `#`, or null when it could not be one. A header cannot hold other characters. */
 export function readToken(hash: string): string | null {
   const token = hash.replace(/^#/, "");
   return /^[\x21-\x7e]{1,100}$/.test(token) ? token : null;
