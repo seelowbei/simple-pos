@@ -98,7 +98,7 @@ def test_only_stripe_test_keys_are_accepted(environment: str, key: str) -> None:
 
 
 def test_only_local_can_replace_stripe() -> None:
-    address = {"STRIPE_API_URL": "http://localhost:8809/v1"}
+    address = {"STRIPE_API_URL": "http://localhost:8809"}
 
     assert Settings.from_env(make_env("local")).stripe_api_url == STRIPE_API_URL
     assert (

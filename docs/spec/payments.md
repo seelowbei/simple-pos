@@ -15,9 +15,11 @@ An order is `pending`, then `paid` or `cancelled`. Every payment method ends in 
 
 ### Connecting an account
 
-1. Create a connected account in Singapore with full Dashboard access: `stripe_dashboard.type=full`, `fees.payer=account`, `losses.payments=stripe`, `requirement_collection=stripe`. Request the `paynow_payments` capability.
-2. Send the owner to Stripe-hosted onboarding.
+1. Create a connected account in Singapore with `POST /v2/core/accounts`: `dashboard=full`, `fees_collector=stripe`, `losses_collector=stripe`. Request the `paynow_payments` capability in the merchant configuration.
+2. Send the owner to Stripe-hosted onboarding, with a link from `POST /v2/core/account_links`.
 3. On return, and on every `account.updated` event, fetch the account from Stripe and save its status. Stripe returns the owner to `/settings/payments`, so `GET /settings/payments` does the fetch until the account is `ready`. If Stripe does not answer, it returns the saved status.
+
+Only these two calls use Stripe's v2 API, which needs a `Stripe-Version` header. On 30 Dec 2026 Stripe refused to create accounts through v1, because this is a new Connect platform. Everything else stays on v1, which [accepts accounts made through v2](https://docs.stripe.com/connect/accounts-v2/migrate-integration) and still sends `account.updated` for them.
 
 Stripe's hosted onboarding has no OAuth step, so there is no `state` to check. If a reconnected account is already set up, the owner goes straight back to the settings page. The demo shop is linked to `DEMO_STRIPE_ACCOUNT_ID` at demo sign-in.
 
