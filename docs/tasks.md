@@ -88,7 +88,7 @@ All need F3 and use mocks until integration. Merge F4 before the first page, so 
 
 - [x] **W1 Shared states:** loading, empty and error states
 - [ ] **W2 Login:** login page, session handling, sign out, demo and environment banners
-- [ ] **W3 Settings:** shop details, GST, discount limit; read-only for the demo shop
+- [x] **W3 Settings:** shop details, GST, discount limit; read-only for the demo shop
 - [ ] **W4 Items:** list, edit form, photo crop and upload
 - [x] **W5 Sale page:** item tiles, search, cart, discount and promo fields
 - [ ] **W6 Payment and done:** cash, PayNow with status checks, shop's own QR, change, invoice QR

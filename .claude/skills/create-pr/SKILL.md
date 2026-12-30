@@ -9,6 +9,7 @@ description: Open a pull request in this repo with the standard title and descri
 
 - Run `git status -sb`. Never open a PR from `main`; if on `main`, stop and ask.
 - Every change is committed in atomic Conventional Commits (see `AGENTS.md` → Conventions). Nothing unrelated is staged or left uncommitted that belongs to this change.
+- Read the comments the diff adds, and remove any that don't meet the comments rule in `AGENTS.md` → Conventions.
 - Rebase onto the latest `origin/main` if it has moved (`git fetch origin && git rebase origin/main`).
 
 ## 2. Run the checks for what changed
