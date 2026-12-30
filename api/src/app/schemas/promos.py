@@ -16,7 +16,7 @@ MaxUses = Annotated[int, Field(strict=True, ge=1, le=1_000_000)]
 
 def check_dates(starts_on: date | None, ends_on: date | None) -> None:
     if starts_on and ends_on and ends_on < starts_on:
-        raise ValueError("the last day is before the first day")
+        raise ValueError("The last day is before the first day.")
 
 
 class PromoCreate(RequestBody):
@@ -33,7 +33,7 @@ class PromoCreate(RequestBody):
     @model_validator(mode="after")
     def check(self) -> Self:
         if self.type == "percent" and self.value > 100:
-            raise ValueError("a percentage cannot be over 100")
+            raise ValueError("A percentage cannot be over 100.")
         check_dates(self.starts_on, self.ends_on)
         return self
 

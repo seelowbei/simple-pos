@@ -44,6 +44,35 @@ def test_validation_errors_name_the_field(client: TestClient) -> None:
     assert error["message"].startswith("qty: ")
 
 
+@pytest.mark.parametrize(
+    ("method", "path", "content", "message"),
+    [
+        ("POST", "/items", "not json", "The request is not valid JSON."),
+        (
+            "POST",
+            "/promos",
+            '{"type": "percent", "value": 101}',
+            "A percentage cannot be over 100.",
+        ),
+        (
+            "GET",
+            "/reports/sales?from=2026-02-02&to=2026-02-01",
+            None,
+            "The last day is before the first day.",
+        ),
+    ],
+)
+def test_validation_messages_are_readable(
+    signed_in: TestClient, method: str, path: str, content: str | None, message: str
+) -> None:
+    response = signed_in.request(
+        method, "/api" + path, content=content, headers={"Content-Type": "application/json"}
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"error": {"code": "VALIDATION", "message": message}}
+
+
 def test_unknown_paths_and_methods(client: TestClient) -> None:
     missing = client.get("/api/nothing")
     wrong_method = client.post("/api/health")

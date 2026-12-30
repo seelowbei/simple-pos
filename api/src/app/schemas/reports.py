@@ -19,9 +19,9 @@ class ReportRange(BaseModel):
     @model_validator(mode="after")
     def check_range(self) -> Self:
         if self.to_day < self.from_day:
-            raise ValueError("the last day is before the first day")
+            raise ValueError("The last day is before the first day.")
         if (self.to_day - self.from_day).days >= MAX_REPORT_DAYS:
-            raise ValueError(f"a report can cover at most {MAX_REPORT_DAYS} days")
+            raise ValueError(f"A report can cover at most {MAX_REPORT_DAYS} days.")
         return self
 
 

@@ -16,7 +16,7 @@ class RefundQuoteIn(RequestBody):
     @model_validator(mode="after")
     def check_lines_are_different(self) -> Self:
         if len({line.line_id for line in self.lines}) < len(self.lines):
-            raise ValueError("each line can appear only once")
+            raise ValueError("Each line can appear only once.")
         return self
 
 

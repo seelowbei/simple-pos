@@ -40,9 +40,9 @@ class CartIn(RequestBody):
         for line in self.lines:
             merged[line.item_id] += line.qty
         if len(merged) > 50:
-            raise ValueError("a sale can have at most 50 different items")
+            raise ValueError("A sale can have at most 50 different items.")
         if max(merged.values()) > 999:
-            raise ValueError("a sale can have at most 999 of one item")
+            raise ValueError("A sale can have at most 999 of one item.")
         return self
 
 
@@ -163,7 +163,7 @@ class OrderFilters(BaseModel):
     @model_validator(mode="after")
     def check_range(self) -> Self:
         if self.from_day and self.to_day and self.to_day < self.from_day:
-            raise ValueError("the last day is before the first day")
+            raise ValueError("The last day is before the first day.")
         return self
 
 

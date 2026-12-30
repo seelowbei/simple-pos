@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -33,11 +34,17 @@ async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
     return error_response(exc.status, exc.code, exc.message)
 
 
+def validation_message(error: dict[str, Any]) -> str:
+    if error["type"] == "json_invalid":
+        return "The request is not valid JSON."
+    # Pydantic puts "Value error, " before the text of our own validators.
+    message = str(error["ctx"]["error"]) if error["type"] == "value_error" else error["msg"]
+    field = ".".join(str(part) for part in error["loc"][1:])
+    return f"{field}: {message}" if field else message
+
+
 async def handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
-    first = exc.errors()[0]
-    field = ".".join(str(part) for part in first["loc"][1:])
-    message = f"{field}: {first['msg']}" if field else first["msg"]
-    return error_response(422, ErrorCode.VALIDATION, message)
+    return error_response(422, ErrorCode.VALIDATION, validation_message(exc.errors()[0]))
 
 
 async def handle_http_error(request: Request, exc: HTTPException) -> JSONResponse:
