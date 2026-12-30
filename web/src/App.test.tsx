@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
 import { createMemoryRouter } from "react-router";
@@ -51,7 +51,7 @@ test("the home page goes to the sale page", async () => {
 
 test("the menu shows the shop name and opens pages", async () => {
   const router = open("/pos");
-  expect(await screen.findAllByText("Tiong Lane Cafe")).toHaveLength(2);
+  await waitFor(() => expect(screen.getAllByText("Tiong Lane Cafe")).toHaveLength(2));
   await userEvent.click((await topMenu()).getByRole("link", { name: "Orders" }));
   expect(await screen.findAllByRole("heading", { level: 1, name: "Orders" })).toHaveLength(2);
   expect(router.state.location.pathname).toBe("/orders");
@@ -69,7 +69,7 @@ test("the menu still works when the shop does not load", async () => {
     ),
   );
   open("/pos");
-  expect(await screen.findAllByText("POS Demo")).toHaveLength(2);
+  await waitFor(() => expect(screen.getAllByText("POS Demo")).toHaveLength(2));
 });
 
 test("signing out goes to the login page", async () => {
