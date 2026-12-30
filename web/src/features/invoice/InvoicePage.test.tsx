@@ -32,9 +32,7 @@ afterEach(() => {
 test("a GST-registered shop's invoice shows the tax details and each discount", async () => {
   open("#mock-token");
   await loaded();
-  expect(screen.getByText("Demo:").parentElement!.textContent).toBe(
-    "Demo: not a valid tax document",
-  );
+  expect(screen.queryByText(/Demo/)).toBeNull();
   expect(screen.getByRole("heading", { name: "Simplified tax invoice" })).toBeDefined();
   expect(screen.getByText("1 Example Lane, Singapore 000001")).toBeDefined();
   expect(screen.getByText("GST reg. no. M0-0000000-0")).toBeDefined();
@@ -198,9 +196,12 @@ test("an invoice with no emails left has no email form", async () => {
   expect(screen.queryByRole("textbox")).toBeNull();
 });
 
-test("a demo shop invoice has the PDF but no email option", async () => {
+test("a demo shop invoice is marked as a demo and has the PDF but no email option", async () => {
   open("#mock-demo-shop");
   expect(await screen.findByRole("button", { name: "Download PDF" })).toBeDefined();
+  expect(screen.getByText("Demo:").parentElement!.textContent).toBe(
+    "Demo: not a valid tax document",
+  );
   expect(screen.queryByText(/email/i)).toBeNull();
 });
 

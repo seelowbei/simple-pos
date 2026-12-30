@@ -5,8 +5,7 @@ export function InvoiceLoading() {
     <>
       <h1 className="sr-only">Invoice</h1>
       <Loading label="Loading invoice">
-        <Skeleton className="h-11" />
-        <Skeleton className="mt-5 h-8 w-3/5" />
+        <Skeleton className="h-8 w-3/5" />
         <Skeleton className="mt-3 h-3.5 w-4/5" />
         <div className="mt-5 space-y-3.5 border-y border-foreground py-4">
           <Skeleton className="h-4.5 w-1/2" />

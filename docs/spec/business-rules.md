@@ -33,7 +33,7 @@ A $40.00 total at 9% contains $3.30. If the shop is not registered, GST is 0 and
 
 ## Invoices
 
-Every paid order gets one invoice, including $0 orders. Each carries the mark "Demo: not a valid tax document".
+Every paid order gets one invoice, including $0 orders. Demo shop invoices, on the page and in the PDF, carry the mark "Demo: not a valid tax document"; other shops' invoices do not.
 
 | Shop | Title | Contents |
 | --- | --- | --- |

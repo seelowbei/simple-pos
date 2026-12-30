@@ -33,7 +33,6 @@ test("the PDF has everything a simplified tax invoice needs", async () => {
   expect(pages).toHaveLength(1);
   expect(pages[0]).toEqual(
     expect.arrayContaining([
-      "Demo: not a valid tax document",
       "Tiong Lane Cafe",
       "1 Example Lane, Singapore 000001",
       "GST reg. no. M0-0000000-0",
@@ -53,6 +52,7 @@ test("the PDF has everything a simplified tax invoice needs", async () => {
       "Price payable includes GST. Paid by cash.",
     ]),
   );
+  expect(pages.flat().join(" ")).not.toContain("Demo");
 });
 
 test("the PDF of a shop without GST does not mention it", async () => {
@@ -68,9 +68,14 @@ test("the PDF lists refunds and keeps the original total", async () => {
   );
 });
 
-test("a long invoice is marked as a demo on every page and loses no items", async () => {
+test("a long demo shop invoice is marked as a demo on every page and loses no items", async () => {
   const lines = invoices["mock-long"].lines.slice(2);
-  const pages = await readPages({ ...invoices["mock-long"], shop_name: "Kopitiam", lines });
+  const pages = await readPages({
+    ...invoices["mock-long"],
+    shop_name: "Kopitiam",
+    is_demo_shop: true,
+    lines,
+  });
   expect(pages.length).toBeGreaterThan(1);
   for (const [index, page] of pages.entries()) {
     expect(page).toContain("Demo: not a valid tax document");

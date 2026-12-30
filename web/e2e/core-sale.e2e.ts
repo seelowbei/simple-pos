@@ -58,7 +58,7 @@ test("a new owner sells an item for cash, and the customer opens the invoice", a
     const document = invoice.getByRole("article");
     await expect(document.getByRole("heading", { name: "Test Kopi & Co." })).toBeVisible();
     await expect(document.getByText("INV-000001")).toBeVisible();
-    await expect(document).toContainText("Demo");
+    await expect(document).not.toContainText("Demo");
     await expect(document).toContainText("$25.00 each");
     await expect(document).toContainText("$40.00");
     await expect(document).toContainText("$3.30");

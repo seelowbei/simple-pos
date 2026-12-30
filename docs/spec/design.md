@@ -167,6 +167,8 @@ These images are in `docs/spec/mockups/`. Replace them when the design changes. 
 
 ![Customer invoice page marked as a demo](mockups/invoice.png)
 
+Only demo shop invoices have the "Demo" mark shown here, and they have no email option.
+
 ### Loading, empty and error states
 
 ![Loading, no items, no search match, no orders and items not loaded, on a phone in the dark theme](mockups/states-1.png)
