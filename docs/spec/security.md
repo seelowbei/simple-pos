@@ -54,6 +54,7 @@ The sender is `invoices@cellow.space`, named "`<shop name>` via Simple POS". Rem
 
 ## Other rules
 
+- A request body over 1 MB is refused on every route before it is loaded, with or without a session.
 - Secrets are Worker secrets and are never logged. Do not log tokens, email addresses, cookies or full webhook bodies.
 - Set a content security policy, with an exception for the scripts used by `/api/docs`.
 - `web/public/_headers` sets the headers for the web app. Scripts, styles, fonts and requests may only use our own address, and inline scripts and `<style>` tags are blocked. Images may also be `data:` or `blob:`, for QR codes and photo previews. No other site may show the app in a frame.
