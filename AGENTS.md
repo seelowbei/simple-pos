@@ -37,8 +37,9 @@ scripts/             dev.sh, which the Makefile uses to run the local servers
 
 ```bash
 make start                              # API and web servers in the background; installs dependencies, builds web/dist if missing
-make stop                               # stop both
-make logs                               # follow both logs, kept in tmp/dev/
+make start-mock                         # web server only, in the background, with mocked API responses; needs no API server
+make stop                               # stop whichever are running
+make logs                               # follow their logs, kept in tmp/dev/
 
 cd api
 uv sync                                 # Python dependencies

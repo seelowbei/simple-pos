@@ -45,7 +45,7 @@ make start
 
 This installs the dependencies and starts both servers in the background. The app is on `http://localhost:5173` and reloads as you edit. `make stop` stops both, and `make logs` follows their output.
 
-The API runs on `http://localhost:8787`, with interactive docs at `/api/docs`. To work on the frontend without the API, run `pnpm dev:mock` in `web/`. Other commands are in [AGENTS.md](AGENTS.md#commands).
+The API runs on `http://localhost:8787`, with interactive docs at `/api/docs`. To work on the frontend without the API, run `make start-mock`, which serves the app with mocked responses. Other commands are in [AGENTS.md](AGENTS.md#commands).
 
 ## Docs
 

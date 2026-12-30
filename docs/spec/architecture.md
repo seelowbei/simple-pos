@@ -109,7 +109,7 @@ web/
 - Each feature folder holds its pages, components and API hooks. Features do not import from each other; shared code moves to `components/` or `lib/`.
 - API types are generated from `api/openapi.json`, never written by hand. CI fails if they are out of date.
 - Call the API with `request(api.GET(…))` from `lib/api.ts`. It returns the data or throws an `ApiError` with the API's error code, or `NETWORK` or `UNKNOWN` when there is none.
-- Until the backend is ready, pages use Mock Service Worker, with responses that match the generated types. `pnpm dev:mock` turns it on; `pnpm dev` uses the real API. The mocks do not save changes, except that "Try the demo" switches to the demo shop until "Sign out". A build that includes them fails.
+- Until the backend is ready, pages use Mock Service Worker, with responses that match the generated types. `pnpm dev:mock`, or `make start-mock` from the repo root, turns it on; `pnpm dev` uses the real API. The mocks do not save changes, except that "Try the demo" switches to the demo shop until "Sign out". A build that includes them fails.
 - When a query or mutation on a cashier page fails with `NOT_SIGNED_IN`, the shared layout goes to `/login`, so pages do not handle it. Make every API call through React Query. The current sale is kept; pressing "Sign out" clears it.
 - Every page in `router.tsx` loads on demand, so invoice customers do not download the cashier app.
 - The cart is kept in `sessionStorage`, so a refresh does not lose the sale. The server still sets every price.

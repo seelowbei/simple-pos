@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dev.sh start|stop|logs: runs the local API and web servers in the background.
+# dev.sh start|start-mock|stop|logs: runs the local API and web servers in the background.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -58,13 +58,15 @@ wait_for() {
   exit 1
 }
 
-start() {
+prepare() {
   local name
   for name in "${names[@]}"; do
     if group "$name" >/dev/null; then
       echo "$name is already running. Run make stop first." >&2
       exit 1
     fi
+  done
+  for name in "$@"; do
     if lsof -nP -iTCP:"$(port "$name")" -sTCP:LISTEN >/dev/null; then
       echo "Port $(port "$name") is already in use, so $name cannot start." >&2
       exit 1
@@ -72,6 +74,11 @@ start() {
   done
 
   mkdir -p "$state"
+  rm -f "$state"/*.log
+}
+
+start() {
+  prepare api web
   (cd api && uv sync --quiet && pnpm install --silent)
   (cd web && pnpm install --silent)
   [[ -d web/dist ]] || (cd web && pnpm build)
@@ -85,12 +92,23 @@ start() {
   echo "Follow the logs with make logs. Stop both with make stop."
 }
 
+start_mock() {
+  prepare web
+  (cd web && pnpm install --silent)
+
+  launch web pnpm dev:mock
+  wait_for web
+  echo "App with mocked API responses: http://localhost:5173"
+  echo "Follow the log with make logs. Stop it with make stop."
+}
+
 case ${1:-} in
   start) start ;;
+  start-mock) start_mock ;;
   stop) stop ;;
-  logs) tail -n 20 -F "$state/api.log" "$state/web.log" ;;
+  logs) tail -n 20 -F "$state"/*.log ;;
   *)
-    echo "Usage: dev.sh start|stop|logs" >&2
+    echo "Usage: dev.sh start|start-mock|stop|logs" >&2
     exit 2
     ;;
 esac
