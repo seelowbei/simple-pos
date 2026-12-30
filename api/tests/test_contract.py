@@ -22,7 +22,6 @@ TOKEN = {"X-Invoice-Token": "token-1"}
 
 # A valid request for each route that is not built yet. Remove a route here when it is built.
 NOT_BUILT = {
-    ("POST", "/auth/demo"): {},
     ("GET", "/items"): {},
     ("POST", "/items"): {"json": {"name": "Kopi O", "price_cents": 160}},
     ("PATCH", "/items/{item_id}"): {"json": {"sku": None, "active": True}},
@@ -77,6 +76,7 @@ NOT_BUILT = {
     ("GET", "/public/invoice"): {"headers": TOKEN},
     ("POST", "/public/invoice/email"): {"json": {"email": "a@example.test"}, "headers": TOKEN},
     ("POST", "/webhooks/stripe"): {"content": b"{}", "headers": {"Stripe-Signature": "t=1,v1=a"}},
+    ("POST", "/auth/demo"): {},
 }
 
 
@@ -169,11 +169,11 @@ def test_the_unbuilt_list_names_real_routes() -> None:
 
 @pytest.mark.parametrize(("method", "path"), NOT_BUILT)
 def test_unbuilt_routes_accept_a_valid_request_and_return_501(
-    client: TestClient, method: str, path: str
+    signed_in: TestClient, method: str, path: str
 ) -> None:
     url = "/api" + re.sub(r"\{\w+\}", "id-1", path)
 
-    response = client.request(method, url, **NOT_BUILT[method, path])
+    response = signed_in.request(method, url, **NOT_BUILT[method, path])
 
     assert response.status_code == 501, response.text
     assert response.json()["error"]["code"] == "NOT_IMPLEMENTED"
@@ -225,8 +225,8 @@ PAYNOW = {"type": "uen", "value": "00000000X", "display_name": "SHOP", "is_own_n
         ("PUT", "/settings/paynow", PAYNOW | {"display_name": "A" * 26}),
     ],
 )
-def test_bad_bodies_are_refused(client: TestClient, method: str, path: str, body: dict) -> None:
-    response = client.request(method, "/api" + path, json=body)
+def test_bad_bodies_are_refused(signed_in: TestClient, method: str, path: str, body: dict) -> None:
+    response = signed_in.request(method, "/api" + path, json=body)
 
     assert response.status_code == 422, response.text
     assert response.json()["error"]["code"] == "VALIDATION"
@@ -241,8 +241,8 @@ def test_bad_bodies_are_refused(client: TestClient, method: str, path: str, body
         {"lines": [{"item_id": "a", "qty": 1}]},
     ],
 )
-def test_carts_at_the_limits_are_accepted(client: TestClient, body: dict) -> None:
-    assert client.post("/api/cart/quote", json=body).status_code == 501
+def test_carts_at_the_limits_are_accepted(signed_in: TestClient, body: dict) -> None:
+    assert signed_in.post("/api/cart/quote", json=body).status_code == 501
 
 
 @pytest.mark.parametrize(
@@ -255,17 +255,17 @@ def test_carts_at_the_limits_are_accepted(client: TestClient, body: dict) -> Non
         ("/reports/sales", {"from": "2026-01-01", "to": "2027-01-02"}),
     ],
 )
-def test_bad_date_ranges_are_refused(client: TestClient, path: str, params: dict) -> None:
-    assert client.get("/api" + path, params=params).status_code == 422
+def test_bad_date_ranges_are_refused(signed_in: TestClient, path: str, params: dict) -> None:
+    assert signed_in.get("/api" + path, params=params).status_code == 422
 
 
-def test_required_headers(client: TestClient) -> None:
+def test_required_headers(signed_in: TestClient) -> None:
     refund = REFUND_LINES | {"reason": "Wrong item", "expected_cents": 160}
 
-    assert client.post("/api/orders", json=CART).status_code == 422
-    assert client.post("/api/orders/a/refunds", json=refund).status_code == 422
-    assert client.get("/api/public/invoice").status_code == 422
-    assert client.post("/api/webhooks/stripe", content=b"{}").status_code == 422
+    assert signed_in.post("/api/orders", json=CART).status_code == 422
+    assert signed_in.post("/api/orders/a/refunds", json=refund).status_code == 422
+    assert signed_in.get("/api/public/invoice").status_code == 422
+    assert signed_in.post("/api/webhooks/stripe", content=b"{}").status_code == 422
 
 
 @pytest.mark.parametrize(
