@@ -65,7 +65,7 @@ F4 in more detail:
 
 ## 3. Backend tasks
 
-- [ ] **B1 Login and sessions:** Google login, account creation, logout, `/me`, owner and `Origin` checks. Needs F1, F2 and S8.
+- [x] **B1 Login and sessions:** Google login, account creation, logout, `/me`, owner and `Origin` checks. Needs F1, F2 and S8.
 - [ ] **B2 Demo sign-in:** demo shop, 24-hour sessions, daily limits. Needs B1.
 - [ ] **B3 Shop settings:** name, address, GST, maximum discount. Needs B1.
 - [ ] **B4 Items and images:** item list and edits, image upload and serving. Needs B1 and S1.
@@ -121,10 +121,3 @@ Production's services can be set up, and production first deployed, after M1.
 3. Run S8 on staging, and start F3 once F1 merges.
 4. Finish F4 and check it on staging.
 5. One backend agent starts B1 and one frontend agent starts W2.
-
-## Spec changes to make along the way
-
-The spec does not have these yet. Each is added in the PR for its task.
-
-- **B1, shop name:** it defaults to the owner's Google email, so `SHOP_SETUP_REQUIRED` is removed and long names are shortened in the menu. The name appears on public invoices, so settings (B3 and W3) are in M1 to let owners change it first.
-- **B1, login:** a verified Google email is required, a later login never changes the shop name, and a failed login returns to `/login?error=google`, which shows a message.

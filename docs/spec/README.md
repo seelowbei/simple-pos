@@ -44,7 +44,7 @@ These fill gaps in the product spec. Change any of them before the related build
 - Discount percentages are whole numbers.
 - A promo code's type and value cannot change after creation.
 - Promo start and end dates are whole Singapore days, both inclusive.
-- A shop name is required before the first sale.
+- A new shop is named after the owner's Google email. The name appears on public invoices, so owners can change it in settings before their first sale.
 - Staging runs at `pos-staging.cellow.space` and emails only allowed addresses.
 - Merging to `main` deploys staging. Production is a manual step for a commit that passed staging.
 - Light or dark mode follows the device, with no switch in the app.

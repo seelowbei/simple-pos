@@ -22,7 +22,6 @@ async def quote_cart(body: CartIn) -> QuoteOut:
         *SESSION_WRITE,
         ErrorCode.IDEMPOTENCY_CONFLICT,
         ErrorCode.VALIDATION,
-        ErrorCode.SHOP_SETUP_REQUIRED,
         ErrorCode.ITEM_UNAVAILABLE,
         ErrorCode.DISCOUNT_TOO_HIGH,
         ErrorCode.ORDER_TOO_LARGE,

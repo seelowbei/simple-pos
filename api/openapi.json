@@ -1091,7 +1091,7 @@
             }
           },
           "422": {
-            "description": "`VALIDATION`, `SHOP_SETUP_REQUIRED`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP`",
+            "description": "`VALIDATION`, `ITEM_UNAVAILABLE`, `DISCOUNT_TOO_HIGH`, `ORDER_TOO_LARGE`, `PROMO_INVALID`, `PROMO_USED_UP`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2721,7 +2721,6 @@
           "REFUND_CHANGED",
           "IDEMPOTENCY_CONFLICT",
           "VALIDATION",
-          "SHOP_SETUP_REQUIRED",
           "ITEM_UNAVAILABLE",
           "DISCOUNT_TOO_HIGH",
           "ORDER_TOO_LARGE",

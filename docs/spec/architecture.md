@@ -40,6 +40,7 @@ api/
       main.py          creates the FastAPI app and adds the routers
       config.py        typed settings, built from the Worker's variables and secrets
       dependencies.py  shared dependencies: settings, database, clients, current owner
+      cookies.py       names and attributes of the login cookies
       errors.py        app errors and their handlers
       routers/         one file per area in api.md
       schemas/         Pydantic request and response shapes
@@ -67,7 +68,7 @@ api/
 - **Use `httpx2`, not `httpx`.** In local Workers tests on 29 Dec 2026, `httpx2` 2.18.4 made HTTPS requests, while `httpx` 0.29.0 failed with "SSL is not supported in Pyodide". Test upgrades on Workers, because pytest would not catch this. The Workers `fetch` function also works and is the fallback.
 - **Python version:** Cloudflare picks it from `compatibility_date`; `2026-12-28` runs Python 3.14. Keep `.python-version` the same, so tests match the live app.
 - **No threads.** Python Workers cannot start them, so avoid libraries that do.
-- **Dependencies** supply the settings, database, clients and signed-in owner. Declare them once as `Annotated` types, such as `CurrentOwner` and `Db`, and replace them with `app.dependency_overrides` in tests.
+- **Dependencies** supply the settings, database, clients and signed-in owner. Declare them once as `Annotated` types, such as `CurrentOwner` and `Db`, and replace them with `app.dependency_overrides` in tests. `CurrentOwner` also checks the `Origin` of requests that change data, so every session route must use it.
 - **Return types:** every route that returns JSON declares a schema as its return type, so FastAPI checks and filters what is sent. Never return a database row directly.
 - **Error docs:** each route lists its error codes with `errors()` from `routers/responses.py`, so they appear in `openapi.json`.
 - **Unbuilt routes** raise `NotBuiltYet`, which returns 501. When building one, remove it from the list in `tests/test_contract.py` and add its own tests.

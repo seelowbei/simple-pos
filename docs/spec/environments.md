@@ -31,7 +31,7 @@ Three environments run the same code. Only configuration and data differ. Stripe
 
 The other secrets are listed in [architecture.md](architecture.md) and are set separately in each environment. The app fails its first request if `ENVIRONMENT` or `APP_ORIGIN` is missing, so a missing value never falls back to production behaviour. A missing secret stops only the feature that needs it. A Stripe key that is not a test key, or an unknown `DEMO_PAYNOW_TYPE`, fails every request, so the smoke test catches it.
 
-The code branches on `ENVIRONMENT` only for the banner, the email rule and the session cookie. The local cookie is named `session` and is not `Secure`, because local pages use plain HTTP.
+The code branches on `ENVIRONMENT` only for the banner, the email rule and the login cookies. The local cookies have no `__Host-` prefix and are not `Secure`, because local pages use plain HTTP.
 
 ## Wrangler setup
 
