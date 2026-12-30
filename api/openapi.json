@@ -2292,106 +2292,6 @@
         }
       }
     },
-    "/api/stripe/connect": {
-      "post": {
-        "tags": [
-          "payment settings"
-        ],
-        "summary": "Connect Stripe",
-        "operationId": "connect_stripe",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StripeOnboardingOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`NOT_SIGNED_IN`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`BAD_ORIGIN`, `DEMO_LOCKED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "`STRIPE_ERROR`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "payment settings"
-        ],
-        "summary": "Disconnect Stripe",
-        "operationId": "disconnect_stripe",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaymentSettingsOut"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`NOT_SIGNED_IN`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`BAD_ORIGIN`, `DEMO_LOCKED`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`PAYMENTS_PENDING`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/reports/sales": {
       "get": {
         "tags": [
@@ -3666,7 +3566,7 @@
           "method": {
             "type": "string",
             "enum": [
-              "auto",
+              "stripe",
               "system"
             ],
             "title": "Method"
@@ -3678,19 +3578,13 @@
           "method"
         ],
         "title": "PayNowRequest",
-        "description": "`auto` picks Stripe if it is ready, or the shop's own QR if not."
+        "description": "`stripe` works only in the demo shop. `system` is the shop's own QR."
       },
       "PaymentSettingsOut": {
         "properties": {
-          "stripe_status": {
-            "type": "string",
-            "enum": [
-              "not_connected",
-              "incomplete",
-              "under_review",
-              "ready"
-            ],
-            "title": "Stripe Status"
+          "stripe_ready": {
+            "type": "boolean",
+            "title": "Stripe Ready"
           },
           "paynow": {
             "anyOf": [
@@ -3705,10 +3599,11 @@
         },
         "type": "object",
         "required": [
-          "stripe_status",
+          "stripe_ready",
           "paynow"
         ],
-        "title": "PaymentSettingsOut"
+        "title": "PaymentSettingsOut",
+        "description": "`stripe_ready` is always false outside the demo shop."
       },
       "PaymentWarning": {
         "properties": {
@@ -4473,19 +4368,6 @@
           "max_discount_percent"
         ],
         "title": "ShopOut"
-      },
-      "StripeOnboardingOut": {
-        "properties": {
-          "url": {
-            "type": "string",
-            "title": "Url"
-          }
-        },
-        "type": "object",
-        "required": [
-          "url"
-        ],
-        "title": "StripeOnboardingOut"
       },
       "StripePaymentOut": {
         "properties": {

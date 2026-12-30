@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useBlocker, useNavigate, useParams, type Location } from "react-router";
 import { Loading, Skeleton } from "../../components/Loading.tsx";
 import { StateMessage } from "../../components/StateMessage.tsx";
@@ -12,6 +12,7 @@ import type { Schemas } from "../../lib/api.ts";
 import { clearPaidCart } from "../../lib/cart.ts";
 import { cn } from "../../lib/cn.ts";
 import { useOnline } from "../../lib/online.ts";
+import { useShop } from "../../lib/shop.ts";
 import { Amount } from "./Amount.tsx";
 import { CashActions, CashBody } from "./Cash.tsx";
 import { FreeOrder } from "./FreeOrder.tsx";
@@ -25,7 +26,7 @@ import {
 } from "./payment-api.ts";
 import { PaymentLayout, PaymentMessage } from "./PaymentLayout.tsx";
 import { PayNowActions, PayNowBody } from "./PayNow.tsx";
-import { canTakePayNow, usePayment } from "./use-payment.ts";
+import { payNowProblem, usePayment, type PaymentTab } from "./use-payment.ts";
 
 export default function PaymentPage() {
   const id = useParams().orderId!;
@@ -35,6 +36,7 @@ export default function PaymentPage() {
 function OrderPayment({ id }: { id: string }) {
   const { data: order, dataUpdatedAt, error, refetch } = useQuery(unpaidOrderQuery(id));
   const settings = usePaymentSettings();
+  const shop = useShop();
   useOpenDonePage(order);
 
   if (isMissing(error)) {
@@ -67,13 +69,14 @@ function OrderPayment({ id }: { id: string }) {
   }
   if (order?.status === "pending") {
     if (order.totals.total_cents === 0) return <FreeOrder order={order} />;
-    if (!settings.isPending) {
+    if (!settings.isPending && !shop.isPending) {
       return (
         <TakePayment
           order={order}
           orderReadAt={dataUpdatedAt}
           orderIsOld={error !== null}
           settings={settings.data}
+          isDemo={shop.data?.is_demo ?? false}
         />
       );
     }
@@ -127,18 +130,21 @@ type TakePaymentProps = {
   orderReadAt: number;
   orderIsOld: boolean;
   settings: Schemas["PaymentSettingsOut"] | undefined;
+  isDemo: boolean;
 };
 
-function TakePayment({ order, orderReadAt, orderIsOld, settings }: TakePaymentProps) {
+function TakePayment({ order, orderReadAt, orderIsOld, settings, isDemo }: TakePaymentProps) {
   const total = order.totals.total_cents;
   const online = useOnline();
-  const canPayNow = canTakePayNow(total, settings);
+  const systemProblem = payNowProblem("system", total, settings);
+  const stripeProblem = payNowProblem("stripe", total, settings);
+  const canPayNow = !systemProblem || (isDemo && !stripeProblem);
   const payment = usePayment(order, orderReadAt, canPayNow);
   const [received, setReceived] = useState("");
   const { view, cancel } = payment;
   const uncertain = view.kind === "uncertain";
-  const tab = uncertain ? "paynow" : payment.tab;
-  const systemQr = tab === "paynow" && view.kind === "system" ? view.qr : null;
+  const tab: PaymentTab | null = uncertain ? "stripe" : payment.tab;
+  const systemQr = tab === "system" && view.kind === "system" ? view.qr : null;
 
   const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
   const blocker = useBlocker(
@@ -159,10 +165,10 @@ function TakePayment({ order, orderReadAt, orderIsOld, settings }: TakePaymentPr
             }
       }
       actions={
-        tab === null ? null : tab === "paynow" ? (
-          <PayNowActions payment={payment} hasOwnQr={!!settings?.paynow} online={online} />
-        ) : (
+        tab === null ? null : tab === "cash" ? (
           <CashActions payment={payment} total={total} received={received} online={online} />
+        ) : (
+          <PayNowActions payment={payment} ownQrReady={!systemProblem} online={online} />
         )
       }
     >
@@ -187,9 +193,7 @@ function TakePayment({ order, orderReadAt, orderIsOld, settings }: TakePaymentPr
       <Tabs
         value={tab ?? ""}
         activationMode="manual"
-        onValueChange={(next) =>
-          leaveQr(() => payment.openTab(next === "cash" ? "cash" : "paynow"))
-        }
+        onValueChange={(next) => leaveQr(() => payment.openTab(next as PaymentTab))}
         className="flex flex-col max-wide:flex-1"
       >
         {tab === null && (
@@ -205,26 +209,43 @@ function TakePayment({ order, orderReadAt, orderIsOld, settings }: TakePaymentPr
             aria-label="Payment method"
             className={tab === null ? "gap-3 bg-transparent p-0" : undefined}
           >
-            <TabsTrigger
-              value="paynow"
-              disabled={!canPayNow}
-              className={cn(
-                "disabled:cursor-not-allowed disabled:text-muted-foreground",
-                tab === null && choice,
-              )}
-            >
-              PayNow
-            </TabsTrigger>
-            <TabsTrigger value="cash" className={tab === null ? choice : undefined}>
+            <Method value="cash" large={tab === null}>
               Cash
-            </TabsTrigger>
+            </Method>
+            <Method value="system" large={tab === null} disabled={systemProblem !== null}>
+              {isDemo ? "SG PayNow" : "PayNow"}
+            </Method>
+            {isDemo && (
+              <Method value="stripe" large={tab === null} disabled={stripeProblem !== null}>
+                Stripe PayNow
+              </Method>
+            )}
           </TabsList>
         )}
-        {!canPayNow && settings && <PayNowOff stripeReady={settings.stripe_status === "ready"} />}
-        <TabsContent value="paynow" className="flex flex-1 flex-col">
-          <Amount order={order} />
-          <PayNowBody payment={payment} hasOwnQr={!!settings?.paynow} />
-        </TabsContent>
+        {systemProblem &&
+          (isDemo ? (
+            <MethodOff>SG PayNow isn’t available right now.</MethodOff>
+          ) : (
+            <MethodOff>
+              PayNow isn’t set up.{" "}
+              <Link to="/settings/payments" className="font-semibold text-foreground underline">
+                Set it up in payment settings
+              </Link>
+            </MethodOff>
+          ))}
+        {isDemo && stripeProblem && (
+          <MethodOff>
+            {stripeProblem === "too-small"
+              ? "Stripe can’t take less than $0.50."
+              : "Stripe PayNow isn’t available right now."}
+          </MethodOff>
+        )}
+        {(["system", "stripe"] as const).map((method) => (
+          <TabsContent key={method} value={method} className="flex flex-1 flex-col">
+            <Amount order={order} />
+            <PayNowBody payment={payment} />
+          </TabsContent>
+        ))}
         <TabsContent value="cash">
           <CashBody
             payment={payment}
@@ -261,13 +282,23 @@ function isExpectedExit({ pathname, state }: Location) {
   );
 }
 
-function PayNowOff({ stripeReady }: { stripeReady: boolean }) {
-  return (
-    <p className="mt-2.5 text-[15px] text-muted-foreground">
-      {stripeReady ? "Stripe can’t take less than $0.50." : "PayNow isn’t set up."}{" "}
-      <Link to="/settings/payments" className="font-semibold text-foreground underline">
-        {stripeReady ? "Add your own PayNow details" : "Set it up in payment settings"}
-      </Link>
-    </p>
-  );
-}
+type MethodProps = {
+  value: PaymentTab;
+  large: boolean;
+  disabled?: boolean;
+  children: ReactNode;
+};
+
+const Method = ({ large, ...props }: MethodProps) => (
+  <TabsTrigger
+    className={cn(
+      large && choice,
+      "px-2 leading-tight disabled:cursor-not-allowed disabled:text-muted-foreground",
+    )}
+    {...props}
+  />
+);
+
+const MethodOff = ({ children }: { children: ReactNode }) => (
+  <p className="mt-2.5 text-[15px] text-muted-foreground">{children}</p>
+);

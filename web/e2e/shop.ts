@@ -33,10 +33,16 @@ export async function runSchedule(page: Page, cron: string) {
   expect(answer.status()).toBe(200);
 }
 
-/** Put one item in a new sale, press Pay and choose PayNow. */
-export async function startPayNow(page: Page, item: string) {
+/** Sign in to the demo shop, the only one with Stripe. Reading its settings checks the account. */
+export async function openDemo(page: Page) {
+  await call(page, "POST", "/auth/demo");
+  expect((await call(page, "GET", "/settings/payments")).stripe_ready).toBe(true);
+}
+
+/** Put one item in a new sale, press Pay and choose a PayNow method. */
+export async function startPayNow(page: Page, item: string, method = "PayNow") {
   await page.goto("/pos");
   await page.getByRole("main").getByRole("button", { name: item }).first().click();
   await page.getByRole("button", { name: /^Pay \$/ }).click();
-  await page.getByRole("tab", { name: "PayNow" }).click();
+  await page.getByRole("tab", { name: method, exact: true }).click();
 }

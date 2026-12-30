@@ -85,6 +85,7 @@ Add the install, run, test and lint commands here when the build step that creat
 
 - **Free first.** Start on Workers Free. Don't add a paid service or plan without asking; moving to Workers Paid is the user's step.
 - **Stripe test mode only.** The app refuses keys that are not test keys and ignores live-mode events.
+- **Stripe PayNow is for the demo shop only.** Other shops have no Stripe settings and are never offered it.
 - **The server sets every price.** The browser sends item IDs, quantities, a discount percentage and a promo code, never prices.
 - **The browser never marks a Stripe order paid.** Only the webhook, or the server checking Stripe, can. Every payment method uses the one shared "mark paid" write.
 - **No other payment method, and no cancellation, while a Stripe attempt is live.** Close the attempt first.

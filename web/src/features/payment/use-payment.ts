@@ -12,6 +12,7 @@ import {
   useSaveOrder,
   useWatch,
   type Order,
+  type PayNowMethod,
 } from "./payment-api.ts";
 import { useMinutesLeft } from "./use-minutes-left.ts";
 
@@ -25,18 +26,26 @@ export type PayNowView =
   | { kind: "waiting"; qr: Schemas["StripeQr"]; minutesLeft: number }
   | { kind: "system"; qr: Schemas["SystemQr"] };
 
-export function canTakePayNow(total: number, settings: Schemas["PaymentSettingsOut"] | undefined) {
-  if (!settings) return true;
-  const stripe = settings.stripe_status === "ready" && total >= MIN_STRIPE_CENTS;
-  return stripe || settings.paynow !== null;
+export type PaymentTab = "cash" | PayNowMethod;
+
+/** Why a PayNow method cannot be used, or null if it can. */
+export function payNowProblem(
+  method: PayNowMethod,
+  total: number,
+  settings: Schemas["PaymentSettingsOut"] | undefined,
+): "too-small" | "not-set-up" | null {
+  if (!settings) return null;
+  if (method === "system") return settings.paynow ? null : "not-set-up";
+  if (!settings.stripe_ready) return "not-set-up";
+  return total < MIN_STRIPE_CENTS ? "too-small" : null;
 }
 
-type Ask = { method: Schemas["PayNowRequest"]["method"]; count: number };
+type Ask = { method: PayNowMethod; count: number };
 
 export function usePayment(order: Order, orderReadAt: number, canPayNow: boolean) {
   const { id } = order;
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"paynow" | "cash" | null>(canPayNow ? null : "cash");
+  const [tab, setTab] = useState<PaymentTab | null>(canPayNow ? null : "cash");
   const [ask, setAsk] = useState<Ask | null>(null);
   const [uncertain, setUncertain] = useState(false);
   const [resting, setResting] = useState(false);
@@ -101,7 +110,7 @@ export function usePayment(order: Order, orderReadAt: number, canPayNow: boolean
     return { kind: "not-made" };
   })();
 
-  const askForQr = (method: Ask["method"]) => {
+  const askForQr = (method: PayNowMethod) => {
     check.reset();
     confirm.reset();
     cancel.reset();
@@ -111,12 +120,12 @@ export function usePayment(order: Order, orderReadAt: number, canPayNow: boolean
   return {
     /** Null until the cashier chooses. A QR is made only after they choose PayNow. */
     tab,
-    openTab: (next: "paynow" | "cash") => {
+    openTab: (next: PaymentTab) => {
       setTab(next);
-      if (next === "paynow" && ask === null) askForQr("auto");
+      if (next !== "cash" && ask?.method !== next) askForQr(next);
     },
     view,
-    askForQr,
+    newQr: () => askForQr(ask?.method ?? "system"),
     check: {
       run: () => {
         setResting(true);

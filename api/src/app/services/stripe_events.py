@@ -8,7 +8,7 @@ from app.db import owners, payment_attempts
 from app.db.database import Database
 from app.domain.stripe import PaymentIntent, is_signed, mismatch
 from app.errors import AppError, ErrorCode
-from app.services import payments, stripe_connect
+from app.services import payments, stripe_account
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ async def receive(db: Database, stripe: Stripe, body: bytes, signature: str) -> 
             await _payment_changed(db, account_id, event["data"]["object"])
         case "account.updated" if account_id:
             if await owners.is_stripe_linked(db, account_id):
-                await stripe_connect.refresh(db, stripe, account_id)
+                await stripe_account.refresh(db, stripe, account_id)
         case "account.application.deauthorized" if account_id:
             await db.batch([owners.forget_stripe(account_id)])
 

@@ -28,8 +28,11 @@ def shop(open_shop: Callable[..., TestClient], stripe: FakeStripe) -> TestClient
 
 
 @pytest.fixture
-def stripe_shop(open_shop: Callable[..., TestClient], stripe: FakeStripe) -> TestClient:
-    return open_shop(**SAVED, **READY)
+def stripe_shop(
+    app: FastAPI, open_shop: Callable[..., TestClient], stripe: FakeStripe
+) -> TestClient:
+    use_demo_number(app, demo_paynow_type="uen", demo_paynow_value="00000000X")
+    return open_shop(**READY)
 
 
 def save(db: Database, *statements: Statement) -> None:
@@ -75,7 +78,7 @@ def test_details_are_saved_and_shown_with_a_preview(shop: TestClient, db: Databa
     preview = preview_text(PayNowDetails("mobile", "+6500000000", "NEW NAME"))
     assert response.status_code == 200, response.text
     assert response.json() == {
-        "stripe_status": "not_connected",
+        "stripe_ready": False,
         "paynow": {
             "type": "mobile",
             "value": "+6500000000",
@@ -88,19 +91,6 @@ def test_details_are_saved_and_shown_with_a_preview(shop: TestClient, db: Databa
 
 def test_a_new_shop_has_no_details(open_shop: Callable[..., TestClient]) -> None:
     assert open_shop().get("/api/settings/payments").json()["paynow"] is None
-
-
-def test_saving_details_keeps_the_stripe_status(stripe_shop: TestClient) -> None:
-    response = stripe_shop.put("/api/settings/paynow", json=BODY)
-
-    assert response.json()["stripe_status"] == "ready"
-
-
-def test_disconnecting_stripe_keeps_the_details(stripe_shop: TestClient) -> None:
-    response = stripe_shop.delete("/api/stripe/connect")
-
-    assert response.json()["stripe_status"] == "not_connected"
-    assert response.json()["paynow"]["value"] == "00000000X"
 
 
 @pytest.mark.parametrize(
@@ -148,13 +138,12 @@ def test_saving_changes_only_this_shop(open_shop: Callable[..., TestClient], db:
 # Showing the QR
 
 
-@pytest.mark.parametrize("method", ["system", "auto"])
 def test_the_qr_has_the_saved_total_and_order_number(
-    shop: TestClient, db: Database, stripe: FakeStripe, method: str
+    shop: TestClient, db: Database, stripe: FakeStripe
 ) -> None:
     save(db, order(order_no=123, subtotal_cents=4005, total_cents=4005))
 
-    response = ask_qr(shop, method)
+    response = ask_qr(shop)
 
     assert response.status_code == 200, response.text
     assert response.json() == {
@@ -168,70 +157,39 @@ def test_the_qr_has_the_saved_total_and_order_number(
     assert stripe.calls == []
 
 
-def test_auto_uses_stripe_when_it_is_ready(stripe_shop: TestClient, db: Database) -> None:
-    save(db, order())
-
-    assert ask_qr(stripe_shop, "auto").json()["method"] == "stripe"
-    assert shown_at(db) is None
-
-
-@pytest.mark.parametrize(("total", "method"), [(1, "system"), (49, "system"), (50, "stripe")])
-def test_auto_uses_the_shops_qr_under_fifty_cents(
-    stripe_shop: TestClient, db: Database, total: int, method: str
-) -> None:
-    save(db, order(subtotal_cents=total, total_cents=total))
-
-    assert ask_qr(stripe_shop, "auto").json()["method"] == method
-
-
-@pytest.mark.parametrize("status", ["incomplete", "under_review", "not_connected"])
-def test_auto_uses_the_shops_qr_until_stripe_is_ready(
-    open_shop: Callable[..., TestClient], db: Database, stripe: FakeStripe, status: str
-) -> None:
-    shop = open_shop(**SAVED, **READY | {"stripe_status": status})
-    save(db, order())
-
-    assert ask_qr(shop, "auto").json()["method"] == "system"
-
-
 def test_a_stripe_failure_waits_for_the_cashier_to_choose(
     stripe_shop: TestClient, db: Database, stripe: FakeStripe
 ) -> None:
     save(db, order())
     stripe.answers["POST payment_intents"] = refusal(400, "refused")
 
-    assert failure(ask_qr(stripe_shop, "auto")) == (502, "STRIPE_ERROR")
+    assert failure(ask_qr(stripe_shop, "stripe")) == (502, "STRIPE_ERROR")
     assert shown_at(db) is None
 
     assert ask_qr(stripe_shop).json()["method"] == "system"
     assert confirm(stripe_shop).json()["payment_method"] == "paynow_manual"
 
 
-@pytest.mark.parametrize("method", ["system", "auto"])
 @pytest.mark.parametrize(("details", "total"), [({}, 1000), (SAVED, 0)])
 def test_a_qr_needs_details_and_an_amount(
     open_shop: Callable[..., TestClient],
     db: Database,
     stripe: FakeStripe,
-    method: str,
     details: dict[str, Param],
     total: int,
 ) -> None:
     shop = open_shop(**details)
     save(db, order(subtotal_cents=total, total_cents=total), attempt(payment_intent_id="pi_1"))
 
-    assert failure(ask_qr(shop, method)) == (422, "PAYNOW_UNAVAILABLE")
+    assert failure(ask_qr(shop)) == (422, "PAYNOW_UNAVAILABLE")
     assert shown_at(db) is None and stripe.calls == []
 
 
-@pytest.mark.parametrize("method", ["system", "auto"])
 @pytest.mark.parametrize("status", ["paid", "cancelled"])
-def test_only_an_unpaid_order_gets_a_qr(
-    shop: TestClient, db: Database, method: str, status: str
-) -> None:
+def test_only_an_unpaid_order_gets_a_qr(shop: TestClient, db: Database, status: str) -> None:
     save(db, order(status=status))
 
-    assert failure(ask_qr(shop, method)) == (409, "ORDER_NOT_PENDING")
+    assert failure(ask_qr(shop)) == (409, "ORDER_NOT_PENDING")
     assert shown_at(db) is None
 
 
@@ -386,7 +344,7 @@ def test_the_demo_shop_uses_the_number_from_its_settings(
     save(db, order(owner_id="demo"))
     details = PayNowDetails("mobile", "+6500000000", "Demo shop")
 
-    qr = ask_qr(demo, "auto").json()
+    qr = ask_qr(demo).json()
 
     assert qr["qr_data"] == qr_text(details, amount_cents=1000, reference="ORD-000001")
     assert confirm(demo).json()["payment_method"] == "paynow_manual"

@@ -12,7 +12,7 @@ SIGNATURE_TOLERANCE_SECONDS = 300
 
 @dataclass(frozen=True, slots=True)
 class StripeLink:
-    """A shop's saved Stripe account. The ID is kept after a disconnect, for reconnecting."""
+    """A shop's saved Stripe account."""
 
     account_id: str | None
     linked: bool
@@ -26,16 +26,6 @@ class StripeAccount:
     details_submitted: bool
     needs_information: bool
     paynow_active: bool
-
-    @classmethod
-    def new(cls, account_id: str) -> StripeAccount:
-        return cls(
-            id=account_id,
-            charges_enabled=False,
-            details_submitted=False,
-            needs_information=True,
-            paynow_active=False,
-        )
 
     @classmethod
     def read(cls, body: dict[str, Any]) -> StripeAccount:

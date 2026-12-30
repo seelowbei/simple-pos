@@ -83,9 +83,7 @@ def sale(prefix: str, owner_id: str, **values: Param) -> list[Statement]:
 
 @pytest.fixture
 def visitor(open_shop: Callable[..., TestClient], stripe: FakeStripe) -> TestClient:
-    return open_shop(
-        id="demo", is_demo=1, google_sub=None, next_order_no=40, next_invoice_no=30, **READY
-    )
+    return open_shop(id="demo", google_sub=None, next_order_no=40, next_invoice_no=30, **READY)
 
 
 def seeded(db: Database) -> bool:

@@ -9,7 +9,7 @@ import App from "../../App.tsx";
 import type { Schemas } from "../../lib/api.ts";
 import { addItem, linkOrder, readCart } from "../../lib/cart.ts";
 import { orders } from "../../mocks/handlers/orders.ts";
-import { paymentSettings } from "../../mocks/handlers/settings.ts";
+import { demoPaymentSettings } from "../../mocks/handlers/settings.ts";
 import { demoShop } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
@@ -34,6 +34,11 @@ afterEach(() => {
   onlineManager.setOnline(true);
   vi.unstubAllGlobals();
 });
+
+const openDemo = (options?: Parameters<typeof open>[0]) => {
+  sessionStorage.setItem("mock-session", "demo");
+  return open(options);
+};
 
 const mockPayNow = (mock: string) => sessionStorage.setItem("mock-paynow", mock);
 
@@ -76,7 +81,6 @@ const isDisabled = (element: HTMLElement) => (element as HTMLButtonElement).disa
 const donePage = () => heading("$12.85 paid");
 
 test("asks how the customer is paying, and makes no QR for cash", async () => {
-  mockPayNow("system");
   const calls = recordCalls();
   open();
   await heading("How is the customer paying?");
@@ -142,17 +146,17 @@ test("cash refused by the server says why, and an unclear answer does not", asyn
   expect(readCart().lines).toHaveLength(1);
 });
 
-test("PayNow asks for one QR, and the page moves on when the server says it is paid", async () => {
+test("Stripe PayNow asks for one QR, and the page moves on when the server says it is paid", async () => {
   const calls = recordCalls();
   let order = pending;
   serveOrder(() => order);
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   expect(await screen.findByRole("img", { name: /^PayNow QR/ })).toBeDefined();
   expect(screen.getByText("Waiting for payment")).toBeDefined();
   expect(screen.getByText(/This QR expires in 60 minutes/)).toBeDefined();
   expect(screen.queryByText("Demo: do not pay")).toBeNull();
-  expect(calls).toEqual([{ action: "pay/paynow", body: { method: "auto" } }]);
+  expect(calls).toEqual([{ action: "pay/paynow", body: { method: "stripe" } }]);
   order = { ...orders[1]!, id: pending.id, payment_method: "paynow_stripe", change_cents: null };
   await donePage();
   expect(screen.queryByText("Change to give")).toBeNull();
@@ -162,8 +166,8 @@ test("PayNow asks for one QR, and the page moves on when the server says it is p
 test("Check payment asks Stripe at most once every 5 seconds", async () => {
   mockPayNow("waiting");
   const calls = recordCalls();
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await click("Check payment");
   expect(await screen.findByText("Stripe hasn’t received this payment yet.")).toBeDefined();
   await click("Check payment");
@@ -177,8 +181,8 @@ test("a failed check keeps the QR and warns against another payment", async () =
       response.untyped(serverError("STRIPE_ERROR", 502)),
     ),
   );
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await click("Check payment");
   expect(await screen.findByText("We couldn’t check with Stripe.")).toBeDefined();
   expect(screen.getByRole("img", { name: /^PayNow QR/ })).toBeDefined();
@@ -195,8 +199,8 @@ test("an expired QR is replaced by a message and New QR", async () => {
       }),
     ),
   );
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await heading("This QR has expired");
   expect(screen.queryByRole("img", { name: /^PayNow QR/ })).toBeNull();
   server.resetHandlers();
@@ -210,8 +214,8 @@ test("a failed payment offers a new QR and cash", async () => {
     ...pending,
     stripe_payment: { status: "failed", expires_at: new Date(Date.now() + 60_000).toISOString() },
   }));
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await heading("The payment didn’t go through");
   expect(await button("New QR")).toBeDefined();
   await click("Pay with cash");
@@ -222,8 +226,8 @@ test.each(["cancel", "cash", "check"])(
   "an uncertain payment found by %s allows only another check",
   async (action) => {
     mockPayNow("uncertain");
-    open();
-    await openTab("PayNow");
+    openDemo();
+    await openTab("Stripe PayNow");
     if (action === "cancel") await click("Cancel and edit cart");
     if (action === "check") await click("Check payment");
     if (action === "cash") {
@@ -243,8 +247,8 @@ test.each(["cancel", "cash", "check"])(
 
 test("a clear answer after an uncertain payment brings the choices back", async () => {
   mockPayNow("uncertain");
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await click("Cancel and edit cart");
   await heading("We can’t confirm this payment yet");
   mockPayNow("failed");
@@ -257,13 +261,13 @@ test("a clear answer after an uncertain payment brings the choices back", async 
 test("when Stripe does not answer, the shop’s own QR can be used", async () => {
   mockPayNow("stripe-error");
   const calls = recordCalls();
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await heading("Stripe isn’t responding");
   expect(await button("Try again")).toBeDefined();
-  await click("Use the shop’s own QR");
+  await click("Use SG PayNow");
   expect(await screen.findByRole("img", { name: "The shop’s own PayNow QR" })).toBeDefined();
-  expect(screen.queryByText("Demo: do not pay")).toBeNull();
+  expect(screen.getByText("Demo: do not pay")).toBeDefined();
   expect(calls.at(-1)).toEqual({ action: "pay/paynow", body: { method: "system" } });
   await click("Payment received");
   await donePage();
@@ -276,9 +280,8 @@ test.each([
   [false, "This QR moves real money. Check your bank app for"],
 ])("with the shop’s own QR, the reminder fits the shop (demo: %s)", async (is_demo, start) => {
   server.use(http.get("/api/me", ({ response }) => response(200).json({ ...demoShop, is_demo })));
-  mockPayNow("system");
   open();
-  await openTab("PayNow");
+  await openTab(is_demo ? "SG PayNow" : "PayNow");
   const reminder = await screen.findByText(/bank app for/);
   await waitFor(() => expect(reminder.textContent?.startsWith(start)).toBe(true));
 });
@@ -287,13 +290,13 @@ test("the shop’s own QR is not offered without PayNow details", async () => {
   mockPayNow("stripe-error");
   server.use(
     http.get("/api/settings/payments", ({ response }) =>
-      response(200).json({ ...paymentSettings, paynow: null }),
+      response(200).json({ ...demoPaymentSettings, paynow: null }),
     ),
   );
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await heading("Stripe isn’t responding");
-  expect(screen.queryByRole("button", { name: "Use the shop’s own QR" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Use SG PayNow" })).toBeNull();
 });
 
 test.each([
@@ -301,7 +304,6 @@ test.each([
   ["menu", async () => userEvent.click(await screen.findByRole("link", { name: "Orders" }))],
   ["cancel", () => click("Cancel and edit cart")],
 ])("leaving the shop’s own QR by %s asks about a transfer first", async (_, leave) => {
-  mockPayNow("system");
   const router = open();
   await openTab("PayNow");
   await screen.findByRole("img", { name: "The shop’s own PayNow QR" });
@@ -321,7 +323,7 @@ test.each([
 test("without PayNow, cash opens first and settings are linked", async () => {
   server.use(
     http.get("/api/settings/payments", ({ response }) =>
-      response(200).json({ stripe_status: "incomplete", paynow: null }),
+      response(200).json({ stripe_ready: false, paynow: null }),
     ),
   );
   const calls = recordCalls();
@@ -333,43 +335,82 @@ test("without PayNow, cash opens first and settings are linked", async () => {
   expect(calls).toEqual([]);
 });
 
-test("under $0.50 without the shop’s own QR, cash opens first and the Stripe limit is explained", async () => {
-  serveOrder(() => total(49));
-  server.use(
-    http.get("/api/settings/payments", ({ response }) =>
-      response(200).json({ ...paymentSettings, paynow: null }),
-    ),
-  );
-  const calls = recordCalls();
+const tabs = async () =>
+  (await screen.findAllByRole("tab")).map((tab) => [tab.textContent, !isDisabled(tab)]);
+
+test("only the demo shop is offered Stripe", async () => {
   open();
-  await screen.findByRole("textbox", { name: "Cash received" });
-  expect(isDisabled(screen.getByRole("tab", { name: "PayNow" }))).toBe(true);
-  expect(screen.getByText(/Stripe can’t take less than \$0\.50\./)).toBeDefined();
-  const link = screen.getByRole("link", { name: "Add your own PayNow details" });
-  expect(link.getAttribute("href")).toBe("/settings/payments");
-  expect(calls).toEqual([]);
+  await heading("How is the customer paying?");
+  expect(await tabs()).toEqual([
+    ["Cash", true],
+    ["PayNow", true],
+  ]);
+  expect(screen.queryByText(/Stripe/)).toBeNull();
+});
+
+test("the demo shop is offered three methods, and each PayNow method makes its own QR", async () => {
+  const calls = recordCalls();
+  openDemo();
+  await heading("How is the customer paying?");
+  expect(await tabs()).toEqual([
+    ["Cash", true],
+    ["SG PayNow", true],
+    ["Stripe PayNow", true],
+  ]);
+  await openTab("Stripe PayNow");
+  await screen.findByRole("img", { name: /^PayNow QR/ });
+  await openTab("SG PayNow");
+  await screen.findByRole("img", { name: "The shop’s own PayNow QR" });
+  expect(screen.getByText("Demo: do not pay")).toBeDefined();
+  await openTab("Stripe PayNow");
+  await click("No transfer arrived");
+  await screen.findByRole("img", { name: /^PayNow QR/ });
+  await openTab("Cash");
+  await openTab("Stripe PayNow");
+  await screen.findByRole("img", { name: /^PayNow QR/ });
+  expect(calls.map(({ body }) => body)).toEqual([
+    { method: "stripe" },
+    { method: "system" },
+    { method: "stripe" },
+  ]);
 });
 
 test.each([
-  ["at exactly $0.50 with Stripe only", 50, null],
-  ["under $0.50 with the shop’s own QR", 49, paymentSettings.paynow],
-])("PayNow is offered %s", async (_, cents, paynow) => {
+  ["at exactly $0.50", 50, {}, true, null],
+  ["under $0.50", 49, {}, false, "Stripe can’t take less than $0.50."],
+  [
+    "before its account is ready",
+    1285,
+    { stripe_ready: false },
+    false,
+    "Stripe PayNow isn’t available right now.",
+  ],
+])("the demo shop %s", async (_, cents, settings, offered, reason) => {
   serveOrder(() => total(cents));
   server.use(
     http.get("/api/settings/payments", ({ response }) =>
-      response(200).json({ ...paymentSettings, paynow }),
+      response(200).json({ ...demoPaymentSettings, ...settings }),
     ),
   );
-  open();
+  openDemo();
   await heading("How is the customer paying?");
-  expect(isDisabled(screen.getByRole("tab", { name: "PayNow" }))).toBe(false);
-  expect(screen.queryByText(/Stripe can’t take less/)).toBeNull();
+  expect(isDisabled(screen.getByRole("tab", { name: "SG PayNow" }))).toBe(false);
+  expect(isDisabled(screen.getByRole("tab", { name: "Stripe PayNow" }))).toBe(!offered);
+  if (reason) expect(screen.getByText(reason)).toBeDefined();
+});
+
+test("the demo shop without any PayNow opens cash, with no link to its locked settings", async () => {
+  mockPayNow("unavailable");
+  openDemo();
+  await screen.findByRole("textbox", { name: "Cash received" });
+  expect(screen.getByText("SG PayNow isn’t available right now.")).toBeDefined();
+  expect(screen.queryByRole("link", { name: /payment settings/ })).toBeNull();
 });
 
 test("cancelling returns to the same cart", async () => {
   const calls = recordCalls();
-  const router = open({ wide: false });
-  await openTab("PayNow");
+  const router = openDemo({ wide: false });
+  await openTab("Stripe PayNow");
   await screen.findByRole("img", { name: /^PayNow QR/ });
   await click("Cancel order");
   await heading("Current sale");
@@ -387,8 +428,8 @@ test("an order that was paid meanwhile opens the done page instead of cancelling
       return response.untyped(serverError("ORDER_NOT_PENDING", 409));
     }),
   );
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await click("Cancel and edit cart");
   await donePage();
   expect(readCart().lines).toEqual([]);
@@ -396,8 +437,8 @@ test("an order that was paid meanwhile opens the done page instead of cancelling
 
 test("paying an older order keeps a newer sale", async () => {
   addItem("item-teh-tarik");
-  open();
-  await openTab("PayNow");
+  openDemo();
+  await openTab("Stripe PayNow");
   await click("Check payment");
   await donePage();
   expect(readCart().lines).toHaveLength(2);

@@ -7,7 +7,8 @@ A web point-of-sale app for small Singapore shops, built to showcase a Python AP
 ## What it will do
 
 - Sell from a catalog, with cart discounts and promo codes
-- Take cash or PayNow, through Stripe or a QR code made by the app
+- Take cash or PayNow, with a QR code made by the app
+- Show automatic PayNow payments through Stripe, in the demo shop only
 - Give customers an invoice by QR code, with PDF and email copies
 - Handle GST, cash refunds and sales reports
 - Let visitors try a shared demo shop without signing in

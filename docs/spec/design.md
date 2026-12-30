@@ -61,15 +61,15 @@ At the same width, the payment page drops the order summary and shows the number
 
 | Screen | Contents |
 | --- | --- |
-| Choose a method | Amount, "How is the customer paying?", PayNow and Cash |
-| PayNow | Amount, QR and payment status, with "Check payment" and "New QR" at the bottom |
+| Choose a method | Amount, "How is the customer paying?" and the methods |
+| Stripe PayNow, demo shop only | Amount, QR and payment status, with "Check payment" and "New QR" at the bottom |
 | Shop's own QR | Amount, QR, "Demo: do not pay" in the demo shop only, and the bank app reminder, with "Payment received" at the bottom |
 | Cash | Amount to pay, cash received, quick amounts and a keypad, with the change and "Record cash payment" at the bottom |
 | Payment done | Amount paid, change to give and the invoice QR, with "New sale" at the bottom |
 
-- The page first shows the amount and asks "How is the customer paying?", with PayNow and Cash as two large buttons and neither selected. After the choice they become tabs at the top. This applies at every width.
-- If PayNow cannot be used, the page opens on Cash.
-- The app picks which PayNow QR to show, using the rules in [payments.md](payments.md).
+- The page first shows the amount and asks "How is the customer paying?", with a large button for each method and none selected: Cash and PayNow, or Cash, SG PayNow and Stripe PayNow in the demo shop. After the choice they become tabs at the top. This applies at every width.
+- If no PayNow method can be used, the page opens on Cash. The rules for each method are in [payments.md](payments.md).
+- The mockups show an earlier version, with PayNow first and one PayNow button in every shop.
 - "Cancel order" in the header replaces "Cancel and edit cart" and returns to the current sale. There is no back arrow, because leaving this page cancels the order.
 - The cash field uses the keypad on the page and does not open the phone's keyboard, which would cover the change and the main button.
 
@@ -120,7 +120,7 @@ These work the same way at every width. A message sits where the missing content
 | QR expired | Replaces the QR with a message and "New QR" |
 | Payment failed | Offers "New QR" and "Pay with cash" |
 | Payment uncertain (`PAYMENT_UNCERTAIN`) | Tells the cashier not to take another payment, and offers only "Check payment" |
-| Stripe error (`STRIPE_ERROR`) | Offers "Try again", and "Use the shop's own QR" if PayNow details are saved |
+| Stripe error (`STRIPE_ERROR`) | Offers "Try again", and "Use SG PayNow" if it is set up |
 
 - Errors say what happened and what to do next. They never show error codes, and never say a payment was not received unless the server has checked.
 - Errors are announced to screen readers when they appear, and field errors are linked to their field.

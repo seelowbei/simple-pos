@@ -2,27 +2,20 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
 import { createMemoryRouter } from "react-router";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 import App from "../../App.tsx";
 import type { Schemas } from "../../lib/api.ts";
 import { paymentSettings } from "../../mocks/handlers/settings.ts";
-import { demoShop } from "../../mocks/handlers/shop.ts";
 import { http } from "../../mocks/http.ts";
 import { server } from "../../mocks/server.ts";
 import { routes } from "../../router.tsx";
-import { leaveApp } from "./leave-app.ts";
 // Loaded here, so a slow first load on demand does not use up a test's waiting time.
 import "../../components/layout/CashierLayout.tsx";
 import "./PaymentSettingsPage.tsx";
 
-vi.mock("./leave-app.ts", () => ({ leaveApp: vi.fn() }));
-
 beforeEach(() => {
-  vi.mocked(leaveApp).mockClear();
   sessionStorage.clear();
 });
-
-type Status = Schemas["PaymentSettingsOut"]["stripe_status"];
 
 const openPage = () =>
   render(<App router={createMemoryRouter(routes, { initialEntries: ["/settings/payments"] })} />);
@@ -39,7 +32,6 @@ const failure = (code: Schemas["ErrorCode"], status: number) =>
 
 const button = (name: string) => screen.findByRole("button", { name });
 const field = (label: string) => screen.findByLabelText<HTMLInputElement>(label);
-const stripe = async () => within(await screen.findByRole("region", { name: "Stripe PayNow" }));
 const preview = async () => within(await screen.findByRole("region", { name: "QR preview" }));
 const ownNumber = () => field("This is my own mobile number or UEN");
 
@@ -85,124 +77,6 @@ test("shows a loading state, then the saved details and the QR", async () => {
   ).toBeDefined();
   expect(screen.queryByText("Demo: do not pay")).toBeNull();
   expect(screen.getByRole("link", { name: "Payments" }).getAttribute("aria-current")).toBe("page");
-});
-
-test.each<[Status, string, string[]]>([
-  ["not_connected", "Not connected", ["Connect Stripe"]],
-  ["incomplete", "Setup not finished", ["Continue setup", "Disconnect Stripe"]],
-  ["under_review", "Under review", ["Disconnect Stripe"]],
-  ["ready", "Ready", ["Disconnect Stripe"]],
-])("the Stripe status %s shows %s and its buttons", async (stripe_status, badge, buttons) => {
-  answerWith({ stripe_status });
-  openPage();
-  const section = await stripe();
-  expect(section.getByText(badge)).toBeDefined();
-  expect(section.getAllByRole("button").map(({ textContent }) => textContent)).toEqual(buttons);
-});
-
-test.each<[Status, string]>([
-  ["not_connected", "Connect Stripe"],
-  ["incomplete", "Continue setup"],
-])("from %s, goes to the address the API returns, once", async (stripe_status, name) => {
-  answerWith({ stripe_status });
-  let calls = 0;
-  server.use(
-    http.post("/api/stripe/connect", ({ response }) => {
-      calls += 1;
-      return response(200).json({ url: "https://stripe.example/setup" });
-    }),
-  );
-  openPage();
-  await userEvent.click(await button(name));
-  await waitFor(() => expect(leaveApp).toHaveBeenCalledWith("https://stripe.example/setup"));
-  await userEvent.click(await button("Opening Stripe…"));
-  expect(calls).toBe(1);
-  expect(leaveApp).toHaveBeenCalledOnce();
-});
-
-test("going back from Stripe frees the button and reads the status again", async () => {
-  answerWith({ stripe_status: "not_connected" });
-  openPage();
-  await userEvent.click(await button("Connect Stripe"));
-  await button("Opening Stripe…");
-
-  answerWith({ stripe_status: "incomplete" });
-  window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
-  expect(await button("Continue setup")).toBeDefined();
-});
-
-test.each([
-  ["Stripe", () => failure("STRIPE_ERROR", 502), /Stripe refused the request or didn’t answer/],
-  ["the server", () => failure("INTERNAL_ERROR", 500), /Something went wrong on our side/],
-  ["the connection", () => HttpResponse.error(), /Check your connection/],
-])("says so when %s fails while connecting", async (_name, answer, message) => {
-  answerWith({ stripe_status: "not_connected" });
-  server.use(http.post("/api/stripe/connect", ({ response }) => response.untyped(answer())));
-  openPage();
-  await userEvent.click(await button("Connect Stripe"));
-  const alert = await screen.findByRole("alert");
-  expect(alert.textContent).toMatch(/^Stripe didn’t open\./);
-  expect(alert.textContent).toMatch(message);
-  expect(alert.textContent).not.toContain("Raw server text");
-  expect(await button("Connect Stripe")).toBeDefined();
-  expect(leaveApp).not.toHaveBeenCalled();
-});
-
-test("disconnects only after asking, and offers to connect again", async () => {
-  let calls = 0;
-  server.use(
-    http.delete("/api/stripe/connect", ({ response }) => {
-      calls += 1;
-      return response(200).json({ ...paymentSettings, stripe_status: "not_connected" });
-    }),
-  );
-  openPage();
-  await userEvent.click(await button("Disconnect Stripe"));
-  const dialog = await screen.findByRole("alertdialog", { name: "Disconnect Stripe?" });
-  expect(dialog.textContent).toContain("PayNow payments will use your own QR instead.");
-  await userEvent.click(within(dialog).getByRole("button", { name: "Keep Stripe" }));
-  expect(screen.queryByRole("alertdialog")).toBeNull();
-  expect(calls).toBe(0);
-  expect(document.activeElement).toBe(await button("Disconnect Stripe"));
-
-  await userEvent.click(await button("Disconnect Stripe"));
-  await userEvent.click(
-    within(await screen.findByRole("alertdialog")).getByRole("button", {
-      name: "Disconnect Stripe",
-    }),
-  );
-  expect(await button("Connect Stripe")).toBeDefined();
-  expect(calls).toBe(1);
-  await waitFor(() =>
-    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Stripe PayNow" })),
-  );
-  expect((await field("UEN")).value).toBe("00000000X");
-});
-
-test("warns that PayNow stops when there is no QR to fall back on", async () => {
-  answerWith({ paynow: null });
-  openPage();
-  await userEvent.click(await button("Disconnect Stripe"));
-  expect((await screen.findByRole("alertdialog")).textContent).toContain(
-    "You won’t be able to take PayNow",
-  );
-});
-
-test.each([
-  ["a payment is open", () => failure("PAYMENTS_PENDING", 409), /^Stripe is still connected\./],
-  ["there is no answer", () => HttpResponse.error(), /^Stripe may still be connected\./],
-])("keeps Stripe when %s", async (_name, answer, message) => {
-  server.use(http.delete("/api/stripe/connect", ({ response }) => response.untyped(answer())));
-  openPage();
-  await userEvent.click(await button("Disconnect Stripe"));
-  await userEvent.click(
-    within(await screen.findByRole("alertdialog")).getByRole("button", {
-      name: "Disconnect Stripe",
-    }),
-  );
-  expect((await screen.findByRole("alert")).textContent).toMatch(message);
-  expect(screen.queryByRole("alertdialog")).toBeNull();
-  expect((await stripe()).getByText("Ready")).toBeDefined();
 });
 
 test("saves PayNow details and shows the QR from the answer", async () => {
@@ -327,18 +201,21 @@ test.each(["/api/settings/payments", "/api/me"] as const)(
   },
 );
 
-test.each<Status>(["ready", "not_connected"])(
-  "is read-only for the demo shop when Stripe is %s",
-  async (stripe_status) => {
-    server.use(http.get("/api/me", ({ response }) => response(200).json(demoShop)));
-    answerWith({ stripe_status });
-    openPage();
-    expect(await screen.findByText("These settings can’t be changed.")).toBeDefined();
-    for (const label of ["Pay to", "UEN", "Display name"]) {
-      expect((await field(label)).matches(":disabled")).toBe(true);
-    }
-    expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Stripe|setup|Save/ })).toBeNull();
-    expect((await preview()).getByText("Demo: do not pay")).toBeDefined();
-  },
-);
+test("is read-only for the demo shop", async () => {
+  sessionStorage.setItem("mock-session", "demo");
+  openPage();
+  expect(await screen.findByText("These settings can’t be changed.")).toBeDefined();
+  for (const label of ["Pay to", "UEN", "Display name"]) {
+    expect((await field(label)).matches(":disabled")).toBe(true);
+  }
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  expect(screen.queryByRole("button", { name: /Save/ })).toBeNull();
+  expect((await preview()).getByText("Demo: do not pay")).toBeDefined();
+});
+
+test.each(["demo", "own"])("has no Stripe settings for the %s shop", async (session) => {
+  sessionStorage.setItem("mock-session", session);
+  openPage();
+  await field("UEN");
+  expect(screen.queryByText(/Stripe/)).toBeNull();
+});

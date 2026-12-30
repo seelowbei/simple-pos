@@ -15,7 +15,12 @@ from app.config import Settings
 SECRET_KEY = "sk_test_fake"
 WEBHOOK_SECRET = "whsec_fake"
 ACCOUNT = "acct_fake"
-READY = {"stripe_account_id": ACCOUNT, "stripe_linked": 1, "stripe_status": "ready"}
+READY = {
+    "is_demo": 1,
+    "stripe_account_id": ACCOUNT,
+    "stripe_linked": 1,
+    "stripe_status": "ready",
+}
 
 
 def stripe_settings(**values: Any) -> Settings:
@@ -103,19 +108,15 @@ class FakeStripe:
         *,
         headers: dict[str, str],
         data: dict[str, str] | None,
-        json: dict[str, Any] | None,
     ) -> httpx2.Response:
-        base = "https://api.stripe.com/" + ("v1/" if json is None else "v2/core/")
+        base = "https://api.stripe.com/v1/"
         assert url.startswith(base)
-        assert ("Stripe-Version" in headers) == (json is not None)
         assert headers["Authorization"] == f"Bearer {SECRET_KEY}"
         parts = url.removeprefix(base).split("/")
         name = " ".join([method, parts[0], *parts[2:]])
         self.calls.append(name)
-        body = data or json or {}
+        body = data or {}
         self.requests.append((headers, body))
-        # Stripe refuses new platforms that create accounts through v1.
-        assert json is not None or name not in ("POST accounts", "POST account_links")
         if hook := self.before.pop(name, None):
             hook()
         answer = self.answers.get(name)
@@ -135,16 +136,9 @@ class FakeStripe:
         self, name: str, parts: list[str], headers: dict[str, str], data: dict[str, Any]
     ) -> httpx2.Response:
         match name:
-            case "POST accounts":
-                account_id = f"acct_new{len(self.accounts) + 1}"
-                new = {"charges_enabled": False, "details_submitted": False, "capabilities": {}}
-                self.add_account(account_id, **new)
-                return reply(200, {"id": account_id, "object": "v2.core.account"})
             case "GET accounts":
                 found = self.accounts.get(parts[1])
                 return reply(200, found) if found else refusal(403, "account_invalid")
-            case "POST account_links":
-                return reply(200, {"url": f"https://connect.stripe.test/{data['account']}"})
             case "POST payment_intents":
                 key = headers["Idempotency-Key"]
                 if key not in self.keys:

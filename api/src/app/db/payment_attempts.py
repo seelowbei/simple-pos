@@ -9,7 +9,7 @@ FROM payment_attempts a JOIN orders o ON o.id = a.order_id
 
 
 def insert(*, attempt_id: str, owner_id: str, order_id: str, created_at: str) -> Statement:
-    """Start an attempt if the order is unpaid and the shop's Stripe account is ready.
+    """Start an attempt if the order is unpaid and the demo shop's Stripe account is ready.
 
     A second live attempt for the order breaks a constraint.
     """
@@ -20,7 +20,7 @@ def insert(*, attempt_id: str, owner_id: str, order_id: str, created_at: str) ->
         SELECT ?, o.id, w.stripe_account_id, o.total_cents, 'creating', ?
         FROM orders o JOIN owners w ON w.id = o.owner_id
         WHERE o.id = ? AND o.owner_id = ? AND o.status = 'pending'
-          AND w.stripe_linked = 1 AND w.stripe_status = 'ready'
+          AND w.is_demo = 1 AND w.stripe_linked = 1 AND w.stripe_status = 'ready'
         """,
         (attempt_id, created_at, order_id, owner_id),
     )

@@ -143,7 +143,7 @@ PAYNOW = {"type": "uen", "value": "00000000X", "display_name": "SHOP", "is_own_n
         ("PATCH", "/promos/a", {"type": "fixed"}),
         ("PATCH", "/promos/a", {"value": 5}),
         ("POST", "/orders/a/pay/cash", {"received_cents": -1}),
-        ("POST", "/orders/a/pay/paynow", {"method": "stripe"}),
+        ("POST", "/orders/a/pay/paynow", {"method": "auto"}),
         ("POST", "/orders/a/refunds/quote", {"lines": [{"line_id": "a", "qty": 1}] * 2}),
         ("PATCH", "/settings", {"shop_name": None}),
         ("PUT", "/settings/paynow", PAYNOW | {"is_own_number": False}),

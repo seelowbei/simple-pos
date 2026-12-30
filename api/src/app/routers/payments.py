@@ -56,15 +56,15 @@ async def pay_paynow(
     settings: CurrentSettings,
     stripe: StripeClient,
 ) -> PayNowQr:
-    pay = payments.pay_paynow_auto if body.method == "auto" else payments.pay_paynow_system
-    qr = await pay(db, stripe, settings, owner, order_id)
-    if isinstance(qr, payments.SystemQrCode):
+    if body.method == "system":
+        own = await payments.pay_paynow_system(db, stripe, settings, owner, order_id)
         return SystemQr(
             method="system",
-            amount_cents=qr.amount_cents,
-            qr_data=qr.qr_data,
-            reference=qr.reference,
+            amount_cents=own.amount_cents,
+            qr_data=own.qr_data,
+            reference=own.reference,
         )
+    qr = await payments.pay_paynow_stripe(db, stripe, owner, order_id)
     return StripeQr(
         method="stripe",
         amount_cents=qr.amount_cents,

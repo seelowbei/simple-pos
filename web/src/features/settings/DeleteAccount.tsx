@@ -79,7 +79,6 @@ function DeleteDialog({ onCancel, onClosed }: DeleteDialogProps) {
           <AlertDialog.Description className="mt-1 text-muted-foreground">
             This permanently deletes your shop, items, promo codes, orders, refunds and invoices.
             Invoice links your customers have will stop working. Save any records you need first.
-            Your Stripe account stays open.
           </AlertDialog.Description>
           <form noValidate onSubmit={submit} className="mt-5 space-y-5">
             <Field label={`Type ${CONFIRMATION} to confirm`} error={error}>
