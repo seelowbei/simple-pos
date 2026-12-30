@@ -3,7 +3,6 @@ import { Banner } from "./Banner.tsx";
 
 const labels = { local: "LOCAL", staging: "STAGING", production: undefined };
 
-/** The environment and demo shop warnings, in one strip. */
 export function AppBanner({ isDemo = false }: { isDemo?: boolean }) {
   const environment = useEnvironment();
   const label = environment && labels[environment];

@@ -9,12 +9,10 @@ async function signOutOfServer() {
   try {
     await request(api.POST("/api/auth/logout"));
   } catch (error) {
-    // The session had already ended, which is what the cashier asked for.
     if (!(error instanceof ApiError && error.code === "NOT_SIGNED_IN")) throw error;
   }
 }
 
-/** The shop name, banner state and sign-out action shown in both menus. */
 export function useMenu() {
   const { data: shop, isPending } = useShop();
   const navigate = useNavigate();

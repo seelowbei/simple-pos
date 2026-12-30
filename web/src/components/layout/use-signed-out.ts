@@ -7,7 +7,6 @@ import { signOutKey } from "./use-menu.ts";
 
 const isSignedOut = (error: unknown) => error instanceof ApiError && error.code === "NOT_SIGNED_IN";
 
-/** Goes to the login page when any query or mutation finds that the session has ended. */
 export function useSignedOut() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
