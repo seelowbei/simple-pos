@@ -1,0 +1,75 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { delay, HttpResponse } from "msw";
+import { createMemoryRouter } from "react-router";
+import { expect, test } from "vitest";
+import App from "../../App.tsx";
+import { demoShop } from "../../mocks/handlers/shop.ts";
+import { http } from "../../mocks/http.ts";
+import { server } from "../../mocks/server.ts";
+import { routes } from "../../router.tsx";
+
+function open(path = "/login") {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<App router={router} />);
+  return router;
+}
+
+const tryDemo = async () =>
+  userEvent.click(await screen.findByRole("button", { name: "Try the demo" }));
+
+test("signs in with Google through the API", async () => {
+  open();
+  const link = await screen.findByRole("link", { name: "Sign in with Google" });
+  expect(link.getAttribute("href")).toBe("/api/auth/google/login");
+  expect(await screen.findByText("LOCAL")).toBeDefined();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("the demo opens the sale page and cannot be started twice", async () => {
+  let calls = 0;
+  server.use(
+    http.post("/api/auth/demo", async ({ response }) => {
+      calls += 1;
+      sessionStorage.setItem("mock-session", "demo");
+      await delay(50);
+      return response(200).json(demoShop);
+    }),
+  );
+  const router = open();
+  await tryDemo();
+  await userEvent.click(screen.getByRole("button", { name: "Opening the demo…" }));
+  expect(await screen.findByText("Demo shop")).toBeDefined();
+  expect(router.state.location.pathname).toBe("/pos");
+  expect(calls).toBe(1);
+});
+
+test("says when the demo's daily limit is reached", async () => {
+  server.use(
+    http.post("/api/auth/demo", ({ response }) =>
+      response(429).json({ error: { code: "LIMIT_REACHED", message: "Limit reached." } }),
+    ),
+  );
+  open();
+  await tryDemo();
+  expect((await screen.findByRole("alert")).textContent).toContain("today’s limit");
+});
+
+test("says when the demo cannot reach the server, and can be tried again", async () => {
+  server.use(
+    http.post("/api/auth/demo", ({ response }) => response.untyped(HttpResponse.error()), {
+      once: true,
+    }),
+  );
+  const router = open();
+  await tryDemo();
+  expect((await screen.findByRole("alert")).textContent).toContain("Check your connection");
+  await tryDemo();
+  expect(await screen.findByText("Demo shop")).toBeDefined();
+  expect(router.state.location.pathname).toBe("/pos");
+});
+
+test("explains a failed Google login", async () => {
+  open("/login?error=google");
+  expect((await screen.findByRole("alert")).textContent).toContain("Google sign-in didn’t work.");
+});
