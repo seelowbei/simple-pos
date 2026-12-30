@@ -6,6 +6,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.response_headers import API_HEADERS
+
 logger = logging.getLogger(__name__)
 
 
@@ -94,7 +96,9 @@ class AppError(Exception):
 
 
 def error_response(status: int, code: str, message: str) -> JSONResponse:
-    return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
+    # Set here too, because a crash and a refused body are answered outside the middleware.
+    content = {"error": {"code": code, "message": message}}
+    return JSONResponse(content, status_code=status, headers=API_HEADERS)
 
 
 def body_too_large() -> JSONResponse:

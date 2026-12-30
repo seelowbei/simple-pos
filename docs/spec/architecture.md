@@ -42,6 +42,7 @@ api/
       dependencies.py  shared dependencies: settings, database, clients, current user and owner
       cookies.py       names and attributes of the login cookies
       errors.py        app errors and their handlers
+      response_headers.py  security headers of every API response
       routers/         one file per area in api.md
       schemas/         Pydantic request and response shapes
       services/        use cases: create order, mark paid, cancel, refund, reports, demo
