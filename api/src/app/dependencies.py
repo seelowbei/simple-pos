@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from app.clients.google import Google
+from app.clients.stripe import Stripe
 from app.config import Settings
 from app.cookies import SESSION, read_cookie
 from app.db.database import Database
@@ -35,6 +36,10 @@ async def get_google(settings: CurrentSettings) -> Google:
     return Google(settings)
 
 
+async def get_stripe(settings: CurrentSettings) -> Stripe:
+    return Stripe(settings)
+
+
 async def get_client_ip(request: Request) -> str | None:
     return request.headers.get("cf-connecting-ip")
 
@@ -50,6 +55,7 @@ async def get_session_id(request: Request, settings: CurrentSettings) -> str:
 
 
 GoogleClient = Annotated[Google, Depends(get_google)]
+StripeClient = Annotated[Stripe, Depends(get_stripe)]
 ClientIp = Annotated[str | None, Depends(get_client_ip)]
 SessionId = Annotated[str, Depends(get_session_id)]
 

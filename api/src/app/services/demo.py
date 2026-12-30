@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 from app.config import Settings
 from app.db import owners, sessions
-from app.db.database import Database
+from app.db.database import Database, Statement
 from app.domain.times import utc_text
 from app.errors import AppError, ErrorCode
 from app.services.daily_limits import count_today, refuse_over_limit
@@ -36,6 +36,7 @@ async def start_session(db: Database, settings: Settings, client_ip: str | None)
                     gst_reg_no=DEMO_GST_REG_NO,
                     created_at=utc_text(datetime.now(UTC)),
                 ),
+                *_link_stripe(settings),
                 sessions.insert(
                     id_hash=session.id_hash,
                     owner_id=DEMO_OWNER_ID,
@@ -44,6 +45,13 @@ async def start_session(db: Database, settings: Settings, client_ip: str | None)
             ]
         )
     return session
+
+
+def _link_stripe(settings: Settings) -> list[Statement]:
+    if not settings.demo_stripe_account_id:
+        return []
+    account_id = settings.demo_stripe_account_id.get_secret_value()
+    return [owners.link_demo_stripe(owner_id=DEMO_OWNER_ID, account_id=account_id)]
 
 
 def _limit_key(settings: Settings, client_ip: str | None) -> str:

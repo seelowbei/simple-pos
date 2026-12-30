@@ -4,10 +4,12 @@ from collections.abc import Callable, Iterator
 import pytest
 from fake_d1 import FakeD1
 from fake_kv import FakeKV
+from fake_stripe import FakeStripe, stripe_settings
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from rows import owner, session
 
+from app.clients import http
 from app.config import Settings
 from app.db.database import Database, Param
 from app.db.images import ImageFiles
@@ -78,3 +80,14 @@ def open_shop(app: FastAPI, db: Database) -> Callable[..., TestClient]:
 @pytest.fixture
 def signed_in(open_shop: Callable[..., TestClient]) -> TestClient:
     return open_shop()
+
+
+@pytest.fixture
+def stripe(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> FakeStripe:
+    async def test_settings() -> Settings:
+        return stripe_settings()
+
+    stripe = FakeStripe()
+    monkeypatch.setattr(http, "send", stripe.send)
+    app.dependency_overrides[get_settings] = test_settings
+    return stripe
