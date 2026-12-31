@@ -106,14 +106,15 @@ W2 to W11 are separate feature folders, so several agents can work at once after
 At each milestone, one agent turns off the mocks, runs the real app locally, fixes mismatches and adds an end-to-end check. The maintainer then tries it on staging.
 
 - [x] **M1 Core sale:** B1 to B7 with W1 to W5, W11, and cash in W6. A new owner signs in, adds an item, takes cash and opens the invoice. The demo sign-in works.
-- [ ] **M2 PayNow:** B8 and B9 with W10 and the rest of W6. In the demo shop, a Stripe test payment completes an order. In any shop, its own QR does.
-  - The end-to-end check passes, with a stand-in for Stripe, and a local run with Stripe's test mode worked. It is done once the maintainer has tried it on staging.
+- [x] **M2 PayNow:** B8 and B9 with W10 and the rest of W6. In the demo shop, a Stripe test payment completes an order. In any shop, its own QR does.
+  - The end-to-end check passes, with a stand-in for Stripe, and the maintainer tried it on staging on 31 Dec 2026.
 - [x] **M3 Discounts:** B10 with W8 and the promo field in W5. Two orders cannot both take a code's last use.
-- [ ] **M4 Finish:** B11 to B14 with W7, W9, and email in W11. Refunds, the report, email and the nightly reset work.
-  - The local run and the end-to-end check pass. Local emails go only to Mailpit, so a real send is first tried on staging. It is done once the maintainer has tried it there.
+- [x] **M4 Finish:** B11 to B14 with W7, W9, and email in W11. Refunds, the report, email and the nightly reset work.
+  - The local run and the end-to-end check pass, and the maintainer tried it on staging, with real emails, on 31 Dec 2026.
 - [ ] **M5 Release:** everything on production. Every acceptance check in [delivery.md](spec/delivery.md#acceptance-checks) passes.
+  - Production was first deployed on 31 Dec 2026, and the maintainer tried the main flows there. It is done once the open acceptance checks pass.
 
-Production's services can be set up, and production first deployed, after M1.
+The steps for production's services and first deploy are in [setup.md](setup.md#production).
 
 ## 6. Shop membership
 

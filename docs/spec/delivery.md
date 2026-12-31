@@ -14,7 +14,7 @@ On 29 Dec 2026, `cellow.space` already used Cloudflare nameservers and its SPF r
 
 ## Step 1: hosting test
 
-Done on 30 Dec 2026 with temporary routes, since removed. They ran locally and on staging, on the Free plan. Two points are still open:
+Done on 30 Dec 2026 with temporary routes, since removed. They ran locally and on staging, on the Free plan. One point is still open:
 
 - [x] FastAPI with Pydantic starts, and `httpx2` reaches Google, Stripe and Mailjet.
 - [x] Code in the `app` package imports correctly from `worker.py`, both locally and deployed.
@@ -26,7 +26,7 @@ Done on 30 Dec 2026 with temporary routes, since removed. They ran locally and o
 - [x] The Worker stores a 100 KB JPEG in KV and returns the same bytes. It used more than 10 ms of CPU.
 - [x] One entrypoint handles both HTTP requests and cron.
 - [x] Mailjet delivers one email.
-- [ ] Each environment's webhook ignores orders it does not know, because all environments share one Stripe sandbox. Only a unit test covered this; check it on staging in B8.
+- [x] Each environment's webhook ignores orders it does not know, because all environments share one Stripe sandbox. The maintainer checked this on staging on 31 Dec 2026.
 - [x] Local and staging use different databases and secrets.
 - [ ] CPU time is recorded for each route, both cold and warm. The table shows what is missing; measure those when the real routes are built.
 
@@ -68,7 +68,7 @@ The steps are built as milestones, listed with their tasks in [tasks.md](../task
 | M4 Finish | 5 |
 | M5 Release | Production, with every acceptance check passing |
 
-The staging and production workflows shipped during step 1. Production is first deployed after step 2. The full schema also ships in step 2. Since then, B14 added one column and some indexes.
+The staging and production workflows shipped during step 1. Production was first deployed on 31 Dec 2026, after step 5. The full schema also ships in step 2. Since then, B14 added one column and some indexes.
 
 ## Testing
 
@@ -81,37 +81,39 @@ The staging and production workflows shipped during step 1. Production is first 
 
 ## Acceptance checks
 
+A ticked check passed on staging, in an automated test, or both. The rest are not checked yet.
+
 **Product spec**
-- [ ] One owner cannot read or change another owner's data.
-- [ ] Two simultaneous orders cannot both take a promo code's last use.
-- [ ] A repeated Stripe webhook creates only one invoice.
-- [ ] Switching from Stripe PayNow to cash cancels the Stripe payment first.
-- [ ] `confirm-paynow` rejects orders with a live Stripe payment.
-- [ ] Changing an item's price or the GST rate leaves old invoices unchanged.
-- [ ] A bank app reads the system QR with the right name, amount and reference.
-- [ ] A $40.00 sale at 9% shows $3.30 of GST; an unregistered shop shows none.
-- [ ] Partial refunds on a discounted order add up to exactly the amount paid, and never more.
-- [ ] A full refund of the $40.00 sale keeps the original total and adds $40.00 refunded, including $3.30 GST.
+- [x] One owner cannot read or change another owner's data.
+- [x] Two simultaneous orders cannot both take a promo code's last use.
+- [x] A repeated Stripe webhook creates only one invoice.
+- [x] Switching from Stripe PayNow to cash cancels the Stripe payment first.
+- [x] `confirm-paynow` rejects orders with a live Stripe payment.
+- [x] Changing an item's price or the GST rate leaves old invoices unchanged.
+- [x] A bank app reads the system QR with the right name, amount and reference.
+- [x] A $40.00 sale at 9% shows $3.30 of GST; an unregistered shop shows none.
+- [x] Partial refunds on a discounted order add up to exactly the amount paid, and never more.
+- [x] A full refund of the $40.00 sale keeps the original total and adds $40.00 refunded, including $3.30 GST.
 
 **Added by this spec**
-- [ ] With webhooks turned off, "Check payment" and the scheduled job each mark a paid Stripe order as paid, once.
-- [ ] A double tap on Pay or Refund creates one order or refund.
-- [ ] A promo code that has run out creates no order.
-- [ ] Two simultaneous refunds of the same item record only one.
-- [ ] Changing settings while an order is pending does not change its invoice.
-- [ ] A total of $500.00 is accepted and $500.01 is rejected.
-- [ ] The demo shop cannot change its settings or send email, and it returns to its seed data overnight.
-- [ ] A fourth email for the same invoice is refused, even when requests arrive together.
+- [x] With webhooks turned off, "Check payment" and the scheduled job each mark a paid Stripe order as paid, once.
+- [x] A double tap on Pay or Refund creates one order or refund.
+- [x] A promo code that has run out creates no order.
+- [x] Two simultaneous refunds of the same item record only one.
+- [x] Changing settings while an order is pending does not change its invoice.
+- [x] A total of $500.00 is accepted and $500.01 is rejected.
+- [x] The demo shop cannot change its settings or send email, and it returns to its seed data overnight.
+- [x] A fourth email for the same invoice is refused, even when requests arrive together.
 - [ ] The 51st invoice email in a day is refused, also after the owner deletes the account and signs in again.
-- [ ] Staging emails only allowed addresses, and local emails go only to Mailpit.
+- [x] Staging emails only allowed addresses, and local emails go only to Mailpit.
 - [ ] A sale, session or secret in one environment does not work in another.
 - [ ] Production refuses a commit that has not passed staging.
-- [ ] A shop cannot open another shop's item image, and the demo shop cannot upload one.
-- [ ] A file that is not a JPEG, or is over 100 KB, is refused and the item keeps its old image.
-- [ ] Items without an image can still be sold.
-- [ ] Every page is readable in light and dark mode, and QR codes scan in both.
-- [ ] Only the demo shop offers Stripe PayNow, and no shop has Stripe settings.
-- [ ] Only the demo shop's system QR shows "Demo: do not pay", and only its invoices are marked "Demo".
+- [x] A shop cannot open another shop's item image, and the demo shop cannot upload one.
+- [x] A file that is not a JPEG, or is over 100 KB, is refused and the item keeps its old image.
+- [x] Items without an image can still be sold.
+- [x] Every page is readable in light and dark mode, and QR codes scan in both.
+- [x] Only the demo shop offers Stripe PayNow, and no shop has Stripe settings.
+- [x] Only the demo shop's system QR shows "Demo: do not pay", and only its invoices are marked "Demo".
 
 **Shop membership**
 - [x] A cashier can complete a sale with each payment method, and gets `OWNER_ONLY` from every owner route.
