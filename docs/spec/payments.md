@@ -111,7 +111,7 @@ The server builds the text and the browser draws the QR.
 | `62` | `01`=order number |
 | `63` | CRC-16/CCITT-FALSE, 4 hex digits |
 
-This layout is from general knowledge of the format, not a checked source. The bank-app acceptance check must pass before release; compare the decoded details and do not send the payment.
+This layout is from general knowledge of the format, not a checked source, but a bank app read it with the right name, amount and reference. Repeat that [check](delivery.md#acceptance-checks) after changing the layout: compare the decoded details and do not send the payment.
 
 - The demo shop's system QR, including the preview in settings, shows "Demo: do not pay" next to it. Other shops' QRs do not. If the page cannot tell which shop it is, it shows the label.
 - The preview asks for $0.01 with the reference `PREVIEW`, so it has the same layout as a real one.

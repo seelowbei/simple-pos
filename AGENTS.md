@@ -14,7 +14,7 @@ A web POS for small Singapore shops, built as a portfolio project to showcase a 
 
 The design lives in `docs/spec/`; start with `docs/spec/README.md`. The task list, with what each task needs, is `docs/tasks.md`. Read the relevant doc before implementing anything. If the code and the spec disagree, stop and ask rather than silently picking one. When the user changes a decision, update the spec in the same PR.
 
-**Status:** build step 1, the hosting test, is done; the results are in `docs/spec/delivery.md`. It found Workers Free too small, so the account is now on Workers Paid. The backend scaffold runs locally and on staging. Every endpoint is defined, with its schemas and `openapi.json`. Health, Google login, demo sign-in, logout, `/me`, account deletion, shop settings, items, item images, cart quotes, orders, promo codes, cash and $0 payment, Stripe PayNow, the shop's own PayNow QR, refunds, public invoices, invoice emails, the sales report, the scheduled jobs and the demo shop's seed data work, so no route returns 501 any more. Production is live at `pos.cellow.space`, first deployed on 31 Dec 2026. The web base in `web/` is done: routing, both menus, the shared components, a typed API client and mocks for every endpoint the app calls. The staging workflow builds and deploys it with the API, and every page is built. The D1 schema is in `api/migrations/`, with a query and `batch()` layer in `api/src/app/db/`. The backend and frontend tasks are finished. Milestones M1 to M4, the core sale, PayNow, discounts, and refunds with the report, email and the scheduled jobs, are done, and the maintainer has tried them on staging. M5, the production release, is done; a few acceptance checks in `docs/spec/delivery.md` are still open as follow-ups. All four have end-to-end checks in `web/e2e/`, where a small local server stands in for Stripe. Shop membership, with cashiers, invitations and several shops for one person, is built: T1 to T4, the API and its pages. Do not start later build steps unless asked. Update this paragraph when a step is finished.
+**Status:** everything in `docs/tasks.md` is done: the API, every page, milestones M1 to M5, and shop membership (T1 to T4) with cashiers, invitations and several shops for one person. Production has been live at `pos.cellow.space` since 31 Dec 2026, and publishing a GitHub release deploys it. M1 to M4 and a cashier's sale have end-to-end checks in `web/e2e/`, where a small local server stands in for Stripe. The hosting test found Workers Free too small, so the account is on Workers Paid. A few acceptance checks in `docs/spec/delivery.md` are still open as follow-ups. Do not start new work beyond what is asked. Update this paragraph when the status changes.
 
 ## Layout
 
@@ -84,7 +84,7 @@ Add the install, run, test and lint commands here when the build step that creat
 
 ## Hard constraints (from the spec; do not violate)
 
-- **Free first.** Start on Workers Free. Don't add a paid service or plan without asking; moving to Workers Paid is the user's step.
+- **Free first.** The account is on Workers Paid, because the hosting test went over the Free limits. Don't add any other paid service or plan without asking.
 - **Stripe test mode only.** The app refuses keys that are not test keys and ignores live-mode events.
 - **Stripe PayNow is for the demo shop only.** Other shops have no Stripe settings and are never offered it.
 - **The server sets every price.** The browser sends item IDs, quantities, a discount percentage and a promo code, never prices.

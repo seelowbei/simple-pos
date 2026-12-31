@@ -1,6 +1,6 @@
 # Service setup
 
-Steps for the maintainer to finish S2 to S7 in [tasks.md](tasks.md#1-service-setup), for local and staging, then the steps for [production](#production).
+The maintainer's steps for S2 to S7 in [tasks.md](tasks.md#1-service-setup), for local and staging, then the steps for [production](#production). S2 to S7 are done, and production was first set up on 31 Dec 2026. The steps are kept for reference and for replacing a key.
 
 Checked against the linked docs on 29 Dec 2026. Dashboards change, so button names may differ slightly. **Not confirmed** marks anything the docs did not settle.
 
@@ -8,7 +8,7 @@ Checked against the linked docs on 29 Dec 2026. Dashboards change, so button nam
 
 | Step | Task | State |
 | --- | --- | --- |
-| 1 | [S2 Deploy access](#s2-deploy-access) | Done; the first migration will test the D1 permission |
+| 1 | [S2 Deploy access](#s2-deploy-access) | Done; the staging workflow deploys and applies migrations |
 | 2 | [S5 Mailjet](#s5-mailjet) | Done; both values are on the staging Worker |
 | 3 | [S3 Google](#s3-google) | Done; both sign-ins tested |
 | 4 | [S4 Stripe](#s4-stripe) | Done; the staging Worker has its values, and local forwarding was tested |
@@ -37,7 +37,7 @@ Local and staging values are different, with two exceptions: `DEMO_STRIPE_ACCOUN
 
 ## S2 Deploy access
 
-Read from GitHub on 29 Dec 2026. Everything the workflows need is there:
+Read from GitHub on 29 Dec 2026, and the two environments again on 31 Dec 2026. Everything the workflows need is there:
 
 | Setting | Found |
 | --- | --- |
@@ -48,7 +48,7 @@ Read from GitHub on 29 Dec 2026. Everything the workflows need is there:
 | Workflow token | Read-only |
 | `main` | Needs a PR and a passing `check` |
 
-**The staging run is done too.** The latest one (run 52504431311) deployed `main` and passed the smoke test, so the staging token can deploy.
+**The staging token works:** staging runs apply the migrations, deploy `main` and pass the smoke test. The production token is not tested until the first production run, because the first deploy was made from a laptop.
 
 GitHub cannot show what a token may do, so check it in Cloudflare:
 
@@ -58,7 +58,7 @@ GitHub cannot show what a token may do, so check it in Cloudflare:
    - Account > D1 > Edit
 3. If one is wrong, edit its permissions. The value stays the same, so GitHub needs no change.
 
-**It worked if** both tokens match. The D1 permission is still untested, because the migration step is skipped until there are migrations. The first migration will test it.
+**It worked if** both tokens match.
 
 To run staging again: GitHub > **Actions** > **Staging** > **Run workflow** > `main`.
 
@@ -93,7 +93,7 @@ Google asks for [a separate project for each tier](https://developers.google.com
 https://accounts.google.com/o/oauth2/v2/auth?response_type=code&scope=openid%20email&state=test&redirect_uri=https%3A%2F%2Fpos-staging.cellow.space%2Fapi%2Fauth%2Fgoogle%2Fcallback&client_id=CLIENT_ID
 ```
 
-For local, use `redirect_uri=http%3A%2F%2Flocalhost%3A8787%2Fapi%2Fauth%2Fgoogle%2Fcallback`. The last page will be a 404 or fail to load, because the app has no login yet. `redirect_uri_mismatch` means that an address is wrong; a change can take a while to apply. Don't share the final address, because it holds a login code.
+For local, use `redirect_uri=http%3A%2F%2Flocalhost%3A8787%2Fapi%2Fauth%2Fgoogle%2Fcallback`. The last page is the app's login page with "Google sign-in didn't work", because this test did not start in the app. For local, the API must be running. `redirect_uri_mismatch` means that an address is wrong; a change can take a while to apply. Don't share the final address, because it holds a login code.
 
 **PKCE:** no Google page says that a web client can use it together with a client secret, but S8 showed on staging that it works.
 
@@ -108,7 +108,7 @@ Local and staging share one sandbox. Stripe's docs allow [up to five](https://do
 1. In the [Stripe Dashboard](https://dashboard.stripe.com/), click the account picker > **Switch to sandbox** > **Create sandbox**.
 2. Enter a name.
 3. If your live account is in Singapore, leave **Copy live account to sandbox** on. If not, turn it off, and choose Singapore as the country. PayNow needs a Singapore account; if it is listed in part B step 3, the country is right.
-4. Open [API keys](https://dashboard.stripe.com/apikeys) and create two **secret keys**, one named `local` and one named `staging`. Both must start with `sk_test_`. A restricted key (`rk_test_`) fails with `more_permissions_required` unless it also has permissions for connected accounts. On 30 Dec 2026 the local key was still restricted and refused; fix it before B8.
+4. Open [API keys](https://dashboard.stripe.com/apikeys) and create two **secret keys**, one named `local` and one named `staging`. Both must start with `sk_test_`. A restricted key (`rk_test_`) fails with `more_permissions_required` unless it also has permissions for connected accounts.
 
 **Keep:** `STRIPE_SECRET_KEY`
 
@@ -173,7 +173,7 @@ For staging only:
 
 **Keep:** `STRIPE_WEBHOOK_SECRET` for staging
 
-**It worked if** the destination is active, with four events from connected accounts. Deliveries fail with 501 until B8 builds the route, which is expected.
+**It worked if** the destination is active, with four events from connected accounts.
 
 ### E. Local forwarding
 
@@ -208,7 +208,7 @@ Local needs no webhook in the Dashboard.
 
 **Keep:** `STRIPE_WEBHOOK_SECRET` for local
 
-**It worked if** the command says "Ready!" and, after you change something small on the local demo account, shows an `account.updated` event. The app answers 501, or nothing if it is not running, until B8.
+**It worked if** the command says "Ready!" and, after you change something small on the local demo account, shows an `account.updated` event, which the running app answers with 200.
 
 Docs: [sandboxes](https://docs.stripe.com/sandboxes/dashboard/manage), [creating accounts](https://docs.stripe.com/connect/dashboard/managing-individual-accounts), [connected accounts' payment methods](https://docs.stripe.com/connect/payment-methods), [webhooks](https://docs.stripe.com/webhooks), [CLI listen](https://docs.stripe.com/cli/listen), [CLI login](https://docs.stripe.com/cli/login)
 
