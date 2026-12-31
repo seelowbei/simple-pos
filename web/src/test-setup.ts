@@ -8,6 +8,9 @@ configure({ asyncUtilTimeout: 4000 });
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
   cleanup();
+  // After cleanup, because a page that is still open can save to storage again.
+  sessionStorage.clear();
+  localStorage.clear();
   server.resetHandlers();
 });
 afterAll(() => server.close());
