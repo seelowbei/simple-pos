@@ -111,8 +111,8 @@ At each milestone, one agent turns off the mocks, runs the real app locally, fix
 - [x] **M3 Discounts:** B10 with W8 and the promo field in W5. Two orders cannot both take a code's last use.
 - [x] **M4 Finish:** B11 to B14 with W7, W9, and email in W11. Refunds, the report, email and the nightly reset work.
   - The local run and the end-to-end check pass, and the maintainer tried it on staging, with real emails, on 31 Dec 2026.
-- [ ] **M5 Release:** everything on production. Every acceptance check in [delivery.md](spec/delivery.md#acceptance-checks) passes.
-  - Production was first deployed on 31 Dec 2026, and the maintainer tried the main flows there. It is done once the open acceptance checks pass.
+- [x] **M5 Release:** everything on production.
+  - Production was first deployed on 31 Dec 2026, and the maintainer tried the main flows there and accepted the release. The [acceptance checks](spec/delivery.md#acceptance-checks) still open are follow-ups.
 
 The steps for production's services and first deploy are in [setup.md](setup.md#production).
 
@@ -124,7 +124,7 @@ The design is in [security.md](spec/security.md#roles), with the pages in [api.m
 - [x] **T2 Cashier access:** the three access levels, `OWNER_ONLY` and `NO_SHOP`, `sold_by`, and the demo cashier session. Needs T1.
 - [x] **T3 Invitations and team:** team, invitation, switching and leaving routes, the invitation email, limits and the nightly clean-up. Needs T2.
 - [x] **T4 Web pages:** Team tab, invitations and start pages, shop switcher, cashier menu and wording, "Try it as a cashier", and an end-to-end check of a cashier's sale. Needs T3.
-- [ ] **Privacy policy** (maintainer): before T3 reaches production, say that the app stores the addresses of invited people and shows members' addresses to the shop owner, and that a hash of a deleted account's Google ID stays for up to a day. The policy is on `cellow.space`, not in this repo.
+- [x] **Privacy policy** (maintainer): before T3 reaches production, say that the app stores the addresses of invited people and shows members' addresses to the shop owner, and that a hash of a deleted account's Google ID stays for up to a day. The policy is on `cellow.space`, not in this repo.
 
 ## Suggested first round
 

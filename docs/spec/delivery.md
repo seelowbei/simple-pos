@@ -66,7 +66,7 @@ The steps are built as milestones, listed with their tasks in [tasks.md](../task
 | M2 PayNow | 3 |
 | M3 Discounts | 4, promo codes. The cart discount is in M1. |
 | M4 Finish | 5 |
-| M5 Release | Production, with every acceptance check passing |
+| M5 Release | Production. The acceptance checks still open are follow-ups. |
 
 The staging and production workflows shipped during step 1. Production was first deployed on 31 Dec 2026, after step 5. The full schema also ships in step 2. Since then, B14 added one column and some indexes.
 
