@@ -9,7 +9,7 @@ One Worker serves the React files and the API, so there is no CORS setup.
 | Database | D1, accessed only through `db/` |
 | Item images | Workers KV, accessed only through `db/` |
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query, Tailwind, shadcn/ui |
-| QR and PDF | `lean-qr`, loaded on demand; `pdfmake`, loaded on tap |
+| QR and PDF | `lean-qr`, loaded on demand; `jspdf`, loaded on tap |
 | Tooling | `uv`, `pywrangler`, pytest, Ruff, mypy, pnpm, Vitest, Pulumi |
 
 Google, Stripe and Mailjet are called over HTTPS, without their Python libraries.
@@ -43,6 +43,7 @@ api/
       cookies.py       names and attributes of the login cookies
       errors.py        app errors and the status of each code
       error_handlers.py  turns every error into the standard shape
+      body_limit.py    refuses request bodies over 1 MB
       response_headers.py  security headers of every API response
       docs_page.py     the interactive API docs
       routers/         one file per area in api.md
@@ -110,12 +111,13 @@ web/
     components/      shared UI and page layout
     lib/             API client, generated types, money formatting, QR
     mocks/           mock API responses for local development and tests
+    gallery/         the shared components on one page, at /components.html
 ```
 
 - Each feature folder holds its pages, components and API hooks. Features do not import from each other; shared code moves to `components/` or `lib/`.
 - API types are generated from `api/openapi.json`, never written by hand. CI fails if they are out of date.
 - Call the API with `request(api.GET(…))` from `lib/api.ts`. It returns the data or throws an `ApiError` with the API's error code, or `NETWORK` or `UNKNOWN` when there is none.
-- Until the backend is ready, pages use Mock Service Worker, with responses that match the generated types. `pnpm dev:mock`, or `make start-mock` from the repo root, turns it on; `pnpm dev` uses the real API. The mocks do not save changes, except who is signed in and in which shop, until "Sign out". Set `mock-session` in `sessionStorage` to a name from `mocks/handlers/shop.ts`, such as `cashier`, `two-shops` or `invited`, to see the app as that person. A build that includes them fails.
+- To work without the API, `pnpm dev:mock`, or `make start-mock` from the repo root, answers requests with Mock Service Worker, with responses that match the generated types. `pnpm dev` uses the real API. The mocks do not save changes, except who is signed in and in which shop, until "Sign out". Set `mock-session` in `sessionStorage` to a name from `mocks/handlers/shop.ts`, such as `cashier`, `two-shops` or `invited`, to see the app as that person. A build that includes them fails.
 - When any query or mutation fails with `NOT_SIGNED_IN`, the shared layouts go to `/login`, so pages do not handle it. Make every API call through React Query. The current sale is kept; pressing "Sign out" clears it.
 - Owner pages are children of `OwnerPages` in `router.tsx`. It waits for the role before it shows a page, so a cashier's browser never calls an owner-only route.
 - Every page in `router.tsx` loads on demand, so invoice customers do not download the cashier app.
@@ -131,7 +133,7 @@ web/
 
 ### Item images
 
-1. The owner picks a photo. The browser crops it to a square, resizes it to 320 × 320 pixels and saves it as JPEG. This keeps image work off the Worker, which has 10 ms of CPU on Workers Free.
+1. The owner picks a photo. The browser crops it to a square, resizes it to 320 × 320 pixels and saves it as JPEG. This keeps image work, which uses a lot of CPU time, off the Worker.
 2. The browser lowers the JPEG quality until the file is at most 100 KB, then uploads it.
 3. The API checks and stores it as described in [security.md](security.md) and [data-model.md](data-model.md).
 4. `GET /images/{image_id}` returns `Cache-Control: private, max-age=31536000, immutable`, so each browser normally downloads an image once.
@@ -140,7 +142,7 @@ JPEG is used because not every browser can create WebP. If the browser cannot op
 
 Items without an image, and images that fail to load, show the first letter of the item's name. A missing image never blocks a sale.
 
-**Why KV:** it is included in Workers Free, and going over a daily limit gives an error, not a bill. R2 also has a free tier, but needs a subscription through a checkout and bills monthly for usage. D1 would work, but images would fill its 500 MB limit. Limits were checked on 29 Dec 2026 in Cloudflare's [KV](https://developers.cloudflare.com/kv/platform/pricing/), [R2](https://developers.cloudflare.com/r2/get-started/) and [D1](https://developers.cloudflare.com/d1/platform/limits/) docs.
+**Why KV:** it was chosen while the project was on Workers Free, where KV is included and going over a daily limit gives an error, not a bill. R2 also has a free tier, but needs a subscription through a checkout and bills monthly for usage. D1 would work, but images would have filled its 500 MB limit on that plan. On Workers Paid, KV use beyond the [included amount](environments.md#plan-limits) is billed. The Free limits were checked on 29 Dec 2026 in Cloudflare's [KV](https://developers.cloudflare.com/kv/platform/pricing/), [R2](https://developers.cloudflare.com/r2/get-started/) and [D1](https://developers.cloudflare.com/d1/platform/limits/) docs.
 
 ## Worker config
 

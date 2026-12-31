@@ -1,25 +1,26 @@
 # Simple POS
 
-A web point-of-sale app for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, with a React frontend. It will run at `pos.cellow.space`, with separate local and staging environments.
+A web point-of-sale app for small Singapore shops, built to showcase a Python API: FastAPI on one Cloudflare Worker, with a React frontend. It runs at [`pos.cellow.space`](https://pos.cellow.space), with separate local and staging environments.
 
-> **Status:** the [hosting test](docs/spec/delivery.md#step-1-hosting-test) is done. The backend scaffold runs locally and on staging; production is not deployed yet.
+> **Status:** every planned feature is built, and production has been live since 31 Dec 2026. A few [acceptance checks](docs/spec/delivery.md#acceptance-checks) are still open.
 
-## What it will do
+## What it does
 
 - Sell from a catalog, with cart discounts and promo codes
 - Take cash or PayNow, with a QR code made by the app
 - Show automatic PayNow payments through Stripe, in the demo shop only
 - Give customers an invoice by QR code, with PDF and email copies
 - Handle GST, cash refunds and sales reports
-- Let visitors try a shared demo shop without signing in
+- Let shop owners invite cashiers, who can only sell and take payment
+- Let visitors try a shared demo shop, as the owner or a cashier, without signing in
 
 This is a demo. Stripe runs in test mode and invoices are not valid tax documents. **Do not pay the demo shop's own PayNow QR codes: they move real money.**
 
-## Planned stack
+## Stack
 
 - **API:** Python, FastAPI, on Cloudflare Workers
 - **Frontend:** React, TypeScript, Vite, served by the same Worker
-- **Database:** Cloudflare D1
+- **Storage:** Cloudflare D1, and Workers KV for item images
 - **Services:** Google login, Stripe Connect, Mailjet
 - **Infrastructure:** Cloudflare resources managed with Pulumi
 
@@ -30,10 +31,10 @@ Cashier browser ──┐
                   ├──► Cloudflare Worker (pos.cellow.space)
 Customer phone ───┘      ├── React static files
                          └── FastAPI, /api/*
-                               ├──► D1
+                               ├──► D1, and KV for item images
                                ├──► Google (login)
                                ├──► Stripe Connect (PayNow) ──► webhook back to /api
-                               └──► Mailjet (invoice emails)
+                               └──► Mailjet (emails)
 ```
 
 ## Local development
@@ -62,8 +63,12 @@ To see the emails the app sends, install [Mailpit](https://mailpit.axllent.org/)
 | [Business rules](docs/spec/business-rules.md) | Discounts, GST, invoices, refunds, reports |
 | [Payments](docs/spec/payments.md) | Cash, Stripe PayNow, system PayNow QR, webhook |
 | [API](docs/spec/api.md) | Endpoints, errors, pages |
-| [Security](docs/spec/security.md) | Login, shop separation, limits |
+| [Security](docs/spec/security.md) | Login, roles, invitations, shop separation, limits |
+| [Design](docs/spec/design.md) | Themes, layout, page states, mockups |
 | [Delivery](docs/spec/delivery.md) | Hosting test, build order, acceptance checks |
+| [Tasks](docs/tasks.md) | The work for every feature, in order |
+| [Service setup](docs/setup.md) | Steps for Google, Stripe, Mailjet, secrets and production |
+| [Infrastructure commands](infra/README.md) | Pulumi commands and token permissions |
 | [AGENTS.md](AGENTS.md) | Commands and conventions for coding agents |
 
 ## Coding agents

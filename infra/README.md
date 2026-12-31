@@ -70,7 +70,7 @@ These are the staging commands. For production, replace `staging` with `producti
    "kv_namespaces": [{ "binding": "IMAGES", "id": "<id>" }]
    ```
 
-4. Apply the D1 migrations and set the Worker secrets. Skip this while the API has neither.
+4. Apply the D1 migrations and set the Worker secrets, as in steps 4 and 5 of [docs/setup.md](../docs/setup.md#4-database).
 
 5. Build `web/`, which the Worker serves, and deploy once. Nothing is public yet:
 

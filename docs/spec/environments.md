@@ -57,10 +57,14 @@ The workflows are in `.github/workflows/`: `ci.yml`, `staging.yml` and `producti
 
 Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. To roll back the code, start the production workflow by hand on `main` with the full SHA of an older commit that passed staging; it needs the same approval. The first deploy of an environment is made from a laptop, in the [setup order](infrastructure.md#first-setup-of-an-environment). Agents never deploy.
 
-## Free plan limits
+## Plan limits
 
-Workers Free allows 5 cron triggers for the whole account. Staging and production use 2 each, which leaves 1 for other projects. Workers Free also allows 100,000 requests a day, and staging and production share it.
+The Cloudflare account is on Workers Paid, which covers staging, production and the account's other projects. They share what the plan includes. Extra requests, CPU time, KV and D1 use are billed. Checked on 31 Dec 2026 in Cloudflare's [Workers](https://developers.cloudflare.com/workers/platform/pricing/), [limits](https://developers.cloudflare.com/workers/platform/limits/), [KV](https://developers.cloudflare.com/kv/platform/pricing/) and [D1](https://developers.cloudflare.com/d1/platform/pricing/) docs:
 
-Workers KV on the Free plan allows 100,000 reads, 1,000 writes and 1,000 deletes a day, and 1 GB of storage for the account. The storage holds about 10,000 images at the largest size. Cloudflare does not say whether the daily limits are per account or per namespace, so assume staging and production share them.
-
-If either environment needs Workers Paid, the upgrade covers the whole Cloudflare account.
+| | Included |
+| --- | --- |
+| Requests | 10 million a month |
+| CPU time | 30 million ms a month, and by default at most 30 seconds for each request |
+| KV | 10 million reads, 1 million writes and 1 million deletes a month, and 1 GB stored, which holds about 10,000 images at the largest size |
+| D1 | 25 billion rows read and 50 million rows written a month, and 5 GB stored |
+| Cron triggers | 1,000 for the account; staging and production use 2 each |

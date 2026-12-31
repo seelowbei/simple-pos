@@ -44,7 +44,7 @@ Agents write the code and exact steps. They never see secrets or apply changes.
 
 S1 to S5 and S7 can run in any order. S6 collects the values from S3 to S5. S8 needs everything except S7. Production's Google, Stripe and Mailjet setup waits until milestone M1 works on staging.
 
-**Gate:** S8 showed that the server can confirm a PayNow payment without Stripe.js and that Python Workers are stable enough, but that Workers Free is not enough. The results are in [delivery.md](spec/delivery.md#step-1-hosting-test). The maintainer moves to Workers Paid after sections 3 and 4 and before section 5.
+**Gate:** S8 showed that the server can confirm a PayNow payment without Stripe.js and that Python Workers are stable enough, but that Workers Free is not enough. The results are in [delivery.md](spec/delivery.md#step-1-hosting-test). The maintainer moved to Workers Paid before section 5.
 
 ## 2. Foundation
 

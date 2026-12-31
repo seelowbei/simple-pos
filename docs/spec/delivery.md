@@ -1,16 +1,14 @@
 # Delivery
 
-## What the maintainer needs to provide
+## What the maintainer provides
 
-Separately for local, staging and production, unless noted:
+Separately for local, staging and production, unless noted. The steps are in [setup.md](../setup.md):
 
 - A Google OAuth client with the redirect `<address>/api/auth/google/callback`, using the addresses in [environments.md](environments.md)
-- Stripe sandbox keys, with Connect and PayNow turned on, and a test connected account for the demo shop
+- Stripe keys from one shared sandbox, with Connect and PayNow turned on, and a test connected account for the demo shop
 - Mailjet keys for staging and production, with `cellow.space` confirmed as a sending domain
 - The PayNow number for the demo shop, the same everywhere
 - A Cloudflare token to apply `infra/`, which creates the Workers, domains and databases
-
-On 29 Dec 2026, `cellow.space` already used Cloudflare nameservers and its SPF record included Mailjet. Mailjet's own domain status and DKIM have not been checked.
 
 ## Step 1: hosting test
 
@@ -28,7 +26,7 @@ Done on 30 Dec 2026 with temporary routes, since removed. They ran locally and o
 - [x] Mailjet delivers one email.
 - [x] Each environment's webhook ignores orders it does not know, because all environments share one Stripe sandbox. The maintainer checked this on staging on 31 Dec 2026.
 - [x] Local and staging use different databases and secrets.
-- [ ] CPU time is recorded for each route, both cold and warm. The table shows what is missing; measure those when the real routes are built.
+- [ ] CPU time is recorded for each route, both cold and warm. The table shows what is missing; the real routes are built but have not been measured.
 
 | Test on staging | CPU, cold (ms) | CPU, warm (ms) |
 | --- | --- | --- |
@@ -41,17 +39,19 @@ Done on 30 Dec 2026 with temporary routes, since removed. They ran locally and o
 | Cron, one KV write | 11 | |
 | Google login, payment check | | |
 
-**Result: over the limit.** Almost every test used more than the 10 ms that Workers Free allows. Cloudflare completed every request anyway, with no CPU errors. The maintainer will therefore move to Workers Paid after the backend and frontend tasks and before integration. Until then, staging may fail some requests with a CPU limit error (1102).
+**Result: over the limit.** Almost every test used more than the 10 ms that Workers Free allows. Cloudflare completed every request anyway, with no CPU errors. The maintainer therefore moved to Workers Paid after the backend and frontend tasks and before integration.
 
 **Measuring CPU time:** `wrangler tail --env staging --format json` gives `cpuTime` in milliseconds for each request. It missed some requests. Leave out query strings and headers when saving its output, because the Google callback address holds a login code.
 
-**Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run. The hosting test went over it, so integration needs Workers Paid. If staging fails too often to test the backend tasks before then, move earlier. Check CPU time again after steps 2 and 5, because real pages do more work than the test. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
+**Plan rule:** Workers Free allows 10 ms of CPU per request and per cron run, so the app needs Workers Paid, where the [default limit](https://developers.cloudflare.com/workers/platform/limits/#cpu-time) is 30 seconds. If Python Workers fail for another reason, move the API to a container host and replace `db/`.
 
 **Size:** on 29 Dec 2026 the scaffold's upload was 9.8 MiB uncompressed, almost all Python packages. The [limit](https://developers.cloudflare.com/workers/platform/limits/) is 64 MiB uncompressed on both plans, with no compressed limit.
 
 **Startup:** the same page limits startup to 1 second. The first staging deploy, on 29 Dec 2026, reported 1910 ms and was still accepted. Cloudflare runs a Python Worker's imports [at deploy time](https://developers.cloudflare.com/workers/languages/python/how-python-workers-work/) and saves a snapshot, so this is not the cold start time. Watch it as packages are added: a deploy over the limit can fail with error 10021.
 
 ## Build order
+
+All steps are done.
 
 2. **Core sale:** login, demo sign-in, catalog with item images, both themes, cart, GST settings, cash, invoice page
 3. **PayNow:** payment settings, Stripe QR, webhook, "Check payment", system QR, scheduled cancellation
@@ -75,7 +75,7 @@ The staging and production workflows shipped during step 1. Production was first
 - **Unit:** everything in `domain/`, including random carts and refund orders that must always add up to the total and GST
 - **API:** each endpoint against SQLite, with Google, Stripe, Mailjet and KV faked, plus a small set against local D1 for the batch writes. Checks also cover the FastAPI rules: no plain `def` routes or dependencies, unique operation IDs, and the committed `openapi.json` matches the app
 - **Frontend:** Vitest for the cart, money formatting and payment page
-- **End to end:** Playwright runs the built app and the real API in `pywrangler dev`, with a new local database each time and no real keys. A small local server stands in for Stripe and signs its webhooks. It starts signed in, because Google login cannot run in a test. Each milestone adds its flow
+- **End to end:** Playwright runs the built app and the real API in `pywrangler dev`, with a new local database each time and no real keys. A small local server stands in for Stripe and signs its webhooks. It starts signed in, because Google login cannot run in a test. Each milestone added its flow
 - **Infrastructure:** names and addresses match between Pulumi and Wrangler
 - **Manual, on staging:** Stripe test payments, a bank app reading the system QR without paying, and the invoice page on a phone
 

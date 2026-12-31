@@ -27,7 +27,7 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 4 | System PayNow QR | The demo shop uses the maintainer's number. Other owners use their own mobile number or UEN. Only the demo shop's QR is labelled "Demo: do not pay". |
 | 5 | Missing webhook | The server may also check Stripe, including from a cashier "Check payment" button. The browser can never mark an order paid. |
 | 6 | Tax invoice | Simplified tax invoices only, with no customer name or address. Their title is "Tax invoice". Orders above $500 are rejected. |
-| 7 | Hosting plan | Start on Workers Free. Move to Workers Paid after the backend and frontend tasks and before integration, because [the hosting test](delivery.md#step-1-hosting-test) went over the Free CPU limit. |
+| 7 | Hosting plan | Workers Paid, for staging and production. The project started on Workers Free and moved before integration, because [the hosting test](delivery.md#step-1-hosting-test) went over the Free CPU limit. |
 | 8 | Address | `pos.cellow.space` |
 | 9 | Environments | Local, staging and production, each with its own data and secrets |
 | 10 | Code structure | Layered backend, feature-based frontend |
@@ -37,9 +37,9 @@ A web POS for small Singapore shops, built to showcase a Python API: FastAPI on 
 | 14 | Stripe PayNow | Demo shop only, because Stripe is in test mode and moves no money. Other shops take cash or use their own PayNow QR, and have no Stripe settings. |
 | 15 | Shop membership | The owner invites cashiers by email and can remove them. Cashiers can only sell and take payment. A person can belong to several shops. See [security.md](security.md#roles). |
 
-## Smaller choices to review
+## Smaller choices
 
-These fill gaps in the product spec. Change any of them before the related build step.
+These fill gaps in the product spec. All of them are built, so changing one also means changing the code.
 
 - The $500 limit applies to the total after discounts.
 - A promo code's minimum spend is checked against the subtotal, before the cart discount.
@@ -48,7 +48,7 @@ These fill gaps in the product spec. Change any of them before the related build
 - Promo start and end dates are whole Singapore days, both inclusive.
 - A new shop is named after the owner's Google email. The name appears on public invoices, so owners can change it in settings before their first sale.
 - Staging runs at `pos-staging.cellow.space` and emails only allowed addresses.
-- Merging to `main` deploys staging. Production is a manual step for a commit that passed staging.
+- Merging to `main` deploys staging. Publishing a GitHub release deploys production, for a commit that passed staging and after the maintainer approves.
 - Light or dark mode follows the device, with no switch in the app.
 - The demo shop has seeded images only. Visitors cannot upload, because everyone would see what they add.
 - An item image is a square JPEG of 320 × 320 pixels, at most 100 KB. A shop can upload 50 a day.
@@ -62,5 +62,4 @@ These fill gaps in the product spec. Change any of them before the related build
 - **Shared demo data:** demo visitors see each other's items and orders until the nightly reset.
 - **Demo invoice links:** they stop working at the nightly reset. Links from other shops work until the owner deletes the account.
 - **Email volume:** a signed-in owner can still send 50 invoice emails a day to strangers, with their own shop name in the sender name and subject. Someone with several Google accounts can send more.
-- **Image uploads:** Workers Free allows 1,000 KV writes a day, assumed to be shared by staging and production. Past that, uploads fail until 00:00 UTC. Sales are not affected.
 - **System QR:** it moves real money if someone ignores the label, and the demo shop's number is visible to anyone who scans it.
