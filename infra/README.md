@@ -72,12 +72,13 @@ These are the staging commands. For production, replace `staging` with `producti
 
 4. Apply the D1 migrations and set the Worker secrets. Skip this while the API has neither.
 
-5. Deploy once. Nothing is public yet:
+5. Build `web/`, which the Worker serves, and deploy once. Nothing is public yet:
 
    ```bash
    : "${CLOUDFLARE_API_TOKEN:?load the token first}" &&
    export CLOUDFLARE_ACCOUNT_ID=$(pulumi -C infra config get accountId --stack staging) &&
-   (cd api && uv sync && pnpm install && uv run pywrangler deploy --env staging)
+   pnpm -C web install && pnpm -C web build &&
+   (cd api && uv sync && pnpm install && uv run pywrangler sync && uv run pywrangler deploy --env staging)
    ```
 
 6. Attach the domain. The plan should create only a `WorkersCustomDomain`:
@@ -96,6 +97,8 @@ These are the staging commands. For production, replace `staging` with `producti
    ```bash
    curl --fail https://pos-staging.cellow.space/api/health
    ```
+
+The full steps for production are in [docs/setup.md](../docs/setup.md#production).
 
 Then continue from step 7 of the [setup order](../docs/spec/infrastructure.md#first-setup-of-an-environment).
 
