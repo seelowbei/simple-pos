@@ -1,6 +1,6 @@
 # Service setup
 
-Steps for the maintainer to finish S2 to S7 in [tasks.md](tasks.md#1-service-setup), for local and staging only. Production's Google, Stripe and Mailjet setup waits until milestone M1.
+Steps for the maintainer to finish S2 to S7 in [tasks.md](tasks.md#1-service-setup), for local and staging, then the steps for [production](#production).
 
 Checked against the linked docs on 29 Dec 2026. Dashboards change, so button names may differ slightly. **Not confirmed** marks anything the docs did not settle.
 
@@ -17,7 +17,7 @@ Checked against the linked docs on 29 Dec 2026. Dashboards change, so button nam
 
 ## Where values go
 
-Save each value in a password manager, labelled "local" or "staging". Never put one in chat, a commit or a screenshot. They are set in `api/.dev.vars` (local) and as Worker secrets on `simple-pos-staging` (staging).
+Save each value in a password manager, labelled "local", "staging" or "production". Never put one in chat, a commit or a screenshot. They are set in `api/.dev.vars` (local) and as Worker secrets on `simple-pos-staging` (staging).
 
 | Variable | Local | Staging | From |
 | --- | --- | --- | --- |
@@ -237,7 +237,7 @@ If the secret key is lost, stop. Generating a new one breaks anything that still
 
 **What sharing means:** staging uses the same sending limit and reputation as anything else on this key, and changing the key affects them all.
 
-**Decide before M1:** the spec does not allow staging and production to share secrets, so production needs a different key.
+Production uses [a separate key](#2-services), because the spec does not allow the two to share secrets.
 
 ### Check the domain
 
@@ -342,8 +342,104 @@ In `cellow-space`, on a branch:
 curl -sSI "http://pos-staging.cellow.space/api/health?x=1"
 ```
 
-`pos.cellow.space` has no DNS record yet. Its rule does nothing until production is set up.
+Production redirects too, checked on 31 Dec 2026.
 
 **Keep:** nothing
 
 Docs: [enforcing HTTPS](https://developers.cloudflare.com/ssl/edge-certificates/encrypt-visitor-traffic/), [redirect rule settings](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/settings/)
+
+## Production
+
+First done on 31 Dec 2026; the steps are kept for reference.
+
+The maintainer runs every step, from the repo root on a clean `main`, at a commit whose staging run succeeded. The Worker, database and KV namespace already exist, and their IDs are in `api/wrangler.jsonc`. Labels and "Keep" names are as above; label these values "production".
+
+### 1. Privacy policy
+
+Update the policy on `cellow.space` first, as listed in [tasks.md](tasks.md#6-shop-membership). It must also say that [backups last up to 30 days](spec/security.md#account-deletion).
+
+### 2. Services
+
+- **Google:** repeat [S3](#s3-google) with the project `simple-pos-production`, the app name Simple POS, the authorized domain `cellow.space` and the redirect `https://pos.cellow.space/api/auth/google/callback`.
+- **Stripe:** use the same sandbox. Create a third secret key named `production`, which must start with `sk_test_`. Repeat [part D](#d-staging-webhook) with `https://pos.cellow.space/api/webhooks/stripe`. Deliveries fail until the domain is attached, and Stripe retries them.
+- **Mailjet:** production uses its own key, never staging's.
+  1. Ask Mailjet support for a subaccount, which has its own API key. **Not confirmed:** Mailjet's pages disagree on whether the free plan includes one, and this account was not offered one. If it needs a paid plan, stop and decide before paying.
+  2. Check that `cellow.space` is active for the new key, with green ticks for SPF and DKIM. **Not confirmed:** whether a subaccount takes this over from the main account.
+  3. If Mailjet asks for a different DKIM value, stop. Replacing the DNS record can break email sent with the existing key.
+
+Production can be deployed before the Mailjet key is ready. Until both Mailjet secrets are set, no email is sent and everything else works. A welcome email missed in that time is not sent later.
+
+### 3. Token
+
+Create and load a short-lived Cloudflare token, as in [infra/README.md](../infra/README.md#token). Then set the account:
+
+```bash
+export CLOUDFLARE_ACCOUNT_ID=$(pulumi -C infra config get accountId --stack production)
+```
+
+### 4. Database
+
+```bash
+pnpm -C api exec wrangler d1 migrations apply DB --remote --env production
+```
+
+### 5. Secrets
+
+Generate a new `IP_HASH_KEY`:
+
+```bash
+openssl rand -hex 32 | pnpm -C api exec wrangler secret put IP_HASH_KEY --env production
+```
+
+Set each other name in [the table](#where-values-go), except `EMAIL_ALLOWLIST`, which is for staging only:
+
+```bash
+pnpm -C api exec wrangler secret put NAME --env production
+```
+
+`DEMO_STRIPE_ACCOUNT_ID`, `DEMO_PAYNOW_TYPE` and `DEMO_PAYNOW_VALUE` have the same values as staging. All the others are new. List the names; there should be 10, or 8 without Mailjet:
+
+```bash
+pnpm -C api exec wrangler secret list --env production
+```
+
+### 6. First deploy
+
+The Worker serves `web/dist`, so build it first:
+
+```bash
+pnpm -C web install --frozen-lockfile && pnpm -C web build
+```
+
+```bash
+(cd api && uv sync --locked && pnpm install --frozen-lockfile && uv run pywrangler sync && uv run pywrangler deploy --env production)
+```
+
+### 7. Domain
+
+The plan should create only a `WorkersCustomDomain`. If it shows anything else, stop.
+
+```bash
+pulumi -C infra up --stack production --target '**cloudflare:index/workersCustomDomain:WorkersCustomDomain::domain'
+```
+
+The certificate can take a few minutes. Then run the smoke test:
+
+```bash
+bash .github/scripts/smoke.sh https://pos.cellow.space production
+```
+
+### 8. Finish
+
+1. Unset the token, then revoke it in Cloudflare:
+
+   ```bash
+   unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
+   ```
+
+2. Try a Google login, a cash sale, a demo Stripe test payment and, once Mailjet is set, an invoice email.
+3. Check that links use `pos.cellow.space` and that there is no "STAGING" banner.
+4. The next day, check that the demo shop was reset after 04:00 Singapore time.
+5. Tick the remaining [acceptance checks](spec/delivery.md#acceptance-checks) that pass.
+
+Later releases use the production workflow, as in [environments.md](spec/environments.md#release-flow).
