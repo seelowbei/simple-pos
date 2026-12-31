@@ -26,8 +26,8 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ inputs.sha }}
         run: |
-          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Enter the full 40-character commit SHA."
+          if [[ ! "$SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Enter the full 64-character commit SHA."
             exit 1
           fi
           passed=$(gh api "repos/$REPO/actions/workflows/staging.yml/runs?head_sha=$SHA&branch=main&status=success" --jq .total_count)
