@@ -2,6 +2,8 @@
 name: Production
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       sha:
@@ -14,7 +16,11 @@ permissions:
 
 jobs:
   validate:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'release'
+        && startsWith(github.event.release.tag_name, 'v')
+        && !github.event.release.prerelease)
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -24,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ inputs.sha }}
+          SHA: ${{ inputs.sha || github.sha }}
         run: |
           if [[ ! "$SHA" =~ ^[0-9a-f]{64}$ ]]; then
             echo "::error::Enter the full 64-character commit SHA."
@@ -42,5 +48,5 @@ jobs:
     with:
       environment: production
       origin: https://pos.cellow.space
-      sha: ${{ inputs.sha }}
+      sha: ${{ inputs.sha || github.sha }}
     secrets: inherit

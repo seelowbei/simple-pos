@@ -42,7 +42,7 @@ Read from GitHub on 29 Dec 2026. Everything the workflows need is there:
 | Setting | Found |
 | --- | --- |
 | Environment `staging` | `main` only; has `CLOUDFLARE_API_TOKEN` |
-| Environment `production` | `main` only; needs the maintainer's approval, which admins cannot bypass; has `CLOUDFLARE_API_TOKEN` |
+| Environment `production` | Branch `main` and tags `v*` only; needs the maintainer's approval, which admins cannot bypass; has `CLOUDFLARE_API_TOKEN` |
 | Repository secret | `CLOUDFLARE_ACCOUNT_ID` |
 | Allowed actions | GitHub's own, `pnpm/action-setup` and `astral-sh/setup-uv`, pinned to a commit SHA |
 | Workflow token | Read-only |
@@ -442,4 +442,4 @@ bash .github/scripts/smoke.sh https://pos.cellow.space production
 4. The next day, check that the demo shop was reset after 04:00 Singapore time.
 5. Tick the remaining [acceptance checks](spec/delivery.md#acceptance-checks) that pass.
 
-Later releases use the production workflow, as in [environments.md](spec/environments.md#release-flow).
+Later releases are made by publishing a GitHub release, as in [environments.md](spec/environments.md#release-flow).
