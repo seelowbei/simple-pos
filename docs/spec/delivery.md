@@ -107,7 +107,7 @@ A ticked check passed on staging, in an automated test, or both. The rest are no
 - [ ] The 51st invoice email in a day is refused, also after the owner deletes the account and signs in again.
 - [x] Staging emails only allowed addresses, and local emails go only to Mailpit.
 - [ ] A sale, session or secret in one environment does not work in another.
-- [ ] Production refuses a commit that has not passed staging.
+- [x] Production refuses a commit that has not passed staging.
 - [ ] Publishing a release deploys it to production after the maintainer approves.
 - [x] A shop cannot open another shop's item image, and the demo shop cannot upload one.
 - [x] A file that is not a JPEG, or is over 100 KB, is refused and the item keeps its old image.
