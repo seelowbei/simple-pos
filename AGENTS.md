@@ -120,7 +120,7 @@ Add the install, run, test and lint commands here when the build step that creat
 ## Do not
 
 - **Push to `main` or merge into it.** `.claude/hooks/protect-main.mjs` blocks the push. Push a feature branch and open a PR. Check `git status -sb` before committing, since the user may have merged and switched branches between turns.
-- **Deploy or change anything remote:** no `wrangler` or `pywrangler` `deploy`, `rollback`, `delete` or `secret`, and no `d1` command with `--remote`. Don't start the staging or production workflow. Local development is fine. Ask the user to run the rest.
+- **Deploy or change anything remote:** no `wrangler` or `pywrangler` `deploy`, `rollback`, `delete` or `secret`, and no `d1` command with `--remote`. Don't start the staging or production workflow, or publish a GitHub release, which starts production. Local development is fine. Ask the user to run the rest.
 - **Change infrastructure:** no `pulumi up`, `destroy`, `refresh`, `import`, `cancel`, `state`, `stack init/rm` or `config set/rm`. `pulumi preview` is fine. Ask the user to apply. Never add a `WorkersScript` or a `Ruleset` to `infra/`, or `routes` to `wrangler.jsonc`.
 - **Touch secrets:** never read, print or commit `.dev.vars`, `.env` files, `*.key` or `*.pem`. `.claude/hooks/protect-secrets.mjs` blocks these for both agents. When adding a variable, update `docs/spec/architecture.md` and the committed `.dev.vars.example`.
 - **Pay a system PayNow QR**, or use a real person's details as test data.

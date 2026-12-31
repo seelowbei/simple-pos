@@ -52,10 +52,10 @@ The workflows are in `.github/workflows/`: `ci.yml`, `staging.yml` and `producti
 
 1. A pull request runs the checks and a dry-run build of both environments.
 2. Merging to `main` runs the checks again, applies D1 migrations to staging, builds `web/`, deploys staging and runs a smoke test of the API and the home page.
-3. The maintainer checks staging, then starts the production workflow by hand on `main` with that commit's full SHA. It refuses a commit without a successful staging run on `main`.
+3. The maintainer checks staging, then publishes a GitHub release with a new `v*` tag on that commit. This starts the production workflow, which refuses a commit without a successful staging run on `main`. If staging was still running, re-run the workflow once it passes. Prereleases and other tags are skipped.
 4. After the maintainer approves it on GitHub, the workflow applies D1 migrations to production, builds and deploys the same commit and runs the smoke test.
 
-Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. To roll back the code, run the production workflow with an older commit that passed staging. The first deploy of an environment is made from a laptop, in the [setup order](infrastructure.md#first-setup-of-an-environment). Agents never deploy.
+Migrations must work with both the old and new code, because they run before the deploy and a rollback does not undo them. To roll back the code, start the production workflow by hand on `main` with the full SHA of an older commit that passed staging; it needs the same approval. The first deploy of an environment is made from a laptop, in the [setup order](infrastructure.md#first-setup-of-an-environment). Agents never deploy.
 
 ## Free plan limits
 
